@@ -59,14 +59,81 @@ export function postHogAdminConfig(env: EnvLike = process.env): PostHogAdminConf
   };
 }
 
+/**
+ * Lists the admin query settings that are missing or invalid, by variable name
+ * only. Values are never included, so this is safe to render on the admin page.
+ */
+export function postHogAdminConfigProblems(env: EnvLike = process.env): string[] {
+  const problems: string[] = [];
+  const key = env.POSTHOG_PERSONAL_API_KEY?.trim() ?? "";
+  const projectId = env.POSTHOG_PROJECT_ID?.trim() ?? "";
+
+  if (!key) problems.push("POSTHOG_PERSONAL_API_KEY is not set");
+  else if (key.startsWith("phc_")) {
+    problems.push(
+      "POSTHOG_PERSONAL_API_KEY looks like a project key (phc_…); it must be a personal API key (phx_…)",
+    );
+  }
+  if (!projectId) problems.push("POSTHOG_PROJECT_ID is not set");
+  else if (!/^\d+$/.test(projectId)) {
+    problems.push("POSTHOG_PROJECT_ID must be the numeric project ID");
+  }
+  if (!postHogApiHost(env)) {
+    problems.push(
+      env.POSTHOG_API_HOST?.trim()
+        ? "POSTHOG_API_HOST must be an https:// URL"
+        : "NEXT_PUBLIC_POSTHOG_HOST must be an https:// URL",
+    );
+  }
+  return problems;
+}
+
 export type PostHogQueryFailureReason =
   | "not_configured"
+  | "unauthorized"
+  | "forbidden"
+  | "not_found"
+  | "rate_limited"
+  | "timeout"
+  | "network_error"
   | "request_failed"
   | "invalid_response";
 
-export type PostHogQueryResult =
-  | { ok: true; rows: unknown[][] }
-  | { ok: false; reason: PostHogQueryFailureReason; status?: number };
+export interface PostHogQueryFailure {
+  ok: false;
+  reason: PostHogQueryFailureReason;
+  status?: number;
+  /** PostHog's short error message (for example "Incorrect authentication credentials."). */
+  detail?: string;
+  /** For `not_configured`: which settings are missing or invalid (names only). */
+  problems?: string[];
+}
+
+export type PostHogQueryResult = { ok: true; rows: unknown[][] } | PostHogQueryFailure;
+
+function reasonForStatus(status: number): PostHogQueryFailureReason {
+  if (status === 401) return "unauthorized";
+  if (status === 403) return "forbidden";
+  if (status === 404) return "not_found";
+  if (status === 429) return "rate_limited";
+  return "request_failed";
+}
+
+/**
+ * Extracts PostHog's error `detail` string from a failed response. Only this
+ * short message is kept (PostHog error bodies are `{type, code, detail}`), with
+ * control characters removed and a length cap, so no result data can leak.
+ */
+async function errorDetail(response: Response): Promise<string | undefined> {
+  try {
+    const body = (await response.json()) as { detail?: unknown };
+    if (typeof body?.detail !== "string") return undefined;
+    const clean = body.detail.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+    return clean ? clean.slice(0, 200) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export interface PostHogQueryOptions {
   env?: EnvLike;
@@ -86,7 +153,13 @@ export async function runPostHogQuery(
   options: PostHogQueryOptions = {},
 ): Promise<PostHogQueryResult> {
   const config = postHogAdminConfig(options.env);
-  if (!config.enabled) return { ok: false, reason: "not_configured" };
+  if (!config.enabled) {
+    return {
+      ok: false,
+      reason: "not_configured",
+      problems: postHogAdminConfigProblems(options.env),
+    };
+  }
 
   const fetchImpl = options.fetchImpl ?? fetch;
   const controller = new AbortController();
@@ -114,20 +187,33 @@ export async function runPostHogQuery(
     );
 
     if (!response.ok) {
-      return { ok: false, reason: "request_failed", status: response.status };
+      const detail = await errorDetail(response);
+      return {
+        ok: false,
+        reason: reasonForStatus(response.status),
+        status: response.status,
+        ...(detail ? { detail } : {}),
+      };
     }
 
-    const body = (await response.json()) as { results?: unknown };
-    if (!Array.isArray(body.results)) {
-      return { ok: false, reason: "invalid_response" };
+    let body: { results?: unknown };
+    try {
+      body = (await response.json()) as { results?: unknown };
+    } catch {
+      return { ok: false, reason: "invalid_response", status: response.status };
+    }
+    if (!Array.isArray(body?.results)) {
+      return { ok: false, reason: "invalid_response", status: response.status };
     }
 
     return {
       ok: true,
       rows: body.results.map((row) => (Array.isArray(row) ? row : [row])),
     };
-  } catch {
-    return { ok: false, reason: "request_failed" };
+  } catch (error) {
+    if (controller.signal.aborted) return { ok: false, reason: "timeout" };
+    const message = error instanceof Error ? error.message.slice(0, 200) : undefined;
+    return { ok: false, reason: "network_error", ...(message ? { detail: message } : {}) };
   } finally {
     clearTimeout(timer);
   }
