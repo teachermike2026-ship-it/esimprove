@@ -12,8 +12,8 @@ export const esimVsSimVsRoaming: EditorialArticle = {
   primaryKeyword: "eSIM vs physical SIM vs roaming",
   secondaryKeywords: ["eSIM vs roaming", "eSIM vs local SIM", "travel SIM or eSIM", "is an eSIM better than roaming"],
   intent: "commercial investigation",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-11-28",
+  updatedAt: "2026-11-28",
   art: { theme: "compare", alt: "Illustration of an eSIM chip, a physical SIM card and a roaming signal side by side for comparison" },
   quickAnswer:
     "Roaming is the easiest option but its cost depends entirely on your home carrier's travel rates. A local physical SIM can be good value but you need to buy it on arrival, often register it with ID, and swap cards. A travel eSIM is bought and installed before you leave and works on arrival, while your home SIM stays in the phone; it needs an eSIM-capable, unlocked phone and is usually data only.",

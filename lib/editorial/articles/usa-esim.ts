@@ -12,8 +12,8 @@ export const usaEsim: EditorialArticle = {
   primaryKeyword: "USA eSIM guide",
   secondaryKeywords: ["USA eSIM", "eSIM for USA", "US travel eSIM", "United States eSIM for tourists", "USA and Canada eSIM"],
   intent: "commercial investigation",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-12-04",
+  updatedAt: "2026-12-04",
   art: { theme: "usa", alt: "Illustration of a highway running toward mountains under stars with a signal arc, representing mobile data on a US road trip" },
   quickAnswer:
     "A USA eSIM is a prepaid, data-only plan that connects to a US network (such as AT&T, Verizon or T-Mobile, depending on the plan) as soon as you land. It is usually simpler and more predictable than roaming. Because the US is so large, the network matters: cities are well covered, but road trips, mountains and national parks can have gaps. Compare plans by network, data and validity on the plan pages.",

@@ -12,8 +12,8 @@ export const vietnamEsim: EditorialArticle = {
   primaryKeyword: "Vietnam eSIM guide",
   secondaryKeywords: ["Vietnam eSIM", "eSIM for Vietnam", "Vietnam travel eSIM", "Vietnam data plan tourist", "Viettel eSIM"],
   intent: "commercial investigation",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-12-05",
+  updatedAt: "2026-12-05",
   art: { theme: "vietnam", alt: "Illustration of limestone karsts rising from water with a signal arc, representing mobile data in Vietnam" },
   quickAnswer:
     "A Vietnam eSIM is a prepaid data plan you install before you travel and switch on when you land, with no SIM card to buy at the airport. Travel plans use Vietnam's main networks (Viettel, Vinaphone and MobiFone), which cover the cities and main tourist routes well. Choose by trip length and data use, and check the plan page for the network and when validity starts.",

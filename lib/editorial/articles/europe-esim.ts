@@ -12,8 +12,8 @@ export const europeEsim: EditorialArticle = {
   primaryKeyword: "Europe eSIM guide",
   secondaryKeywords: ["Europe eSIM", "eSIM for Europe", "Europe travel eSIM", "multi-country eSIM Europe", "EU eSIM data plan"],
   intent: "commercial investigation",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-11-29",
+  updatedAt: "2026-11-29",
   art: { theme: "europe", alt: "Illustration of a ring of stars around connected route lines, representing one data plan across European countries" },
   quickAnswer:
     "A Europe eSIM is a regional data plan that works in a list of European countries with a single installation. It suits trips that cross borders, because the same plan keeps working when you move from one country to the next. Before buying, check the exact country list on the plan page (the UK, Switzerland, Turkey and Balkan countries are not always included) and compare it with a single-country plan if you will spend most of your time in one place.",

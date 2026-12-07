@@ -12,8 +12,8 @@ export const turkeyEsim: EditorialArticle = {
   primaryKeyword: "Turkey eSIM guide",
   secondaryKeywords: ["Turkey eSIM", "eSIM for Turkey", "Türkiye eSIM", "Turkey travel eSIM", "Istanbul eSIM"],
   intent: "commercial investigation",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-12-03",
+  updatedAt: "2026-12-03",
   art: { theme: "turkey", alt: "Illustration of hot-air balloons over rock formations with a signal arc, representing mobile data in Turkey" },
   quickAnswer:
     "A Turkey eSIM is a prepaid, data-only plan you install before you travel and switch on when you land in Türkiye. Travel plans use Turkish networks such as Turkcell, Vodafone and Türk Telekom, which cover Istanbul, the coasts and the main tourist regions. Turkey is often not included in EU-focused Europe plans, so check coverage carefully, then choose by trip length and data use.",

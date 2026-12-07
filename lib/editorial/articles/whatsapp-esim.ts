@@ -12,8 +12,8 @@ export const whatsappEsim: EditorialArticle = {
   primaryKeyword: "WhatsApp with eSIM",
   secondaryKeywords: ["keep WhatsApp number abroad", "WhatsApp travel eSIM", "dual SIM WhatsApp", "will WhatsApp work with a data-only eSIM"],
   intent: "informational",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-12-01",
+  updatedAt: "2026-12-01",
   art: { theme: "whatsapp", alt: "Illustration of two chat bubbles linked to a phone with two SIM lines, representing keeping your messaging number while using a travel eSIM" },
   quickAnswer:
     "Yes. WhatsApp is linked to the phone number you verified, not to the SIM that provides your internet connection. When a travel eSIM provides mobile data, WhatsApp keeps working with your usual number for messages and calls. Keep your home SIM in the phone (with data roaming switched off) so you can still receive verification SMS if WhatsApp ever asks you to re-verify.",

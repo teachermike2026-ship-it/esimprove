@@ -12,8 +12,8 @@ export const thailandEsim: EditorialArticle = {
   primaryKeyword: "Thailand eSIM guide",
   secondaryKeywords: ["Thailand eSIM", "eSIM for Thailand", "Thailand travel eSIM", "Thailand tourist data plan", "AIS eSIM"],
   intent: "commercial investigation",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-12-02",
+  updatedAt: "2026-12-02",
   art: { theme: "thailand", alt: "Illustration of a temple roofline over a sea horizon with a signal arc, representing mobile data in Thailand" },
   quickAnswer:
     "A Thailand eSIM is a prepaid, data-only plan you install before you fly and switch on when you land, instead of buying a tourist SIM at the airport. Travel plans use Thailand's main networks, AIS and True (TrueMove H), which cover Bangkok, the main islands and tourist areas well. Choose by trip length and how much you use maps, ride-hailing and social media, and check the plan page for the network and validity rules.",
