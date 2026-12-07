@@ -122,6 +122,13 @@ export const WHOP_ELEMENTS_CSP = {
 } as const;
 
 /**
+ * Whop's own domains, added on the checkout funnel next to the exact list
+ * above so a new Whop subdomain can never block the embedded card form.
+ * Kept separate so `WHOP_ELEMENTS_CSP` stays identical to the package list.
+ */
+export const WHOP_FIRST_PARTY_ORIGINS = ["https://whop.com", "https://*.whop.com"] as const;
+
+/**
  * Permissions-Policy for the checkout payment page. The rest of the site keeps
  * `payment=()`; here the Payment Request API (Apple Pay / Google Pay) is
  * allowed for our page and Whop's embedded form only.
@@ -188,8 +195,8 @@ export function buildContentSecurityPolicy(
 
   const whop = options.whopElements ? WHOP_ELEMENTS_CSP[options.whopElements] : null;
   if (whop) {
-    scriptSources.push(...whop.script);
-    connectSources.push(...whop.connect);
+    scriptSources.push(...whop.script, ...WHOP_FIRST_PARTY_ORIGINS);
+    connectSources.push(...whop.connect, ...WHOP_FIRST_PARTY_ORIGINS);
   }
 
   const imageSources = ["'self'", "data:", "blob:"];
@@ -213,7 +220,7 @@ export function buildContentSecurityPolicy(
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    whop ? `frame-src ${whop.frame.join(" ")}` : "frame-src 'none'",
+    whop ? `frame-src ${[...whop.frame, ...WHOP_FIRST_PARTY_ORIGINS].join(" ")}` : "frame-src 'none'",
     "manifest-src 'self'",
   ];
   if (options.upgradeInsecureRequests === true) {
