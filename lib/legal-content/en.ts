@@ -564,6 +564,7 @@ export const en: LegalLanguagePack = {
                   ["Verify payments and prevent fraud and abuse", "Legitimate interests (protecting customers and the business); contract"],
                   ["Keep order, payment and refund records", "Legal obligation (tax and accounting); legitimate interests (handling disputes)"],
                   ["Run your account and keep it secure", "Contract; legitimate interests (security)"],
+                  ["Anonymous, cookieless visit counting (page views only, nothing stored on your device)", "Legitimate interests (understanding which pages are used, without identifying you)"],
                   ["Optional analytics", "Consent, which you can withdraw at any time"],
                   ["Optional marketing emails", "Consent; you can unsubscribe at any time"],
                   ["Respond to privacy requests and legal claims", "Legal obligation; legitimate interests"],
@@ -617,7 +618,7 @@ export const en: LegalLanguagePack = {
                 "eSIM details: for as long as the related order is kept, so we can support you and handle refunds.",
                 "Account data: while your account exists. When you ask us to delete it, we delete or anonymise it, except records we must keep by law.",
                 "Support messages: while needed to resolve your request, plus a reasonable period for follow-up questions.",
-                "Analytics: pseudonymous; analytics consent expires after at most 180 days.",
+                "Analytics: pseudonymous; analytics consent expires after at most 180 days. Anonymous cookieless counts use a key that changes every day, so visits cannot be linked across days.",
                 "Sessions and rate-limit data: only until they expire.",
               ],
             },
@@ -661,7 +662,7 @@ export const en: LegalLanguagePack = {
       title: "Cookie policy",
       description: "The cookies and browser storage ESIMPROVE uses, and how to accept, refuse or withdraw consent.",
       intro:
-        "This policy lists the cookies and similar browser storage used on ESIMPROVE and how you control them. We use only what is needed to run the site, plus optional analytics if you agree.",
+        "This policy lists the cookies and similar browser storage used on ESIMPROVE and how you control them. We use only what is needed to run the site, plus optional analytics if you agree. Basic visit counting works without cookies or any browser storage (see section 3).",
       sections: [
         {
           id: "consent",
@@ -695,8 +696,10 @@ export const en: LegalLanguagePack = {
         },
         {
           id: "analytics",
-          heading: "3. Optional analytics (only with consent)",
+          heading: "3. Analytics",
           blocks: [
+            "**Anonymous counting without cookies.** For every visitor, including those who reject analytics, we count page views (the page address, title and referring site) without any cookie or browser storage. Our server combines your IP address and browser type with a secret key that changes every day and keeps only the resulting code. Your IP address is not stored, and visits cannot be linked across days or to you. If your browser sends Do Not Track or Global Privacy Control, we do not count you at all.",
+            "**Optional analytics (only with consent).** If you accept analytics, we also use the browser storage below to understand visits in more detail.",
             {
               table: {
                 caption: "Optional analytics storage",
