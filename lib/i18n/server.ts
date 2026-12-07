@@ -21,6 +21,10 @@ export interface I18n {
   dictionary: Record<TranslationKey, string>;
   pathname: string;
   href: (path: string) => string;
+  /** "1 day" / "7 days" in the current language. */
+  days: (count: number) => string;
+  /** "1 plan" / "12 plans" in the current language. */
+  plans: (count: number) => string;
 }
 
 function localeFromPathname(pathname: string): Locale | null {
@@ -55,15 +59,18 @@ export async function getI18n(): Promise<I18n> {
   const locale = await getLocale();
   const dictionary = getDictionary(locale);
   const descriptor = localeDescriptors[locale];
+  const translator = createTranslator(dictionary);
 
   return {
     locale,
     dir: localeDirection(locale),
     htmlLang: descriptor.htmlLang,
-    t: createTranslator(dictionary),
+    t: translator,
     dictionary,
     pathname,
     href: (path: string) => localizedHref(path, locale),
+    days: (count: number) => translator(count === 1 ? "unit.day" : "unit.days", { count }),
+    plans: (count: number) => translator(count === 1 ? "unit.plan" : "unit.plans", { count }),
   };
 }
 

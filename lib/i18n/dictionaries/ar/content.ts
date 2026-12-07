@@ -260,7 +260,7 @@ export const content = {
   "regions.metaRegionDescription": "خطط eSIM لمنطقة {region} — استعرض الوجهات وقارن البيانات والصلاحية والسعر.",
   "regions.breadcrumbDestinations": "الوجهات",
   "regions.regionEyebrow": "منطقة",
-  "regions.chooseCountry": "اختر دولة",
+  "regions.chooseCountry": "اختر وجهة",
   "regions.plansEyebrow": "الخطط",
   "regions.plansAcross": "الخطط في {region}",
   "regions.seeAllPlans": "عرض جميع خطط المنطقة",
