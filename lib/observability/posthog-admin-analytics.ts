@@ -8,7 +8,7 @@
  */
 
 import type { EnvLike } from "./env";
-import { runPostHogQuery, type PostHogQueryFailureReason } from "./posthog-query";
+import { runPostHogQuery, type PostHogQueryFailure } from "./posthog-query";
 
 export type PostHogRangeKey = "24h" | "7d" | "30d" | "90d";
 
@@ -161,7 +161,7 @@ export interface PostHogAnalytics {
 
 export type PostHogAnalyticsResult =
   | { ok: true; data: PostHogAnalytics }
-  | { ok: false; reason: PostHogQueryFailureReason; status?: number };
+  | PostHogQueryFailure;
 
 export interface PostHogAnalyticsOptions {
   env?: EnvLike;
@@ -319,10 +319,8 @@ export async function getPostHogAnalytics(
     ),
   );
 
-  const failed = results.find((result) => !result.ok);
-  if (failed && !failed.ok) {
-    return { ok: false, reason: failed.reason, status: failed.status };
-  }
+  const failed = results.find((result): result is PostHogQueryFailure => !result.ok);
+  if (failed) return failed;
 
   const rows = results.map((result) => (result.ok ? result.rows : []));
   const [overviewRows, trendRows, countryRows, sourceRows, pageRows, destinationRows, planRows, commerceRows, funnelRows] =

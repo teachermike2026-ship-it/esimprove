@@ -62,6 +62,10 @@ function getController(): ReturnType<typeof createPostHogController> {
         respect_dnt: true,
         // Start opted out; `setConsent(true)` opts in after the consent check.
         opt_out_capturing_by_default: true,
+        // Never add "token" here: the SDK reads the project key from each event's
+        // `token` property to set the request's `api_key`. Denylisting it made
+        // PostHog reject every event (HTTP 400). Custom token-like properties are
+        // already removed by `sanitizePostHogProperties`.
         property_denylist: [
           "email",
           "name",
@@ -71,7 +75,6 @@ function getController(): ReturnType<typeof createPostHogController> {
           "card",
           "cvv",
           "cvc",
-          "token",
         ],
         before_send: scrubPostHogEvent,
       });
