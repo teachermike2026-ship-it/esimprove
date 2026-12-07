@@ -170,4 +170,6 @@ export const enStorefront = {
   "includes.activateWithin": "Activate within",
   "includes.data": "Data",
   "checkout.accountInstead": "Sign in or create an account instead",
+  "video.label": "Esimprove in 30 seconds",
+  "video.caption": "Land, connect, go: how Esimprove works in 30 seconds. The video has no spoken audio.",
 } as const;

@@ -166,4 +166,6 @@ export const storefront = {
   "includes.activateWithin": "Activar en un plazo de",
   "includes.data": "Datos",
   "checkout.accountInstead": "Iniciar sesión o crear una cuenta",
+  "video.label": "Esimprove en 30 segundos",
+  "video.caption": "Aterriza, conéctate y listo: cómo funciona Esimprove en 30 segundos. El vídeo no tiene narración.",
 } as const;

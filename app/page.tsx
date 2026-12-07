@@ -13,6 +13,7 @@ import { CountryFlag } from "@/components/country-flag";
 import { DestinationExplorer, type ExplorerDestination } from "@/components/home/destination-explorer";
 import { DestinationAutocomplete, type SearchDestination } from "@/components/destination-autocomplete";
 import { DataCalculator } from "@/components/data-calculator";
+import { IntroVideo } from "@/components/home/intro-video";
 import { InstallSteps } from "@/components/install-steps";
 import { getPriceFormatter } from "@/lib/display-currency-server";
 import {
@@ -419,6 +420,7 @@ export default async function HomePage() {
               <span className="es-green">{t("home.install.titleGreen")}</span>
             </h2>
           </header>
+          <IntroVideo />
           <div className="es-install-grid">
             <InstallSteps headingLevel={3} />
             <DataCalculator plansPath={href("/plans")} />
