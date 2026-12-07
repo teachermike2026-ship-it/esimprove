@@ -6,6 +6,7 @@ import {
 } from "@/lib/observability/posthog-admin-analytics";
 import {
   postHogAdminConfig,
+  postHogAdminConfigProblems,
   postHogApiHost,
   runPostHogQuery,
 } from "@/lib/observability/posthog-query";
@@ -74,8 +75,27 @@ describe("runPostHogQuery", () => {
       env: {},
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
-    expect(result).toEqual({ ok: false, reason: "not_configured" });
+    expect(result).toEqual({
+      ok: false,
+      reason: "not_configured",
+      problems: ["POSTHOG_PERSONAL_API_KEY is not set", "POSTHOG_PROJECT_ID is not set"],
+    });
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("names misconfigured settings without revealing values", () => {
+    const problems = postHogAdminConfigProblems({
+      POSTHOG_PERSONAL_API_KEY: "phc_public_project_key",
+      POSTHOG_PROJECT_ID: "project-1",
+      POSTHOG_API_HOST: "http://insecure.example.com",
+    });
+    expect(problems).toEqual([
+      "POSTHOG_PERSONAL_API_KEY looks like a project key (phc_…); it must be a personal API key (phx_…)",
+      "POSTHOG_PROJECT_ID must be the numeric project ID",
+      "POSTHOG_API_HOST must be an https:// URL",
+    ]);
+    expect(problems.join(" ")).not.toContain("phc_public_project_key");
+    expect(postHogAdminConfigProblems(env)).toEqual([]);
   });
 
   it("posts a HogQL query with bearer auth and maps result rows", async () => {
@@ -103,18 +123,50 @@ describe("runPostHogQuery", () => {
     });
   });
 
-  it("reduces upstream failures and invalid bodies to a reason", async () => {
+  it.each([
+    [401, "unauthorized"],
+    [403, "forbidden"],
+    [404, "not_found"],
+    [429, "rate_limited"],
+    [500, "request_failed"],
+  ] as const)("maps HTTP %i to %s with PostHog's detail", async (status, reason) => {
     const failed = await runPostHogQuery("SELECT 1", {
       env,
-      fetchImpl: (async () => jsonResponse({ detail: "denied" }, false, 403)) as unknown as typeof fetch,
+      fetchImpl: (async () =>
+        jsonResponse({ type: "authentication_error", detail: "denied\nnow" }, false, status)) as unknown as typeof fetch,
     });
-    expect(failed).toEqual({ ok: false, reason: "request_failed", status: 403 });
+    expect(failed).toEqual({ ok: false, reason, status, detail: "denied now" });
+  });
 
+  it("omits the detail when the error body is not JSON and caps its length", async () => {
+    const noJson = await runPostHogQuery("SELECT 1", {
+      env,
+      fetchImpl: (async () =>
+        ({ ok: false, status: 502, json: async () => { throw new Error("html"); } }) as unknown as Response) as unknown as typeof fetch,
+    });
+    expect(noJson).toEqual({ ok: false, reason: "request_failed", status: 502 });
+
+    const long = await runPostHogQuery("SELECT 1", {
+      env,
+      fetchImpl: (async () => jsonResponse({ detail: "x".repeat(500) }, false, 403)) as unknown as typeof fetch,
+    });
+    expect(!long.ok && long.detail?.length).toBe(200);
+  });
+
+  it("reports invalid bodies and network errors separately", async () => {
     const invalid = await runPostHogQuery("SELECT 1", {
       env,
       fetchImpl: (async () => jsonResponse({ results: "nope" })) as unknown as typeof fetch,
     });
-    expect(invalid).toEqual({ ok: false, reason: "invalid_response" });
+    expect(invalid).toEqual({ ok: false, reason: "invalid_response", status: 200 });
+
+    const network = await runPostHogQuery("SELECT 1", {
+      env,
+      fetchImpl: (async () => {
+        throw new TypeError("fetch failed");
+      }) as unknown as typeof fetch,
+    });
+    expect(network).toEqual({ ok: false, reason: "network_error", detail: "fetch failed" });
   });
 
   it("aborts a slow request instead of hanging the dashboard", async () => {
@@ -128,7 +180,7 @@ describe("runPostHogQuery", () => {
       fetchImpl,
       timeoutMs: 5,
     });
-    expect(result).toEqual({ ok: false, reason: "request_failed" });
+    expect(result).toEqual({ ok: false, reason: "timeout" });
   });
 });
 
@@ -238,7 +290,7 @@ describe("getPostHogAnalytics", () => {
       env: {},
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
-    expect(result).toEqual({ ok: false, reason: "not_configured" });
+    expect(result).toMatchObject({ ok: false, reason: "not_configured" });
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
@@ -254,7 +306,7 @@ describe("getPostHogAnalytics", () => {
       env,
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
-    expect(result).toEqual({ ok: false, reason: "request_failed", status: 503 });
+    expect(result).toEqual({ ok: false, reason: "request_failed", status: 503, detail: "unavailable" });
   });
 
   it("only asks for aggregated columns and never selects person data", async () => {

@@ -42,6 +42,8 @@ import {
   type PostHogAnalytics,
   type PostHogRange,
 } from "@/lib/observability/posthog-admin-analytics";
+import { postHogAdminConfig, type PostHogQueryFailure } from "@/lib/observability/posthog-query";
+import { postHogConfig } from "@/lib/observability/posthog-config";
 import { ArrowRight } from "@/components/icons";
 
 export const metadata: Metadata = {
@@ -902,58 +904,102 @@ async function PostHogTab({ db, range }: { db: Db; range: PostHogRange }) {
     getVerifiedRevenue(db, { from: range.from, to: range.to }),
   ]);
 
+  // Capture (browser) and query (server) are configured separately. Valid query
+  // credentials still show zeros if the site never sends events.
+  const captureEnabled = postHogConfig().enabled;
+  const { apiHost, projectId } = postHogAdminConfig();
+
   return (
     <>
+      {captureEnabled ? null : (
+        <section className="card section-tight">
+          <h2>PostHog event capture is off</h2>
+          <p className="muted">
+            <code>NEXT_PUBLIC_POSTHOG_KEY</code> is not set on this deployment, so the site sends no
+            events to PostHog and no new traffic will appear here. It is inlined at build time: set it
+            (and <code>NEXT_PUBLIC_POSTHOG_HOST</code>) and redeploy.
+          </p>
+        </section>
+      )}
       {analytics.ok ? (
         <PostHogSections data={analytics.data} />
       ) : (
-        <PostHogUnavailable reason={analytics.reason} status={analytics.status} />
+        <PostHogUnavailable failure={analytics} apiHost={apiHost} projectId={projectId} />
       )}
       <VerifiedRevenueSection revenue={revenue} range={range} />
     </>
   );
 }
 
+const POSTHOG_FAILURE_COPY: Record<PostHogQueryFailure["reason"], { title: string; hint: string }> = {
+  not_configured: {
+    title: "PostHog query credentials are missing",
+    hint: "Add the server-only settings below, then redeploy.",
+  },
+  unauthorized: {
+    title: "PostHog rejected the API key (401)",
+    hint: "POSTHOG_PERSONAL_API_KEY is wrong, revoked, or belongs to the other region (US vs EU). Create a personal API key in PostHog → Settings → Personal API keys.",
+  },
+  forbidden: {
+    title: "PostHog API key lacks permission (403)",
+    hint: "Give the personal API key the query:read scope and access to this project (or organization).",
+  },
+  not_found: {
+    title: "PostHog project not found (404)",
+    hint: "Check POSTHOG_PROJECT_ID (the number in your PostHog URL /project/<id>) and that the API host matches your region.",
+  },
+  rate_limited: {
+    title: "PostHog rate limit reached (429)",
+    hint: "Too many queries in a short time. Wait a minute and reload.",
+  },
+  timeout: {
+    title: "PostHog query timed out",
+    hint: "PostHog did not answer within 15 seconds. Reload; a cold project can be slow on the first query.",
+  },
+  network_error: {
+    title: "Could not reach PostHog",
+    hint: "The server could not connect to the API host. Check POSTHOG_API_HOST and the PostHog status page.",
+  },
+  request_failed: {
+    title: "PostHog query failed",
+    hint: "PostHog returned an error. Check the PostHog status page.",
+  },
+  invalid_response: {
+    title: "PostHog returned an unexpected response",
+    hint: "The response had no query results. Check that POSTHOG_API_HOST points at the PostHog app host (us.posthog.com or eu.posthog.com), not the ingestion host.",
+  },
+};
+
 function PostHogUnavailable({
-  reason,
-  status,
+  failure,
+  apiHost,
+  projectId,
 }: {
-  reason: "not_configured" | "request_failed" | "invalid_response";
-  status?: number;
+  failure: PostHogQueryFailure;
+  apiHost: string;
+  projectId: string;
 }) {
-  const title =
-    reason === "not_configured"
-      ? "PostHog is not configured"
-      : reason === "request_failed"
-        ? "PostHog query failed"
-        : "PostHog returned an unexpected response";
+  const copy = POSTHOG_FAILURE_COPY[failure.reason];
   return (
     <section className="card section-tight">
-      <h2>{title}</h2>
-      {reason === "not_configured" ? (
-        <>
-          <p className="muted">
-            The dashboard does not show estimated or placeholder analytics. Add the server-only
-            PostHog query credentials to enable these reports.
-          </p>
-          <ul className="simple-list">
-            <li><code>POSTHOG_PERSONAL_API_KEY</code> — server only, with the <code>query:read</code> scope.</li>
-            <li><code>POSTHOG_PROJECT_ID</code> — the numeric project ID.</li>
-            <li><code>POSTHOG_API_HOST</code> — optional; derived from the ingestion host when omitted.</li>
-          </ul>
-        </>
-      ) : reason === "request_failed" ? (
-        <p className="muted">
-          The PostHog query API could not be reached or the request timed out
-          {status ? ` (HTTP ${status})` : ""}. No numbers are shown until the query succeeds. Check
-          network access, the configured API host and the PostHog service status.
-        </p>
+      <h2>{copy.title}</h2>
+      <p className="muted">{copy.hint} No estimated or placeholder numbers are shown.</p>
+      {failure.reason === "not_configured" ? (
+        <ul className="simple-list">
+          {(failure.problems ?? []).map((problem) => (
+            <li key={problem}>{problem}</li>
+          ))}
+          <li><code>POSTHOG_PERSONAL_API_KEY</code> — personal key (phx_…), server only, <code>query:read</code> scope.</li>
+          <li><code>POSTHOG_PROJECT_ID</code> — the numeric project ID.</li>
+          <li><code>POSTHOG_API_HOST</code> — optional: <code>https://us.posthog.com</code> or <code>https://eu.posthog.com</code>; derived from <code>NEXT_PUBLIC_POSTHOG_HOST</code> when omitted.</li>
+        </ul>
       ) : (
-        <p className="muted">
-          PostHog returned a response without aggregate results
-          {status ? ` (HTTP ${status})` : ""}. No numbers are shown until the query succeeds. Check
-          that the personal API key has the <code>query:read</code> scope for this project.
-        </p>
+        <ul className="simple-list">
+          {failure.status ? <li>HTTP status: {failure.status}</li> : null}
+          {failure.detail ? <li>PostHog said: “{failure.detail}”</li> : null}
+          {apiHost ? <li>API host: <code>{apiHost}</code></li> : null}
+          {projectId ? <li>Project ID: <code>{projectId}</code></li> : null}
+        </ul>
       )}
     </section>
   );
