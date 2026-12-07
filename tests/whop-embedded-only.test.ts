@@ -81,18 +81,43 @@ describe("wallets on the payment step only", () => {
     ]);
   });
 
-  it("retries a failed first load quietly instead of showing the retry screen", () => {
+  it("preloads Whop and opens the form from a 'Continue to pay' button, never an error screen", () => {
     const component = readFileSync("components/whop-embedded-checkout.tsx", "utf8");
-    // The SDK's own retry is used before the customer is ever shown an error.
-    expect(component).toMatch(/retry/);
+    // Whop's script is fetched on mount, but the form is drawn only after a tap.
+    expect(component).toMatch(/useEffect\(\(\) => \{\s*loader\.current = preload\(/);
+    expect(component).toMatch(/\{elements \? \(\s*<WhopElements/);
+    expect(component).toMatch(/onClick=\{open\}/);
+    expect(component).toContain("labels.continueToPay");
+    // Quiet retries inside a tap, then back to the same button (a tap retries).
     expect(component).toMatch(/setTimeout\(retry/);
     expect(component).toMatch(/attempts\.current < LOAD_ATTEMPTS/);
-    // The error screen is a last resort, not the first failure.
-    expect(component).toMatch(/setFailed\(true\)/);
-    expect(component).not.toMatch(/onLoadError=\{\(\) => setFailed\(true\)\}/);
-    // Nothing reloads the page automatically.
-    expect(component).toMatch(/onClick=\{\(\) => window\.location\.reload\(\)\}/);
-    expect(component).not.toMatch(/setTimeout\(\(\) => window\.location\.reload/);
+    expect(component).toMatch(/previous\.retry\(\) : loadWhop\(\)/);
+    // No error-styled state, no "Try again", no reload from the component.
+    expect(component).not.toMatch(/callout-warning|role="alert"|setFailed|labels\.retry|loadFailed\b/);
+    expect(component).not.toMatch(/window\.location/);
+    // Spinner only while a tap is loading the form.
+    expect(component).toMatch(/\{opening \? <span className="whop-embed-spinner/);
+  });
+
+  it("has a 'Continue to pay' label in every language and no 'Try again' key", () => {
+    for (const dictionary of Object.values(dictionaries) as Array<Record<string, string>>) {
+      expect(dictionary["payment.continueToPay"]).toBeTruthy();
+      expect(dictionary["payment.embedBlockedHint"]).toBeTruthy();
+      expect(Object.keys(dictionary)).not.toContain("payment.embedRetry");
+      expect(Object.keys(dictionary)).not.toContain("payment.embedLoadFailed");
+    }
+  });
+
+  it("allows Whop's own domains in frame/script/connect on checkout only", () => {
+    const csp = buildContentSecurityPolicy({ nonce: "abc", whopElements: "production" });
+    for (const directive of ["frame-src", "script-src", "connect-src"]) {
+      const value = csp.split("; ").find((part) => part.startsWith(`${directive} `)) ?? "";
+      expect(value).toContain("https://whop.com");
+      expect(value).toContain("https://*.whop.com");
+    }
+    const elsewhere = buildContentSecurityPolicy({ nonce: "abc" });
+    expect(elsewhere).toContain("frame-src 'none'");
+    expect(elsewhere).not.toContain("whop.com");
   });
 
   it("lets Google Pay and Apple Pay load inside the live payment form", () => {

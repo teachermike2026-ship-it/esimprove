@@ -113,9 +113,9 @@ export default async function PaymentPage({
                 returnUrl={embed.returnUrl}
                 locale={locale}
                 labels={{
+                  continueToPay: t("payment.continueToPay"),
                   loading: t("payment.embedLoading"),
-                  loadFailed: t("payment.embedLoadFailed"),
-                  retry: t("payment.embedRetry"),
+                  blockedHint: t("payment.embedBlockedHint"),
                   sandboxNotice: t("payment.sandboxNotice"),
                 }}
               />

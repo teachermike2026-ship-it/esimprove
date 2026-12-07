@@ -132,9 +132,11 @@ export default async function CartPage() {
               <span>{t("cart.total")}</span>
               <span>{formatMoney(cart.totalMinor, cart.currency)}</span>
             </div>
-            <Link className="button button-wide" href={href("/checkout")}>
+            {/* A full page load (not <Link>) so checkout's own CSP and
+                Permissions-Policy apply to Whop's card form and wallets. */}
+            <a className="button button-wide" href={href("/checkout")}>
               {t("cart.continue")} <ArrowRight className="inline-icon" />
-            </Link>
+            </a>
             <Link className="button button-ghost button-wide" href={href("/plans")}>
               {t("cart.keepBrowsing")}
             </Link>

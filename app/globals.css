@@ -9019,10 +9019,37 @@ a.es-app-row {
   }
 }
 
-.whop-embed-failed {
-  display: grid;
-  gap: 0.6rem;
-  justify-items: start;
+/* Checkout: "Continue to pay" opens Whop's preloaded card form on tap. */
+.button.whop-continue-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #fff;
+}
+
+.button.whop-continue-button:hover:not(:disabled) {
+  background: var(--brand-blue-dark);
+  border-color: var(--brand-blue-dark);
+}
+
+.button.whop-continue-button:disabled {
+  cursor: progress;
+  opacity: 0.9;
+}
+
+.whop-continue-spinner {
+  width: 1rem;
+  height: 1rem;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+}
+
+.whop-continue-hint {
+  margin: 0.6rem 0 0;
 }
 
 /* Admin: order filters */
