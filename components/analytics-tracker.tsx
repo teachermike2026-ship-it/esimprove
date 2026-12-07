@@ -227,15 +227,61 @@ function isPrivatePath(path: string): boolean {
   );
 }
 
+/** Page-level views counted without consent (mirrors ANONYMOUS_EVENT_TYPES on the server). */
+const ANONYMOUS_EVENT_TYPES = new Set([
+  "page_view",
+  "destination_viewed",
+  "plan_viewed",
+  "blog_viewed",
+  "article_opened",
+  "cart_viewed",
+  "checkout_started",
+  "order_created",
+]);
+
+/**
+ * Cookieless count for visitors who have not accepted analytics: nothing is
+ * read from or written to the device (no cookie, no localStorage, no ID), no
+ * metadata is sent, and cookies are omitted from the request. The server
+ * derives a daily-rotating anonymous key and never stores the IP.
+ */
+async function sendAnonymousEvents(events: EventInput[], path: string): Promise<void> {
+  const allowed = events.filter((event) => ANONYMOUS_EVENT_TYPES.has(event.type));
+  if (allowed.length === 0) return;
+  const referrer = attributionReferrer(document.referrer, window.location.search) ?? undefined;
+  try {
+    await fetch("/api/track", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        mode: "anonymous",
+        events: allowed.map((event) => ({
+          type: event.type,
+          path: event.path ?? path,
+          title: event.title,
+          referrer,
+        })),
+      }),
+      keepalive: true,
+      credentials: "omit",
+    });
+  } catch {
+    // Analytics must never break the page.
+  }
+}
+
 async function sendEvents(
   events: EventInput[],
   path: string,
   consentVersion: string,
 ): Promise<void> {
   if (typeof window === "undefined") return;
-  const consent = getConsentSnapshot();
-  if (!consentIsAnalyticsGranted(consent, consentVersion)) return;
   if (browserPrivacySignalsBlockAnalytics()) return;
+  const consent = getConsentSnapshot();
+  if (!consentIsAnalyticsGranted(consent, consentVersion)) {
+    await sendAnonymousEvents(events, path);
+    return;
+  }
 
   const visitorId = getStorageId(window.localStorage, VISITOR_KEY);
   const sessionId = getStorageId(window.sessionStorage, SESSION_KEY);
@@ -598,7 +644,8 @@ export function AnalyticsTracker({ consentVersion }: { consentVersion: string })
   }, [consented]);
 
   useEffect(() => {
-    if (!consented || !pathname) return;
+    // Without consent, sendEvents() sends a cookieless anonymous count instead.
+    if (!pathname) return;
     if (lastPage.current === pathname) return;
     lastPage.current = pathname;
     // Funnel rules work on the path without its language prefix (/fr/plans/x).

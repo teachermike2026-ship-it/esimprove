@@ -561,6 +561,7 @@ export const fr: LegalLanguagePack = {
                   ["Vérifier les paiements et prévenir la fraude et les abus", "Intérêt légitime (protéger les clients et l'activité) ; contrat"],
                   ["Conserver les registres de commandes, paiements et remboursements", "Obligation légale (fiscale et comptable) ; intérêt légitime (gestion des litiges)"],
                   ["Gérer votre compte et sa sécurité", "Contrat ; intérêt légitime (sécurité)"],
+                  ["Comptage anonyme des visites sans cookie (pages vues uniquement, rien n'est stocké sur votre appareil)", "Intérêt légitime (savoir quelles pages sont consultées, sans vous identifier)"],
                   ["Mesure d'audience facultative", "Consentement, retirable à tout moment"],
                   ["E-mails marketing facultatifs", "Consentement ; désinscription possible à tout moment"],
                   ["Répondre aux demandes relatives aux données et aux réclamations juridiques", "Obligation légale ; intérêt légitime"],
@@ -614,7 +615,7 @@ export const fr: LegalLanguagePack = {
                 "Détails des eSIM : aussi longtemps que la commande correspondante, pour pouvoir vous assister et traiter les remboursements.",
                 "Données de compte : tant que votre compte existe. À votre demande, nous les supprimons ou les anonymisons, sauf les données que la loi nous oblige à conserver.",
                 "Messages d'assistance : le temps de traiter votre demande, plus une durée raisonnable pour les questions de suivi.",
-                "Mesure d'audience : pseudonyme ; le consentement expire après 180 jours au plus.",
+                "Mesure d'audience : pseudonyme ; le consentement expire après 180 jours au plus. Le comptage anonyme sans cookie utilise une clé qui change chaque jour : les visites ne peuvent pas être reliées d'un jour à l'autre.",
                 "Sessions et données de limitation des abus : jusqu'à leur expiration seulement.",
               ],
             },
@@ -692,8 +693,10 @@ export const fr: LegalLanguagePack = {
         },
         {
           id: "analytics",
-          heading: "3. Mesure d'audience facultative (avec consentement uniquement)",
+          heading: "3. Mesure d'audience",
           blocks: [
+            "**Comptage anonyme sans cookie.** Pour tous les visiteurs, y compris ceux qui refusent la mesure d'audience, nous comptons les pages vues (adresse et titre de la page, site d'origine) sans aucun cookie ni stockage dans le navigateur. Notre serveur combine votre adresse IP et le type de navigateur avec une clé secrète qui change chaque jour, et ne conserve que le code obtenu. Votre adresse IP n'est pas enregistrée, et les visites ne peuvent être reliées ni d'un jour à l'autre ni à vous. Si votre navigateur envoie Do Not Track ou Global Privacy Control, nous ne vous comptons pas du tout.",
+            "**Mesure d'audience facultative (avec consentement uniquement).** Si vous acceptez la mesure d'audience, nous utilisons aussi le stockage ci-dessous pour mieux comprendre les visites.",
             {
               table: {
                 caption: "Stockages de mesure d'audience facultatifs",

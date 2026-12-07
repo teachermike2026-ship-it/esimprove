@@ -472,5 +472,95 @@ describe("Phase 4 admin access and public tracking endpoint", () => {
       expect(Number(afterVisitors[0]!.count)).toBe(Number(beforeVisitors[0]!.count));
       expect(Number(afterEvents[0]!.count)).toBe(Number(beforeEvents[0]!.count));
     });
+
+    it("counts cookieless page views without consent, tagged as cookieless", async () => {
+      const { POST } = await import("@/app/api/track/route");
+      const beforeEvents = await handle.db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(analyticsEvents);
+
+      const response = await POST(
+        trackingRequest({
+          body: {
+            mode: "anonymous",
+            events: [{ type: "page_view", path: "/cookieless-test", title: "Cookieless" }],
+          },
+          headers: { "x-forwarded-for": "203.0.113.7" },
+        }),
+      );
+      expect(response.status).toBe(202);
+
+      const afterEvents = await handle.db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(analyticsEvents);
+      expect(Number(afterEvents[0]!.count)).toBe(Number(beforeEvents[0]!.count) + 1);
+
+      const [stored] = await handle.db
+        .select({ metadata: analyticsEvents.metadata })
+        .from(analyticsEvents)
+        .where(eq(analyticsEvents.pagePath, "/cookieless-test"))
+        .limit(1);
+      expect(stored!.metadata).toEqual({ cookieless: true });
+    });
+
+    it("still honours DNT/GPC and rejects non-page events in cookieless mode", async () => {
+      const { POST } = await import("@/app/api/track/route");
+      const body = {
+        mode: "anonymous",
+        events: [{ type: "page_view", path: "/cookieless-dnt" }],
+      };
+      expect((await POST(trackingRequest({ body, headers: { dnt: "1" } }))).status).toBe(204);
+      expect((await POST(trackingRequest({ body, headers: { "sec-gpc": "1" } }))).status).toBe(204);
+
+      const interaction = await POST(
+        trackingRequest({
+          body: { mode: "anonymous", events: [{ type: "button_click", path: "/" }] },
+        }),
+      );
+      expect(interaction.status).toBe(400);
+    });
+  });
+});
+
+describe("anonymousTrackingPayload", () => {
+  const base = {
+    ip: "198.51.100.4",
+    userAgent: "Mozilla/5.0 test",
+    host: "esimprove.com",
+    now: new Date("2026-12-07T10:00:00Z"),
+  };
+  const body = { mode: "anonymous", events: [{ type: "page_view", path: "/plans" }] };
+
+  it("returns null for normal (consented) payloads", async () => {
+    const { anonymousTrackingPayload } = await import("@/lib/analytics-web");
+    expect(anonymousTrackingPayload(validTrackingPayload("visitor_x0000", "session_x0000"), base)).toBeNull();
+  });
+
+  it("derives a stable per-day key that changes across days and visitors", async () => {
+    const { anonymousTrackingPayload } = await import("@/lib/analytics-web");
+    const a = anonymousTrackingPayload(body, base)!;
+    const again = anonymousTrackingPayload(body, { ...base, now: new Date("2026-12-07T23:00:00Z") })!;
+    const nextDay = anonymousTrackingPayload(body, { ...base, now: new Date("2026-12-08T01:00:00Z") })!;
+    const other = anonymousTrackingPayload(body, { ...base, ip: "198.51.100.5" })!;
+
+    expect(a.visitorId).toBe(again.visitorId);
+    expect(a.sessionId).toBe(again.sessionId);
+    expect(nextDay.visitorId).not.toBe(a.visitorId);
+    expect(other.visitorId).not.toBe(a.visitorId);
+    expect(other.sessionId).not.toBe(a.sessionId);
+    expect(a.visitorId).not.toContain("198.51.100.4");
+  });
+
+  it("drops client metadata and rejects interaction events", async () => {
+    const { anonymousTrackingPayload } = await import("@/lib/analytics-web");
+    const parsed = anonymousTrackingPayload(
+      { mode: "anonymous", events: [{ type: "page_view", path: "/", metadata: { email: "x@y.z" } }] },
+      base,
+    )!;
+    expect(parsed.events[0]!.metadata).toEqual({ cookieless: true });
+    expect(
+      anonymousTrackingPayload({ mode: "anonymous", events: [{ type: "button_click", path: "/" }] }, base),
+    ).toBeNull();
+    expect(anonymousTrackingPayload({ mode: "anonymous", events: [] }, base)).toBeNull();
   });
 });

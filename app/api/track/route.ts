@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/lib/db/client";
 import {
+  anonymousTrackingPayload,
   parseUserAgent,
   recordAnalyticsEvents,
   validateTrackingPayload,
@@ -65,6 +66,14 @@ function countryFromHeaders(request: NextRequest): string | null {
   return null;
 }
 
+/** Client IP from the CDN, used only transiently inside the cookieless hash. */
+function clientIp(request: NextRequest): string | null {
+  const direct = request.headers.get("x-nf-client-connection-ip")?.trim();
+  if (direct) return direct;
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || null;
+}
+
 export async function POST(request: NextRequest) {
   if (process.env.NEXT_PUBLIC_ANALYTICS_DISABLED === "true") {
     return new NextResponse(null, { status: 204, headers: noStoreHeaders });
@@ -106,16 +115,46 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400, headers: noStoreHeaders });
   }
 
-  const payload = validateTrackingPayload(body);
+  const userAgent = request.headers.get("user-agent");
+
+  // Cookieless mode: visitors without analytics consent are counted with a
+  // daily-rotating keyed hash derived here. Nothing was stored on their device,
+  // and the IP is used only inside the hash, never stored.
+  const anonymous = anonymousTrackingPayload(body, {
+    ip: clientIp(request),
+    userAgent,
+    host: request.headers.get("host"),
+  });
+
+  const payload = anonymous ?? validateTrackingPayload(body);
   if (!payload) {
     return NextResponse.json({ ok: false, error: "invalid_payload" }, { status: 400, headers: noStoreHeaders });
   }
 
-  const userAgent = request.headers.get("user-agent");
   const bot = parseUserAgent(userAgent).deviceType === "bot";
   const internalHeader = request.headers.get("x-esimprove-internal") === "1";
   const adminPath = payload.events.some((event) => event.path.startsWith("/admin"));
   const isInternal = bot || internalHeader || adminPath;
+
+  if (anonymous) {
+    try {
+      const result = await recordAnalyticsEvents(db, payload, {
+        countryCode: countryFromHeaders(request),
+        userAgent,
+        isInternal,
+      });
+      if (!result.ok) {
+        return NextResponse.json({ ok: false, error: result.error }, { status: result.status, headers: noStoreHeaders });
+      }
+      return NextResponse.json(
+        { ok: true, accepted: result.accepted, excluded: result.internal },
+        { status: 202, headers: noStoreHeaders },
+      );
+    } catch (error) {
+      console.error("Analytics collection failed", error instanceof Error ? error.name : "unknown");
+      return NextResponse.json({ ok: false, error: "collection_failed" }, { status: 503, headers: noStoreHeaders });
+    }
+  }
 
   // A browser flag is not consent evidence. The request must reference a
   // server-side consent record for the current policy version. Missing,

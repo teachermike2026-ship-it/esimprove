@@ -561,6 +561,7 @@ export const es: LegalLanguagePack = {
                   ["Verificar pagos y prevenir el fraude y los abusos", "Interés legítimo (proteger a los clientes y el negocio); contrato"],
                   ["Conservar registros de pedidos, pagos y reembolsos", "Obligación legal (fiscal y contable); interés legítimo (gestión de reclamaciones)"],
                   ["Gestionar su cuenta y su seguridad", "Contrato; interés legítimo (seguridad)"],
+                  ["Recuento anónimo de visitas sin cookies (solo páginas vistas, no se guarda nada en su dispositivo)", "Interés legítimo (saber qué páginas se usan, sin identificarle)"],
                   ["Analítica opcional", "Consentimiento, que puede retirar en cualquier momento"],
                   ["Correos de marketing opcionales", "Consentimiento; puede darse de baja en cualquier momento"],
                   ["Atender solicitudes de privacidad y reclamaciones legales", "Obligación legal; interés legítimo"],
@@ -614,7 +615,7 @@ export const es: LegalLanguagePack = {
                 "Datos de la eSIM: mientras se conserve el pedido correspondiente, para poder ayudarle y tramitar reembolsos.",
                 "Datos de la cuenta: mientras exista su cuenta. Cuando nos pida eliminarlos, los borramos o anonimizamos, salvo los registros que la ley nos obligue a conservar.",
                 "Mensajes de soporte: el tiempo necesario para resolver su solicitud, más un plazo razonable para consultas posteriores.",
-                "Analítica: seudónima; el consentimiento caduca como máximo a los 180 días.",
+                "Analítica: seudónima; el consentimiento caduca como máximo a los 180 días. El recuento anónimo sin cookies usa una clave que cambia cada día, por lo que las visitas no pueden vincularse entre días.",
                 "Sesiones y datos de limitación de abusos: solo hasta que caducan.",
               ],
             },
@@ -692,8 +693,10 @@ export const es: LegalLanguagePack = {
         },
         {
           id: "analytics",
-          heading: "3. Analítica opcional (solo con consentimiento)",
+          heading: "3. Analítica",
           blocks: [
+            "**Recuento anónimo sin cookies.** Para todos los visitantes, incluidos quienes rechazan la analítica, contamos las páginas vistas (dirección y título de la página y sitio de procedencia) sin cookies ni almacenamiento en el navegador. Nuestro servidor combina su dirección IP y el tipo de navegador con una clave secreta que cambia cada día y solo conserva el código resultante. Su dirección IP no se guarda, y las visitas no pueden vincularse entre días ni con usted. Si su navegador envía Do Not Track o Global Privacy Control, no le contamos en absoluto.",
+            "**Analítica opcional (solo con consentimiento).** Si acepta la analítica, también usamos el almacenamiento del navegador indicado abajo para entender las visitas con más detalle.",
             {
               table: {
                 caption: "Almacenamiento de analítica opcional",

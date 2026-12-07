@@ -137,6 +137,74 @@ export function validateTrackingPayload(input: unknown): TrackingPayload | null 
 }
 
 /* -------------------------------------------------------------------------- */
+/* Cookieless anonymous counting (visitors without analytics consent)         */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Page-level views counted for visitors who have not accepted analytics. These
+ * carry no metadata, and nothing is read from or written to the visitor's
+ * device: no cookie, no localStorage, no client identifier.
+ */
+export const ANONYMOUS_EVENT_TYPES = [
+  "page_view",
+  "destination_viewed",
+  "plan_viewed",
+  "blog_viewed",
+  "article_opened",
+  "cart_viewed",
+  "checkout_started",
+  "order_created",
+] as const;
+
+const ANONYMOUS_EVENT_SET = new Set<string>(ANONYMOUS_EVENT_TYPES);
+
+export type AnonymousContext = {
+  /** Client IP, used only transiently inside the daily hash. Never stored. */
+  ip: string | null;
+  userAgent: string | null;
+  host: string | null;
+  now?: Date;
+};
+
+/**
+ * Builds a tracking payload for a cookieless request. The visitor key is an
+ * HMAC of (UTC day, IP, user agent, host) with the server secret, so it:
+ * - changes every day (a visitor cannot be followed across days),
+ * - cannot be reversed to the IP (keyed hash; the IP is never stored),
+ * - is the same for repeat views on the same day (unique daily visitors).
+ * One session per anonymous visitor per day (derived from the same daily key).
+ */
+export function anonymousTrackingPayload(input: unknown, context: AnonymousContext): TrackingPayload | null {
+  if (!input || typeof input !== "object") return null;
+  const record = input as Record<string, unknown>;
+  if (record.mode !== "anonymous" || !Array.isArray(record.events)) return null;
+  if (record.events.length === 0 || record.events.length > 10) return null;
+
+  const day = (context.now ?? new Date()).toISOString().slice(0, 10);
+  const key = hmacHex(
+    `anon|${day}|${context.ip ?? ""}|${context.userAgent ?? ""}|${context.host ?? ""}`,
+    analyticsSecret(),
+  );
+  // Reuse the standard validator so paths, titles and referrers get the same
+  // limits and minimisation. Metadata is never accepted from this mode.
+  const validated = validateTrackingPayload({
+    visitorId: `anon_${key.slice(0, 40)}`,
+    // Per-visitor, per-day session: never shared between anonymous visitors.
+    sessionId: `anonday_${key.slice(0, 40)}`,
+    events: record.events.map((raw) => {
+      const event = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+      return { type: event.type, path: event.path, title: event.title, referrer: event.referrer };
+    }),
+  });
+  if (!validated) return null;
+  if (!validated.events.every((event) => ANONYMOUS_EVENT_SET.has(event.type))) return null;
+  return {
+    ...validated,
+    events: validated.events.map((event) => ({ ...event, metadata: { cookieless: true } })),
+  };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Collection                                                                 */
 /* -------------------------------------------------------------------------- */
 
