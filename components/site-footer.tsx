@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { CookieSettingsButton } from "@/components/analytics-tracker";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { SupportButton } from "@/components/support-button";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
 import { getI18n } from "@/lib/i18n/server";
 import { localeDescriptors } from "@/lib/i18n/config";
@@ -17,7 +18,6 @@ export async function SiteFooter() {
       links: [
         { href: "/about", labelKey: "footer.about" },
         { href: "/contact", labelKey: "footer.contact" },
-        { href: "/about#how-it-works", labelKey: "footer.howItWorks" },
       ],
     },
     {
@@ -26,13 +26,11 @@ export async function SiteFooter() {
         { href: "/destinations", labelKey: "footer.countries" },
         { href: "/regions", labelKey: "footer.regionalPlans" },
         { href: "/plans", labelKey: "footer.allPlans" },
-        { href: "/compatibility", labelKey: "footer.compatibility" },
       ],
     },
     {
       titleKey: "footer.help",
       links: [
-        { href: "/guides", labelKey: "footer.helpCentre" },
         { href: "/guides", labelKey: "footer.installationGuide" },
         { href: "/compatibility", labelKey: "footer.deviceCompatibility" },
         { href: "/#faq", labelKey: "footer.faq" },
@@ -50,7 +48,6 @@ export async function SiteFooter() {
         { href: "/legal/notice", labelKey: "footer.notice" },
         { href: "/legal/accessibility", labelKey: "footer.accessibility" },
         { href: "/privacy/request", labelKey: "footer.privacyRequest" },
-        { href: "/contact", labelKey: "footer.contactSupport" },
       ],
     },
     {
@@ -59,7 +56,6 @@ export async function SiteFooter() {
         { href: "/login", labelKey: "footer.signIn" },
         { href: "/register", labelKey: "footer.createAccount" },
         { href: "/portal", labelKey: "footer.myEsims" },
-        { href: "/portal", labelKey: "footer.myOrders" },
       ],
     },
   ] as const;
@@ -105,11 +101,10 @@ export async function SiteFooter() {
           </div>
           <div className="es-footer-bottom-links">
             <CookieSettingsButton className="es-footer-link-button" />
-            <Link href={href("/privacy/request")}>{t("footer.privacyRequest")}</Link>
-            <Link href={href("/legal/accessibility")}>{t("footer.accessibility")}</Link>
           </div>
         </div>
       </div>
+      <SupportButton />
     </footer>
   );
 }
