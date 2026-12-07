@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatMoney } from "@/lib/money";
+import { getPriceFormatter } from "@/lib/display-currency-server";
 import type { DestinationSummary } from "@/lib/catalog";
 import { ArrowRight } from "@/components/icons";
 import { DestinationFlag } from "@/components/country-flag";
@@ -7,7 +7,8 @@ import { getI18n } from "@/lib/i18n/server";
 import { localizedCountryName } from "@/lib/i18n/config";
 
 export async function DestinationCard({ destination }: { destination: DestinationSummary }) {
-  const { t, href, locale } = await getI18n();
+  const { t, href, locale, plans } = await getI18n();
+  const prices = await getPriceFormatter();
   const countryName = localizedCountryName(destination.countryCode, locale, destination.name);
   const regionName = t(`region.${destination.regionSlug}`);
   return (
@@ -35,11 +36,11 @@ export async function DestinationCard({ destination }: { destination: Destinatio
                 : t("catalog.destinationSummary", { country: countryName })}
           </p>
           <div className="destination-card-footer">
-            <span>{t("catalog.destinationPlanCount", { count: destination.planCount })}</span>
+            <span>{plans(destination.planCount)}</span>
             {destination.fromPriceMinor !== null ? (
               <span dir="ltr">
                 {t("catalog.fromPrice", {
-                  price: formatMoney(destination.fromPriceMinor, "USD"),
+                  price: prices.price(destination.fromPriceMinor),
                 })}
               </span>
             ) : null}

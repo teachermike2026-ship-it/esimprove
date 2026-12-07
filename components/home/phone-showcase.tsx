@@ -186,7 +186,7 @@ export function PhoneShowcase({
   const destination = destinations[destinationIndex] ?? destinations[0] ?? null;
   const region = regions[regionIndex] ?? regions[0] ?? null;
   const shownRegions = regions.slice(0, 4);
-  const dayCount = (count: number) => (count === 1 ? t("dest.oneDay") : t("dest.daysSingle", { days: count }));
+  const dayCount = (count: number) => (count === 1 ? t("unit.day", { count }) : t("unit.days", { count }));
   const fromLabel = (minor: number | null, currency = "USD") =>
     minor !== null ? `${t("common.from")} ${formatMoney(minor, currency)}` : t("common.unavailable");
   const coverageLabel = (item: PhonePackage) =>

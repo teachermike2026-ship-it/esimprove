@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db/client";
-import { getDestinationsForRegion, getPlans, getRegionBySlug } from "@/lib/catalog";
+import { getDestinationsForRegion, getRegionBySlug } from "@/lib/catalog";
 import { DestinationCard } from "@/components/destination-card";
-import { PlanCard } from "@/components/plan-card";
 import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForRegion } from "@/lib/editorial";
 import { getI18n } from "@/lib/i18n/server";
@@ -33,7 +32,7 @@ export async function generateMetadata({
 
 export default async function RegionPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { t, href, locale } = await getI18n();
+  const { t, href, locale, plans: plansLabel } = await getI18n();
   const db = await getDb();
   const region = await getRegionBySlug(db, slug);
   if (!region) notFound();
@@ -43,10 +42,7 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
       ? region.description
       : t("regions.metaRegionDescription", { region: regionName });
   const guide = editorialForRegion(region.slug);
-  const [destinations, plans] = await Promise.all([
-    getDestinationsForRegion(db, region.slug),
-    getPlans(db, { region: region.slug, limit: 12 }),
-  ]);
+  const destinations = await getDestinationsForRegion(db, region.slug);
   const totalPlanCount = destinations.reduce((sum, d) => sum + (d.planCount ?? 0), 0);
 
   return (
@@ -76,11 +72,7 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
             <span className="badge badge-neutral">
               {t("home.explorer.destinationsCount", { count: destinations.length })}
             </span>
-            <span className="badge badge-neutral">
-              {totalPlanCount > plans.length
-                ? t("regions.plansBadgeOf", { shown: plans.length, total: totalPlanCount })
-                : t("catalog.plansBadge", { count: plans.length })}
-            </span>
+            <span className="badge badge-neutral">{plansLabel(totalPlanCount)}</span>
           </div>
         </div>
       </div>
@@ -95,23 +87,6 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
         <div className="grid grid-4">
           {destinations.map((destination) => (
             <DestinationCard key={destination.id} destination={destination} />
-          ))}
-        </div>
-      </section>
-
-      <section className="section" aria-labelledby="region-plans">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t("regions.plansEyebrow")}</p>
-            <h2 id="region-plans">{t("regions.plansAcross", { region: regionName })}</h2>
-          </div>
-          <Link className="button button-ghost" href={href(`/plans?region=${region.slug}`)}>
-            {t("regions.seeAllPlans")}
-          </Link>
-        </div>
-        <div className="grid grid-3">
-          {plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} />
           ))}
         </div>
       </section>

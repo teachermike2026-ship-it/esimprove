@@ -9,18 +9,39 @@ import {
   getDestinationsForRegion,
   getMultiCountryPlansCovering,
   getPlansForDestination,
+  type PlanSummary,
 } from "@/lib/catalog";
-import { destinationFacts, type PlanPick } from "@/lib/destination-facts";
-import { PlanCard } from "@/components/plan-card";
+import { destinationFacts } from "@/lib/destination-facts";
 import { DestinationCard } from "@/components/destination-card";
 import { DestinationFlag } from "@/components/country-flag";
 import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
+import { PlanExplorer, type ExplorerPlan } from "@/components/plan-explorer";
+import { TrustStrip } from "@/components/trust-strip";
+import { ArrowRight, SignalIcon } from "@/components/icons";
 import { editorialForDestination } from "@/lib/editorial";
-import { formatData, formatMoney } from "@/lib/money";
+import { formatData, formatMoney, isUnlimitedData, pricePerGbMinor } from "@/lib/money";
+import { bestValuePlanId, planIncludes } from "@/lib/plan-includes";
+import { canonicalDestinationName } from "@/lib/destination-names";
+import { isLocalDemoPlan } from "@/lib/demo-plan";
 import { siteUrl } from "@/lib/config";
-import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
+import { absoluteLocalizedUrl, localizedCountryName, type Locale } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
+import { getPriceFormatter } from "@/lib/display-currency-server";
+
+function coverageOf(plans: PlanSummary[]): string[] {
+  return [...new Set(plans.flatMap((plan) => plan.coverage ?? []))];
+}
+
+/** Localized display name, using the same canonical name as destination cards. */
+function destinationDisplayName(
+  destination: { countryCode: string; name: string },
+  plans: PlanSummary[],
+  locale: Locale,
+): string {
+  const canonical = canonicalDestinationName(destination.countryCode, destination.name, coverageOf(plans));
+  return localizedCountryName(destination.countryCode, locale, canonical);
+}
 
 export async function generateMetadata({
   params,
@@ -32,8 +53,9 @@ export async function generateMetadata({
   const db = await getDb();
   const row = await getDestinationBySlug(db, slug);
   if (!row) notFound();
-  const facts = destinationFacts(await getPlansForDestination(db, row.destination.id));
-  const country = localizedCountryName(row.destination.countryCode, locale, row.destination.name);
+  const plans = await getPlansForDestination(db, row.destination.id);
+  const facts = destinationFacts(plans);
+  const country = destinationDisplayName(row.destination, plans, locale);
   return localizedMetadata({
     path: `/destinations/${row.destination.slug}`,
     title: facts
@@ -69,34 +91,68 @@ export default async function DestinationPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { t, href, locale } = await getI18n();
+  const { t, href, locale, days, plans: plansLabel } = await getI18n();
   const db = await getDb();
   const row = await getDestinationBySlug(db, slug);
   if (!row) notFound();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
-  const [plans, regionDestinations, lastSyncedAt] = await Promise.all([
+  const [plans, regionDestinations, lastSyncedAt, prices] = await Promise.all([
     getPlansForDestination(db, row.destination.id),
     getDestinationsForRegion(db, row.region.slug),
     getCatalogSyncTimestamp(db),
+    getPriceFormatter(),
   ]);
   const otherDestinations = regionDestinations.filter((item) => item.id !== row.destination.id);
-  const fromPrice = plans.length > 0 ? Math.min(...plans.map((plan) => plan.priceMinor)) : null;
   const facts = destinationFacts(plans);
   const covering = await getMultiCountryPlansCovering(db, row.destination.countryCode, row.destination.id);
-  const country = localizedCountryName(row.destination.countryCode, locale, row.destination.name);
+  const country = destinationDisplayName(row.destination, plans, locale);
   const regionName = t(`region.${row.region.slug}`);
+  const coverage = coverageOf(plans);
   const destinationDescription =
-    locale === "en"
-      ? row.destination.description
-      : t("catalog.destinationDescription", { country });
+    coverage.length > 1
+      ? t("catalog.bundleSummary", { count: coverage.length })
+      : t("catalog.destinationSummary", { country });
   const guide = editorialForDestination(row.destination.slug);
-  const money = (minor: number) => formatMoney(minor, facts?.currency ?? "USD");
-  const dayCount = (count: number) => (count === 1 ? t("dest.oneDay") : t("dest.daysSingle", { days: count }));
-  const days = (min: number, max: number) => (min === max ? dayCount(min) : t("dest.daysRange", { min, max }));
-  const planLabel = (plan: PlanPick) => `${formatData(plan.dataMb, t("common.unlimited"))} · ${dayCount(plan.validityDays)}`;
+  const currency = facts?.currency ?? "USD";
+  const money = (minor: number) => formatMoney(minor, currency);
+  const range = (min: number, max: number) => (min === max ? days(min) : t("dest.daysRange", { min, max }));
 
-  // Answers are generated only from catalog facts shown on this page.
+  // One sortable table of every published plan; "Best value" goes to exactly one.
+  const bestId = bestValuePlanId(plans);
+  const explorerPlans: ExplorerPlan[] = plans.map((plan) => {
+    const includes = planIncludes(plan);
+    const perGb = includes.daily ? null : pricePerGbMinor(plan.priceMinor, plan.dataMb);
+    return {
+      id: plan.id,
+      slug: plan.slug,
+      dataMb: plan.dataMb,
+      dataLabel: formatData(plan.dataMb, t("common.unlimited")),
+      validityDays: plan.validityDays,
+      priceMinor: plan.priceMinor,
+      priceText: prices.price(plan.priceMinor, plan.currency),
+      perGbMinor: perGb,
+      perGbText: perGb === null ? null : prices.price(perGb, plan.currency),
+      daily: includes.daily,
+      unlimited: isUnlimitedData(plan.dataMb),
+      bestValue: plan.id === bestId,
+      demo: isLocalDemoPlan(plan),
+    };
+  });
+
+  // What the plans include, from supplier data only (see lib/plan-includes.ts).
+  const includes = plans.map(planIncludes);
+  const speeds = [...new Set(includes.map((item) => item.speed).filter((value): value is string => Boolean(value)))];
+  const speedText =
+    speeds.length === 0
+      ? t("includes.speedUnknown")
+      : speeds.length === 1
+        ? speeds[0]!
+        : t("includes.varies", { values: speeds.join(", ") });
+  const allNoCalls = includes.length > 0 && includes.every((item) => item.callsSms === "no");
+  const someNoCalls = includes.some((item) => item.callsSms === "no");
+
+  // Short answers generated only from the catalog facts shown on this page.
   const faq: Array<{ q: string; a: string; device?: boolean }> = [];
   if (facts) {
     faq.push({
@@ -105,7 +161,7 @@ export default async function DestinationPage({
         country,
         count: facts.planCount,
         price: money(facts.fromPriceMinor),
-        cheapest: planLabel(facts.cheapest),
+        cheapest: `${formatData(facts.cheapest.dataMb, t("common.unlimited"))} · ${days(facts.cheapest.validityDays)}`,
       }),
     });
     faq.push({
@@ -118,7 +174,7 @@ export default async function DestinationPage({
     });
     faq.push({
       q: t("dest.faqPhoneQ", { country }),
-      a: facts.allDataOnly ? t("dest.faqPhoneAAll") : t("dest.faqPhoneASome"),
+      a: allNoCalls ? t("dest.faqPhoneAAll") : t("dest.faqPhoneASome"),
     });
     const validity =
       facts.validityStartsOnConnection === facts.planCount
@@ -134,26 +190,6 @@ export default async function DestinationPage({
     });
     faq.push({ q: t("dest.faqDeliveryQ", { country }), a: t("dest.faqDeliveryA") });
     faq.push({ q: t("dest.faqDeviceQ", { country }), a: t("dest.faqDeviceA"), device: true });
-  }
-  const pickCandidates: Array<[string, PlanPick | null, string | null]> = facts
-    ? [
-        [t("dest.pickCheapest"), facts.cheapest, null],
-        [
-          t("dest.pickValue"),
-          facts.bestValuePerGb,
-          facts.bestValuePerGb ? t("dest.perGb", { price: money(facts.bestValuePerGb.centsPerGb) }) : null,
-        ],
-        [t("dest.pickWeek"), facts.forAWeek, null],
-        [t("dest.pickMonth"), facts.forAMonth, null],
-        [t("dest.pickMostData"), facts.mostData, null],
-      ]
-    : [];
-  const seenPicks = new Set<string>();
-  const picks: Array<[string, PlanPick, string | null]> = [];
-  for (const [label, plan, extra] of pickCandidates) {
-    if (!plan || seenPicks.has(plan.slug)) continue;
-    seenPicks.add(plan.slug);
-    picks.push([label, plan, extra]);
   }
   const pageUrl = absoluteLocalizedUrl(`/destinations/${row.destination.slug}`, locale, siteUrl);
 
@@ -267,7 +303,7 @@ export default async function DestinationPage({
           <DestinationFlag
             countryCode={row.destination.countryCode}
             name={country}
-            coverage={[...new Set(plans.flatMap((plan) => plan.coverage ?? []))]}
+            coverage={coverage}
             max={6}
             size="lg"
             eager
@@ -278,123 +314,110 @@ export default async function DestinationPage({
           <h1>{t("catalog.destinationTitle", { country })}</h1>
           <p className="lead">{destinationDescription}</p>
           <div className="pill-row">
-            <span className="badge badge-neutral">
-              {t("catalog.plansBadge", { count: plans.length })}
-            </span>
-            {fromPrice !== null ? (
+            <span className="badge badge-neutral">{plansLabel(plans.length)}</span>
+            {facts ? (
               <span className="badge badge-neutral" dir="ltr">
-                {t("catalog.fromPrice", { price: formatMoney(fromPrice, "USD") })}
+                {t("catalog.fromPrice", { price: prices.price(facts.fromPriceMinor, currency) })}
               </span>
             ) : null}
+            {facts ? (
+              <span className="badge badge-neutral">{range(facts.minValidityDays, facts.maxValidityDays)}</span>
+            ) : null}
           </div>
-          {guide ? (
-            <EditorialGuideCard
-              article={guide}
-              href={href}
-              eyebrow={t("blog.guideEyebrow")}
-              linkLabel={t("blog.readGuide")}
-            />
+          {prices.converted ? (
+            <p className="muted small">{t("currency.note", { currency: prices.currency })}</p>
           ) : null}
+          <div className="compat-inline">
+            <SignalIcon className="inline-icon" />
+            <div>
+              <strong>{t("compat.inlineTitle")}</strong>
+              <p className="small muted">{t("compat.inlineBody")}</p>
+            </div>
+            <Link className="button button-ghost button-small" href={href("/compatibility")}>
+              {t("compat.inlineLink")} <ArrowRight className="inline-icon" />
+            </Link>
+          </div>
         </div>
       </section>
+
+      {plans.length > 0 ? (
+        <section className="section" id="plans" aria-labelledby="destination-plans">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t("explorer.eyebrow")}</p>
+              <h2 id="destination-plans">{t("explorer.title", { count: plans.length, country })}</h2>
+            </div>
+          </div>
+          <PlanExplorer plans={explorerPlans} country={country} />
+        </section>
+      ) : null}
 
       {facts ? (
         <section className="section dest-facts" aria-labelledby="destination-facts">
           <div className="card form">
             <h2 id="destination-facts">{t("dest.factsTitle", { country })}</h2>
-            <dl className="meta-list">
+            <dl className="meta-list includes-list">
               <div>
-                <dt>{t("dest.factPrice")}</dt>
+                <dt>{t("includes.speed")}</dt>
                 <dd>
-                  {t("dest.factPriceValue", {
-                    from: money(facts.fromPriceMinor),
-                    to: money(facts.toPriceMinor),
-                    count: facts.planCount,
-                  })}
+                  {speedText}
+                  {facts.networks.length ? <span className="muted"> · {facts.networks.join(", ")}</span> : null}
                 </dd>
               </div>
               <div>
-                <dt>{t("dest.factData")}</dt>
+                <dt>{t("includes.callsSms")}</dt>
                 <dd>
-                  <span dir="ltr">
-                    {formatData(facts.minDataMb, t("common.unlimited"))} – {formatData(facts.maxDataMb, t("common.unlimited"))}
-                  </span>
+                  {allNoCalls
+                    ? t("includes.noCalls")
+                    : someNoCalls
+                      ? t("dest.dataOnlySome")
+                      : t("includes.unknown")}
+                </dd>
+              </div>
+              <div>
+                <dt>{t("includes.hotspot")}</dt>
+                <dd>{t("includes.unknown")}</dd>
+              </div>
+              <div>
+                <dt>{t("includes.topUp")}</dt>
+                <dd>{t("includes.topUpNo")}</dd>
+              </div>
+              <div>
+                <dt>{t("dest.factValidity")}</dt>
+                <dd>
+                  {range(facts.minValidityDays, facts.maxValidityDays)}
                   {facts.hasDailyPlans ? ` · ${t("dest.dailyNote")}` : ""}
                 </dd>
               </div>
               <div>
-                <dt>{t("dest.factValidity")}</dt>
-                <dd>{days(facts.minValidityDays, facts.maxValidityDays)}</dd>
-              </div>
-              <div>
-                <dt>{t("dest.factNetworks")}</dt>
-                <dd>{facts.networks.length ? facts.networks.join(", ") : t("dest.networksOnPlan")}</dd>
-              </div>
-              <div>
-                <dt>{t("dest.fact5G")}</dt>
-                <dd>{facts.has5G ? t("dest.fiveGYes") : t("dest.fiveGNo")}</dd>
-              </div>
-              <div>
-                <dt>{t("dest.factPhone")}</dt>
-                <dd>{facts.allDataOnly ? t("dest.dataOnlyAll") : t("dest.dataOnlySome")}</dd>
-              </div>
-              <div>
-                <dt>{t("dest.factDelivery")}</dt>
-                <dd>{t("dest.deliveryValue")}</dd>
+                <dt>{t("includes.delivery")}</dt>
+                <dd>{t("includes.deliveryValue")}</dd>
               </div>
               {lastSyncedAt ? (
                 <div>
                   <dt>{t("dest.factUpdated")}</dt>
                   <dd>
                     <time dateTime={lastSyncedAt.toISOString()}>
-                      {lastSyncedAt.toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" })}
+                      {lastSyncedAt.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}
                     </time>
                   </dd>
                 </div>
               ) : null}
             </dl>
           </div>
-          {picks.length ? (
-            <div className="card form">
-              <h2>{t("dest.picksTitle", { country })}</h2>
-              <ul className="dest-picks">
-                {picks.map(([label, plan, extra]) => (
-                  <li key={label}>
-                    <span className="muted">{label}:</span>{" "}
-                    <Link href={href(`/plans/${plan.slug}`)}>
-                      {planLabel(plan)} — <span dir="ltr">{money(plan.priceMinor)}</span>
-                    </Link>
-                    {extra ? <span className="muted"> ({extra})</span> : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+          <div className="card form">
+            <TrustStrip />
+            {guide ? (
+              <EditorialGuideCard
+                article={guide}
+                href={href}
+                eyebrow={t("blog.guideEyebrow")}
+                linkLabel={t("blog.readGuide")}
+              />
+            ) : null}
+          </div>
         </section>
       ) : null}
-
-      <section className="section" aria-labelledby="destination-plans">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t("catalog.compare")}</p>
-            <h2 id="destination-plans">
-              {t("catalog.plansFor", { country: row.destination.name })}
-            </h2>
-            <p className="muted">{t("catalog.compareBody")}</p>
-          </div>
-          <Link
-            className="button button-ghost"
-            href={href(`/plans?destination=${row.destination.slug}`)}
-          >
-            {t("catalog.filterAllPlans")}
-          </Link>
-        </div>
-        <div className="grid grid-3">
-          {plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} />
-          ))}
-        </div>
-      </section>
 
       {covering.length ? (
         <section className="section" aria-labelledby="destination-regional">
@@ -408,8 +431,8 @@ export default async function DestinationPage({
             {covering.slice(0, 12).map((group) => (
               <li key={group.destinationSlug}>
                 <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
-                  {group.destinationName} ·{" "}
-                  {t("dest.regionalLine", { count: group.planCount, price: money(group.fromPriceMinor) })}
+                  {localizedCountryName("", locale, group.destinationName)} ·{" "}
+                  {t("dest.regionalLine", { count: group.planCount, price: prices.price(group.fromPriceMinor) })}
                 </Link>
               </li>
             ))}
@@ -441,19 +464,32 @@ export default async function DestinationPage({
         </section>
       ) : null}
 
-      <section className="section" aria-labelledby="region-more">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t("catalog.keepExploring")}</p>
-            <h2 id="region-more">{t("catalog.moreIn", { region: regionName })}</h2>
+      {otherDestinations.length ? (
+        <section className="section" aria-labelledby="region-more">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t("catalog.keepExploring")}</p>
+              <h2 id="region-more">{t("catalog.moreIn", { region: regionName })}</h2>
+            </div>
           </div>
+          <div className="grid grid-4">
+            {otherDestinations.slice(0, 4).map((destination) => (
+              <DestinationCard key={destination.id} destination={destination} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {facts ? (
+        <div className="sticky-buy" role="region" aria-label={t("catalog.purchasePlan")}>
+          <span className="sticky-buy-price" dir="ltr">
+            {t("sticky.from", { price: prices.price(facts.fromPriceMinor, currency) })}
+          </span>
+          <a className="button" href="#plans">
+            {t("sticky.seePlans")}
+          </a>
         </div>
-        <div className="grid grid-4">
-          {otherDestinations.slice(0, 4).map((destination) => (
-            <DestinationCard key={destination.id} destination={destination} />
-          ))}
-        </div>
-      </section>
+      ) : null}
     </>
   );
 }
