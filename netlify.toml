@@ -9,9 +9,6 @@
 #   branch/staging  -> staging
 #   production      -> production
 # NETLIFY=true alone is not treated as production.
-#
-# No Netlify site, deploy, DNS record, domain, or production database exists
-# yet. This file is configuration only, not evidence of a deployment.
 
 [build]
   # The preflight validates non-secret deployment configuration and fails the
@@ -35,3 +32,16 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Deploy previews and branch deploys are skipped. Those contexts have no
+# database, auth or payment configuration, so the preflight failed every pull
+# request. Giving them production secrets would let any preview touch live
+# customer data and payments. `exit 0` tells Netlify to skip the build; GitHub
+# CI (`verify`) remains the pull-request gate. To enable real previews, create
+# a separate preview database and sandbox keys, set APP_ENV=preview for these
+# contexts, and remove the two blocks below.
+[context.deploy-preview]
+  ignore = "exit 0"
+
+[context.branch-deploy]
+  ignore = "exit 0"
