@@ -143,14 +143,14 @@ export default async function DestinationPage({
   // What the plans include, from supplier data only (see lib/plan-includes.ts).
   const includes = plans.map(planIncludes);
   const speeds = [...new Set(includes.map((item) => item.speed).filter((value): value is string => Boolean(value)))];
+  // Rows the supplier gives no data for are left out rather than shown as unknown.
   const speedText =
     speeds.length === 0
-      ? t("includes.speedUnknown")
+      ? null
       : speeds.length === 1
         ? speeds[0]!
         : t("includes.varies", { values: speeds.join(", ") });
   const allNoCalls = includes.length > 0 && includes.every((item) => item.callsSms === "no");
-  const someNoCalls = includes.some((item) => item.callsSms === "no");
 
   // Short answers generated only from the catalog facts shown on this page.
   const faq: Array<{ q: string; a: string; device?: boolean }> = [];
@@ -357,27 +357,21 @@ export default async function DestinationPage({
           <div className="card form">
             <h2 id="destination-facts">{t("dest.factsTitle", { country })}</h2>
             <dl className="meta-list includes-list">
-              <div>
-                <dt>{t("includes.speed")}</dt>
-                <dd>
-                  {speedText}
-                  {facts.networks.length ? <span className="muted"> · {facts.networks.join(", ")}</span> : null}
-                </dd>
-              </div>
-              <div>
-                <dt>{t("includes.callsSms")}</dt>
-                <dd>
-                  {allNoCalls
-                    ? t("includes.noCalls")
-                    : someNoCalls
-                      ? t("dest.dataOnlySome")
-                      : t("includes.unknown")}
-                </dd>
-              </div>
-              <div>
-                <dt>{t("includes.hotspot")}</dt>
-                <dd>{t("includes.unknown")}</dd>
-              </div>
+              {speedText ? (
+                <div>
+                  <dt>{t("includes.speed")}</dt>
+                  <dd>
+                    {speedText}
+                    {facts.networks.length ? <span className="muted"> · {facts.networks.join(", ")}</span> : null}
+                  </dd>
+                </div>
+              ) : null}
+              {allNoCalls ? (
+                <div>
+                  <dt>{t("includes.callsSms")}</dt>
+                  <dd>{t("includes.noCalls")}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>{t("includes.topUp")}</dt>
                 <dd>{t("includes.topUpNo")}</dd>

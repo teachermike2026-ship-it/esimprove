@@ -64,34 +64,30 @@ export default async function PortalPage() {
                       <dt>{t("myesims.data")}</dt>
                       <dd dir="ltr">{formatData(esim.dataMb, t("common.unlimited"))}</dd>
                     </div>
-                    <div>
-                      <dt>{t("myesims.dataUsed")}</dt>
-                      <dd className="muted">{t("myesims.usageUnavailable")}</dd>
-                    </div>
-                    <div>
-                      <dt>{t("myesims.daysLeft")}</dt>
-                      <dd>
-                        {left === null
-                          ? `${t("myesims.notStarted")} (${days(esim.validityDays)})`
-                          : left === 0
+                    {/* Days left appears only once an activation time is recorded; live usage and top-ups are not offered yet. */}
+                    {left === null ? (
+                      <div>
+                        <dt>{t("catalog.validity")}</dt>
+                        <dd>{days(esim.validityDays)}</dd>
+                      </div>
+                    ) : (
+                      <div>
+                        <dt>{t("myesims.daysLeft")}</dt>
+                        <dd>
+                          {left === 0
                             ? t("myesims.expired")
                             : left === 1
                               ? t("myesims.dayLeftValue")
                               : t("myesims.daysLeftValue", { count: left })}
-                      </dd>
-                    </div>
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                   <div className="esim-card-actions">
                     <Link className="button button-small" href={href(`/portal/esims/${esim.id}`)}>
                       <QrIcon className="inline-icon" /> {t("myesims.install")}
                     </Link>
-                    <button className="button button-secondary button-small" type="button" disabled aria-describedby={`topup-${esim.id}`}>
-                      {t("myesims.topUp")}
-                    </button>
                   </div>
-                  <p id={`topup-${esim.id}`} className="form-note">
-                    {t("myesims.topUpSoon")}
-                  </p>
                 </article>
               );
             })}

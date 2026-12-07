@@ -10851,47 +10851,21 @@ details.dest-faq > :not(summary) {
 }
 .install-list li {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: var(--space-4);
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: var(--space-3);
   align-items: start;
 }
 .install-list p {
   margin: var(--space-1) 0 0;
 }
-.install-shot {
-  margin: 0;
-}
-.install-shot figcaption {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-}
-.install-shot-svg {
-  width: 72px;
-  height: auto;
-}
-.install-shot-frame {
-  fill: var(--ink);
-}
-.install-shot-screen {
-  fill: #f2f6fc;
-}
-.install-shot-line {
-  fill: #c9d3e3;
-}
-.install-shot-row {
-  fill: #fff;
-  stroke: #d3dae5;
-}
-.install-shot-row-active {
-  fill: var(--brand-blue-soft);
-  stroke: var(--brand-blue);
-}
-.install-shot-step {
-  fill: var(--brand-blue);
-  font-size: 20px;
+.install-step-number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--brand-blue-soft);
+  color: var(--brand-blue);
   font-weight: 800;
 }
 .es-install-grid {
@@ -10979,14 +10953,6 @@ details.dest-faq > :not(summary) {
 .about-story {
   display: grid;
   gap: var(--space-3);
-}
-.about-story .placeholder-note {
-  padding: var(--space-3) var(--space-4);
-  border: 1px dashed var(--gold);
-  border-radius: 12px;
-  background: var(--gold-soft);
-  color: var(--gold);
-  font-size: 0.88rem;
 }
 .sticky-buy form {
   flex: 1;

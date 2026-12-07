@@ -354,21 +354,27 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                     {planFacts.daily ? t("explorer.perDay", { data: formatData(plan.dataMb, t("common.unlimited")) }) : formatData(plan.dataMb, t("common.unlimited"))}
                   </dd>
                 </div>
-                <div>
-                  <dt>{t("includes.speed")}</dt>
-                  <dd>
-                    {planFacts.speed ?? t("includes.speedUnknown")}
-                    {plan.networkSummary ? <span className="muted"> · {plan.networkSummary}</span> : null}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t("includes.callsSms")}</dt>
-                  <dd>{planFacts.callsSms === "no" ? t("includes.noCalls") : t("includes.unknown")}</dd>
-                </div>
-                <div>
-                  <dt>{t("includes.hotspot")}</dt>
-                  <dd>{t("includes.unknown")}</dd>
-                </div>
+                {planFacts.speed || plan.networkSummary ? (
+                  <div>
+                    <dt>{t("includes.speed")}</dt>
+                    <dd>
+                      {planFacts.speed}
+                      {plan.networkSummary ? (
+                        <span className={planFacts.speed ? "muted" : undefined}>
+                          {planFacts.speed ? " · " : ""}
+                          {plan.networkSummary}
+                        </span>
+                      ) : null}
+                    </dd>
+                  </div>
+                ) : null}
+                {/* Calls and hotspot are shown only when the supplier states them. */}
+                {planFacts.callsSms === "no" ? (
+                  <div>
+                    <dt>{t("includes.callsSms")}</dt>
+                    <dd>{t("includes.noCalls")}</dd>
+                  </div>
+                ) : null}
                 <div>
                   <dt>{t("includes.topUp")}</dt>
                   <dd>{t("includes.topUpNo")}</dd>

@@ -52,7 +52,6 @@ export default async function AboutPage() {
           <p>{t("about.storyOwner")}</p>
           <p>{t("about.storyWhy")}</p>
           <p>{t("about.storyPromise")}</p>
-          <p className="placeholder-note">{t("about.storyNote")}</p>
         </div>
         <div className="es-static-card">
           <h3>{t("about.factsTitle")}</h3>
