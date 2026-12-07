@@ -43,6 +43,27 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      <section className="es-page-section" id="story" aria-labelledby="story-title">
+        <div className="es-page-section-head">
+          <p className="es-eyebrow">{t("about.storyEyebrow")}</p>
+          <h2 id="story-title">{t("about.storyTitle")}</h2>
+        </div>
+        <div className="es-static-card about-story">
+          <p>{t("about.storyOwner")}</p>
+          <p>{t("about.storyWhy")}</p>
+          <p>{t("about.storyPromise")}</p>
+        </div>
+        <div className="es-static-card">
+          <h3>{t("about.factsTitle")}</h3>
+          <ul className="es-check-list">
+            <li>{t("about.fact1")}</li>
+            <li>{t("about.fact2")}</li>
+            <li>{t("about.fact3")}</li>
+            <li>{t("about.fact4")}</li>
+          </ul>
+        </div>
+      </section>
+
       <section className="es-page-section" id="how-it-works" aria-labelledby="how-title">
         <div className="es-page-section-head">
           <p className="es-eyebrow">{t("about.howEyebrow")}</p>

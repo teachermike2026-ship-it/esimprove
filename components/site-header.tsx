@@ -16,10 +16,13 @@ import {
   UserIcon,
 } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
+import { CurrencySwitcher } from "@/components/currency-switcher";
+import { getDisplayCurrency } from "@/lib/display-currency-server";
 
 export async function SiteHeader() {
   const { t, href } = await getI18n();
   const user = await getCurrentUser();
+  const displayCurrency = await getDisplayCurrency();
   const token = (await cookies()).get(CART_COOKIE)?.value;
   let cartCount = 0;
   if (token) {
@@ -64,6 +67,7 @@ export async function SiteHeader() {
 
         <div className="es-header-actions">
           <LanguageSwitcher />
+          <CurrencySwitcher current={displayCurrency} />
 
           <Link className="es-support-link" href={href("/contact")} aria-label={t("nav.support")}>
             <HeadsetIcon />
@@ -129,6 +133,7 @@ export async function SiteHeader() {
                 ))}
               </nav>
               <LanguageSwitcher variant="mobile" />
+              <CurrencySwitcher current={displayCurrency} variant="mobile" />
               <div className="es-mobile-account">
                 <Link href={href("/cart")}>
                   {t("nav.cart")} ({cartCount})

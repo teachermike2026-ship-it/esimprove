@@ -12,8 +12,8 @@ export const howMuchData: EditorialArticle = {
   primaryKeyword: "how much data do I need for travel",
   secondaryKeywords: ["how much data do I need for my trip", "travel data usage", "how many GB for a week abroad", "eSIM data calculator"],
   intent: "informational",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-11-27",
+  updatedAt: "2026-11-27",
   art: { theme: "data", alt: "Illustration of a phone with a data gauge and bar chart, representing measuring mobile data use for a trip" },
   quickAnswer:
     "The most reliable way to know how much data you need is to check your own phone's mobile-data statistics for a normal week, divide by seven to get a daily figure, and multiply by the number of days you will rely on mobile data abroad. Add a margin for travel days. Maps and messaging use little data; video streaming, video calls, photo backup and hotspot use account for most of it.",

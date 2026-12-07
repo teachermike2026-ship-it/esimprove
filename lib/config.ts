@@ -43,10 +43,17 @@ export const siteUrl = (process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/
 export const appUrl = (process.env.APP_URL?.trim() || siteUrl).replace(/\/+$/, "");
 export const siteName = process.env.NEXT_PUBLIC_SITE_NAME || "Esimprove";
 
-/** International WhatsApp number (digits only), or null when not configured. */
+/** Esimprove's WhatsApp support line (+66 83 061 2384), used when WHATSAPP_NUMBER is not set. */
+export const DEFAULT_WHATSAPP_NUMBER = "66830612384";
+
+/**
+ * International WhatsApp number (digits only). WHATSAPP_NUMBER overrides the
+ * built-in support line; a value that is not a valid number falls back to it.
+ */
 export function whatsappNumber(): string | null {
   const digits = (process.env.WHATSAPP_NUMBER ?? "").replace(/\D/g, "");
-  return digits.length >= 8 && digits.length <= 15 ? digits : null;
+  if (digits.length >= 8 && digits.length <= 15) return digits;
+  return DEFAULT_WHATSAPP_NUMBER;
 }
 
 export const flags = {

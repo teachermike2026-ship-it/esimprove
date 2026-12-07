@@ -15,6 +15,7 @@ import { newId } from "@/lib/ids";
 import { onlineCheckoutAvailable, paymentProviderKey } from "@/lib/config";
 import { AlertIcon, ArrowRight, LockIcon, ShieldIcon, UserIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
+import { TrustStrip } from "@/components/trust-strip";
 import { localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { demoPlan, demoProductEnabled } from "@/lib/demo-plan";
@@ -39,7 +40,7 @@ export default async function CheckoutPage({
   searchParams: Promise<{ demo?: string; as?: string }>;
 }) {
   const params = await searchParams;
-  const { t, href, locale } = await getI18n();
+  const { t, href, locale, days } = await getI18n();
 
   // Local-only visual preview of the checkout interface. This branch is
   // intentionally before the cart, database, and payment-provider checks: it
@@ -94,7 +95,7 @@ export default async function CheckoutPage({
               <div className="summary-row">
                 <span>{t("catalog.validity")}</span>
                 <span>
-                  {demoPlan.validityDays} {t("common.days")}
+                  {days(demoPlan.validityDays)}
                 </span>
               </div>
               <div className="field summary-contact">
@@ -159,8 +160,10 @@ export default async function CheckoutPage({
   const cart = await getCartView(db, token);
   if (!cart || cart.lines.length === 0) redirect("/cart");
   const user = await getCurrentUser();
-  // Step 1 for visitors who are not signed in: account or guest.
-  if (!user && params.as !== "guest") {
+  // Visitors who are not signed in check out as guests by default (the
+  // shortest path: pay, then get the QR code). The account/guest choice is
+  // still available through "?as=account".
+  if (!user && params.as === "account") {
     const itemCount = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
     return (
       <CheckoutEntry
@@ -199,6 +202,14 @@ export default async function CheckoutPage({
         </div>
       </div>
 
+      <ol className="checkout-steps" aria-label={t("checkout.steps")}>
+        <li>{t("checkout.stepPlan")}</li>
+        <li className="is-current" aria-current="step">
+          {t("checkout.stepPay")}
+        </li>
+        <li>{t("checkout.stepQr")}</li>
+      </ol>
+
       <div className="checkout-identity section-tight" role="note">
         {user ? (
           <>
@@ -209,7 +220,7 @@ export default async function CheckoutPage({
           <>
             <LockIcon className="inline-icon" />
             <span>{t("checkoutEntry.guestActive")}</span>
-            <Link href={href("/checkout")}>{t("checkoutEntry.change")}</Link>
+            <Link href={`${href("/checkout")}?as=account`}>{t("checkout.accountInstead")}</Link>
           </>
         )}
       </div>
@@ -274,6 +285,10 @@ export default async function CheckoutPage({
             <ShieldIcon className="inline-icon" />
             <p>{t("checkout.paymentNotice")}</p>
           </div>
+          <section className="card summary-card">
+            <TrustStrip />
+            <p className="form-note">{t("currency.checkoutNote")}</p>
+          </section>
         </aside>
       </div>
     </>

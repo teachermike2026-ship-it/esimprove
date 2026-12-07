@@ -2,7 +2,10 @@
  * English source dictionary. Every other locale must provide the same keys.
  * Values may contain {placeholders}; the translation helper replaces them.
  */
+import { enStorefront } from "./en-storefront";
+
 export const en = {
+  ...enStorefront,
   "common.skipToContent": "Skip to content",
   "common.loadingPage": "Loading page",
   "common.error": "Error",
@@ -82,7 +85,7 @@ export const en = {
   "nav.primary": "Primary navigation",
   "nav.mobile": "Mobile navigation",
   "nav.home": "Home",
-  "nav.countries": "Countries",
+  "nav.countries": "Destinations",
   "nav.plans": "Plans",
   "nav.guides": "Guides",
   "nav.about": "About us",
@@ -115,7 +118,7 @@ export const en = {
   "footer.about": "About Esimprove",
   "footer.contact": "Contact",
   "footer.howItWorks": "How it works",
-  "footer.countries": "Countries",
+  "footer.countries": "All destinations",
   "footer.regionalPlans": "Regional plans",
   "footer.allPlans": "All plans",
   "footer.compatibility": "Compatibility",
@@ -173,22 +176,22 @@ export const en = {
   "home.trust.clearStatus": "Clear status labels",
   "home.intro.title": "Esimprove: Always Connected.",
   "home.intro.body":
-    "Instant travel data, no plastic SIM — simple, digital connectivity for your next trip.",
+    "Travel data in minutes. No SIM card, no roaming bills.",
   "home.intro.body2":
     "Browse plans by destination, compare data and validity, and check your device before you travel.",
   "home.features.title": "What Esimprove offers",
   "home.features.globalTitle": "Global Coverage",
   "home.features.globalBody":
-    "Explore {destinations} destinations across {regions} regions, with data, validity, and starting prices shown up front.",
+    "Single-country, regional and global plans.",
   "home.features.browse": "Browse destinations",
   "home.features.flexibleTitle": "Flexible Plans",
   "home.features.flexibleBody":
-    "Choose from data plans sized for a short break or a longer stay. The selected row is the clear, green choice.",
+    "Plans sized for a weekend or a month away.",
   "home.features.selectedPlan": "Selected plan",
   "home.features.seePlans": "See {country} plans",
   "home.features.instantTitle": "Instant Activation",
   "home.features.instantBody":
-    "QR or manual installation instructions, with a written guide for iOS and Android.",
+    "Scan a QR code or enter the code manually.",
   "home.features.installWithQr": "Install with a QR code or manual activation code.",
   "home.features.openGuide": "Open install guide",
   "home.destinations.eyebrow": "Find your next stop",
@@ -234,8 +237,8 @@ export const en = {
   "home.explorer.regional": "Regional plans",
   "home.explorer.showingDestinations": "Showing {count} popular destinations",
   "home.explorer.showingRegions": "Showing {count} regions",
-  "home.explorer.priceFrom": "Price start from",
-  "home.explorer.forDays": "for {count} days",
+  "home.explorer.priceFrom": "Starting from",
+  "home.explorer.forDays": "for {days}",
   "home.explorer.planOption": "{count} plan option",
   "home.explorer.planOptions": "{count} plan options",
   "home.explorer.regionalPlan": "Regional plan",
@@ -243,7 +246,7 @@ export const en = {
   "home.explorer.destinationsCount": "{count} destinations",
   "home.explorer.planCount": "{count} plan",
   "home.explorer.plansCount": "{count} plans",
-  "home.explorer.seeAllCountries": "See all countries",
+  "home.explorer.seeAllCountries": "See all destinations",
   "home.explorer.seeAllRegions": "See all regions",
   "home.explorer.deliveryNote": "Digital delivery · install before you travel",
 
@@ -266,7 +269,7 @@ export const en = {
   "home.phone.allDestinations": "All destinations",
   "home.phone.regions": "Regions",
   "home.phone.viewPlans": "View {name} plans",
-  "home.phone.countriesNav": "Countries",
+  "home.phone.countriesNav": "Destinations",
   "home.phone.esimsNav": "eSIMs",
   "home.phone.accountNav": "Account",
   "home.phone.coverage": "{count} destinations",
@@ -340,10 +343,10 @@ export const en = {
     "Validity rules differ by provider and product. Some plans start when the eSIM first connects to a network; others start at purchase or installation. The exact rule for each plan is shown with the plan details on the plan page.",
   "faq.q6": "Can I use my eSIM for hotspot?",
   "faq.a6":
-    "Hotspot support depends on the specific plan and network. Check the plan’s capabilities before buying. A plan that allows hotspot use on one network may be restricted on another.",
+    "Our network supplier does not publish hotspot rules for each plan, so we cannot confirm that hotspot works. If you rely on sharing your connection, contact support before you buy.",
   "faq.q7": "Can I make calls or send SMS?",
   "faq.a7":
-    "Many travel eSIMs are data-only. If calls or SMS matter for your trip, check the plan details and keep your primary SIM available for calls and messages where your device supports it.",
+    "No. Our plans are data only: they have no phone number, calls or SMS. Apps such as WhatsApp work over the data, and you can keep your main SIM on for calls and texts.",
   "faq.q8": "What should I do if activation fails?",
   "faq.a8":
     "Do not repeatedly scan or delete the eSIM. Check that the device is compatible and unlocked, confirm you are connected to the internet, and follow the installation guide for your platform. If the problem persists, contact support with your order reference.",
@@ -352,7 +355,7 @@ export const en = {
     "The Contact page explains which support routes are available. You can also use the installation and compatibility guides in the Help centre to resolve most issues.",
   "faq.q10": "What is the refund policy?",
   "faq.a10":
-    "Refund eligibility depends on whether the eSIM has been installed or used and on our published terms. Review the terms of service and refund policy before purchasing.",
+    "You get a full refund if you cancel before the eSIM is installed or activated, or if it does not work because of a fault on our side or our supplier's. Once installed, a change of mind is not refundable. See the refund policy for details.",
 
   "catalog.destinationSummary": "eSIM plans for {country} — compare data, validity, and price.",
   "catalog.destinationDescription":
@@ -416,17 +419,17 @@ export const en = {
   "dest.faqNetworkANone": "The partner network for each {country} plan is listed on its plan page.",
   "dest.faq5GYes": "Some plans support 5G where the network offers it.",
   "dest.faq5GNo": "The plans use 4G/LTE; 5G is not listed for this destination.",
-  "dest.faqPhoneQ": "Does a {country} eSIM include a phone number?",
+  "dest.faqPhoneQ": "Does the {country} eSIM include a phone number?",
   "dest.faqPhoneAAll": "No. These plans are data only: there is no phone number, calls or SMS, and you cannot call emergency numbers with them. Apps such as WhatsApp work over the mobile data, and your WhatsApp number stays the same.",
   "dest.faqPhoneASome": "Most plans are data only. Unless the plan page says otherwise, a plan has no phone number, calls or SMS. Apps such as WhatsApp work over the mobile data.",
-  "dest.faqValidityQ": "When does the validity period of a {country} eSIM start?",
+  "dest.faqValidityQ": "When do the days of a {country} plan start counting?",
   "dest.faqValidityAConnect": "The validity period starts when the eSIM first connects to a supported network in {country}, so you can install it before you travel.",
   "dest.faqValidityAInstall": "The validity period starts when the eSIM is installed, so install it shortly before you travel.",
   "dest.faqValidityAMixed": "It depends on the plan: some start when the eSIM is installed, others on the first connection to a network. Each plan page states which rule applies.",
   "dest.faqActivationWindow": "Unused plans must be activated within {days} days of purchase.",
   "dest.faqDeliveryQ": "How quickly do I get my {country} eSIM?",
   "dest.faqDeliveryA": "Once your payment is confirmed, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details. USDT payments are confirmed after 15 confirmations on BNB Smart Chain.",
-  "dest.faqDeviceQ": "Will a {country} eSIM work on my phone?",
+  "dest.faqDeviceQ": "Will the {country} eSIM work on my phone?",
   "dest.faqDeviceA": "Your phone must support eSIM and be carrier-unlocked. Check the device compatibility guide before you buy. If your device turns out to be incompatible before you install the eSIM, you get a full refund.",
   "plan.faqTitle": "Common questions about this plan",
   "plan.faqDataQ": "How much data does this plan include?",
@@ -493,7 +496,7 @@ export const en = {
   "catalog.sameDestination": "Same destination",
   "catalog.compareOther": "Compare other plans",
   "catalog.planDetails": "Details",
-  "catalog.planDays": "{data} for {count} days",
+  "catalog.planDays": "{data} for {days}",
   "catalog.filterPlans": "Filter plans",
   "catalog.filterSearch": "Search",
   "catalog.filterDestinationOrPlan": "Destination or plan",
@@ -1583,7 +1586,7 @@ export const en = {
   "regions.metaRegionDescription": "eSIM plans for {region} — browse destinations and compare data, validity, and price.",
   "regions.breadcrumbDestinations": "Destinations",
   "regions.regionEyebrow": "Region",
-  "regions.chooseCountry": "Choose a country",
+  "regions.chooseCountry": "Choose a destination",
   "regions.plansEyebrow": "Plans",
   "regions.plansAcross": "Plans across {region}",
   "regions.seeAllPlans": "See all region plans",

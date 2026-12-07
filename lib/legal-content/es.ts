@@ -683,6 +683,7 @@ export const es: LegalLanguagePack = {
                   ["esimprove_guest_orders", "Cookie (HTTP-only)", "Permite a este dispositivo volver a abrir los pedidos hechos como invitado, sin cuenta", "1 año, o hasta que los quite en Mis pedidos"],
                   ["esimprove_oauth", "Cookie (HTTP-only)", "Protege un inicio de sesión con Google o Apple mientras está en curso", "10 minutos"],
                   ["esimprove_locale", "Cookie", "Recuerda el idioma elegido", "1 año"],
+                  ["esimprove_currency", "Cookie", "Recuerda la moneda de visualización elegida (el cobro sigue siendo en USD)", "1 año"],
                   ["es_consent_v1", "Almacenamiento local", "Recuerda su elección sobre cookies y su versión", "Hasta que la cambie o borre los datos del sitio"],
                   ["es_consent_id", "Almacenamiento local", "Identificador aleatorio que vincula su navegador con su registro de consentimiento (nosotros solo lo guardamos con hash)", "Hasta que borre los datos del sitio"],
                 ],

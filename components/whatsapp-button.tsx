@@ -1,7 +1,7 @@
 import { whatsappNumber } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 
-/** WhatsApp support link; renders nothing until WHATSAPP_NUMBER is configured. */
+/** WhatsApp support link; renders nothing when no number is configured. */
 export async function WhatsAppButton({ className }: { className?: string }) {
   const number = whatsappNumber();
   if (!number) return null;

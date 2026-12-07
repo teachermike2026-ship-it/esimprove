@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { addToCartAction } from "@/app/actions/cart";
-import { formatData, formatMoney, isUnlimitedData, pricePerGbMinor } from "@/lib/money";
+import { formatData, isUnlimitedData, pricePerGbMinor } from "@/lib/money";
 import type { PlanSummary } from "@/lib/catalog";
 import { ArrowRight, CartIcon, QrIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedCountryName } from "@/lib/i18n/config";
 import { isLocalDemoPlan } from "@/lib/demo-plan";
 import { DestinationFlag } from "@/components/country-flag";
+import { getPriceFormatter } from "@/lib/display-currency-server";
 
 export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; compact?: boolean }) {
-  const { t, href, locale } = await getI18n();
+  const { t, href, locale, days } = await getI18n();
+  const prices = await getPriceFormatter();
   const countryName = localizedCountryName(plan.countryCode, locale, plan.destinationName);
   const regionName = t(`region.${plan.regionSlug}`);
   const demo = isLocalDemoPlan(plan);
@@ -32,7 +34,7 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
           </p>
           <h3>
             <Link href={href(`/plans/${plan.slug}`)}>
-              {demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}
+              {demo ? plan.name : `${dataLabel} · ${days(plan.validityDays)}`}
             </Link>
           </h3>
         </div>
@@ -42,27 +44,23 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
           <strong dir="ltr">{dataLabel}</strong> {t("catalog.cardData")}
         </span>
         <span>
-          <strong dir="ltr">{plan.validityDays}</strong> {t("catalog.cardDays")}
+          <strong>{days(plan.validityDays)}</strong>
         </span>
         <span>
           <QrIcon className="inline-icon" /> {t("catalog.cardQr")}
         </span>
       </div>
-      {!compact ? (
-        <p className="plan-card-copy">
-          {demo ? t("demo.shortDescription") : t("catalog.planDescription", { country: countryName })}
-        </p>
-      ) : null}
+      {!compact && demo ? <p className="plan-card-copy">{t("demo.shortDescription")}</p> : null}
       <div className="plan-card-bottom">
         <div className="price-block">
           <span className="price" dir="ltr">
-            {formatMoney(plan.priceMinor, plan.currency)}
+            {prices.price(plan.priceMinor, plan.currency)}
           </span>
           {demo ? (
             <span className="price-note">{t("demo.priceLabel")}</span>
           ) : perGb !== null ? (
             <span className="price-note" dir="ltr">
-              {t("catalog.pricePerGb", { price: formatMoney(perGb, plan.currency) })}
+              {t("catalog.pricePerGb", { price: prices.price(perGb, plan.currency) })}
             </span>
           ) : null}
         </div>
@@ -78,8 +76,9 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
             <form action={addToCartAction} data-analytics-cart-add>
               <input type="hidden" name="planId" value={plan.id} />
               <input type="hidden" name="quantity" value="1" />
+              <input type="hidden" name="checkout" value="1" />
               <button className="button button-small" type="submit">
-                <CartIcon className="inline-icon" /> {t("common.add")}
+                <CartIcon className="inline-icon" /> {t("explorer.buy")}
               </button>
             </form>
           )}

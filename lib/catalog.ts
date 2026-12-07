@@ -5,6 +5,7 @@ import { getDb, type Database } from "@/lib/db/client";
 import { destinations, plans, regions, supplierConnections } from "@/lib/db/schema";
 import { isCountryCode, normalizeCoverage } from "@/lib/flags";
 import { UNLIMITED_DATA_MB } from "@/lib/money";
+import { canonicalDestinationName, canonicalDestinationSummary } from "@/lib/destination-names";
 
 /*
  * Storefront catalog reads.
@@ -45,6 +46,8 @@ export interface DestinationSummary {
   accent: string;
   planCount: number;
   fromPriceMinor: number | null;
+  /** Validity of the cheapest published plan (the plan behind `fromPriceMinor`). */
+  fromValidityDays?: number | null;
   /** ISO codes covered by a multi-country destination's plans (empty for single countries). */
   coverage?: string[];
 }
@@ -77,9 +80,20 @@ export interface PlanSummary {
   isDemo: boolean;
   /** ISO codes the supplier lists for this package (empty for single-country plans). */
   coverage?: string[];
+  /** What the supplier states about the package; null where it states nothing. */
+  supplierFacts?: PlanSupplierFacts;
 }
 
-export const PLAN_SORTS = ["price_asc", "price_desc", "data_desc", "value_asc", "newest"] as const;
+export interface PlanSupplierFacts {
+  /** Network generations as supplied, e.g. "4G/5G". */
+  speed: string | null;
+  /** eSIM Access smsStatus: 0 = no SMS (data only); other values are not mapped. */
+  smsStatus: number | null;
+  /** eSIM Access dataType: 1 total, 2 daily then reduced speed, 3 daily then paused, 4 unlimited daily. */
+  dataType: number | null;
+}
+
+export const PLAN_SORTS = ["price_asc", "price_desc", "data_desc", "validity_desc", "value_asc", "newest"] as const;
 export type PlanSort = (typeof PLAN_SORTS)[number];
 
 export function parsePlanSort(value: string | undefined): PlanSort {
@@ -128,7 +142,7 @@ function cachedCatalogRead<A extends unknown[], R>(
   let cached: ((...args: A) => Promise<R>) | undefined;
   return async (db: Database, ...args: A): Promise<R> => {
     if (!catalogCacheEnabled()) return read(db, ...args);
-    cached ??= unstable_cache(async (...cacheArgs: A) => read(await getDb(), ...cacheArgs), ["catalog-v2", name], {
+    cached ??= unstable_cache(async (...cacheArgs: A) => read(await getDb(), ...cacheArgs), ["catalog-v3", name], {
       tags: [CATALOG_CACHE_TAG],
       revalidate: CATALOG_REVALIDATE_SECONDS,
     });
@@ -187,6 +201,9 @@ const planSelection = {
   status: plans.status,
   isDemo: plans.isDemo,
   countries: sql<unknown>`${plans.supplierMetadata} -> 'countries'`,
+  supplierSpeed: sql<string | null>`${plans.supplierMetadata} ->> 'speed'`,
+  supplierSmsStatus: sql<string | null>`${plans.supplierMetadata} ->> 'smsStatus'`,
+  supplierDataType: sql<string | null>`${plans.supplierMetadata} ->> 'dataType'`,
 };
 
 function selectPlans(db: Database) {
@@ -208,15 +225,53 @@ function cleanPlanDisplayName(name: string): string {
     .trim();
 }
 
-function toPlanSummary(row: Omit<PlanSummary, "coverage"> & { countries: unknown }): PlanSummary {
-  const { countries, ...plan } = row;
+function optionalInteger(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const number = Number(value);
+  return Number.isSafeInteger(number) ? number : null;
+}
+
+type PlanRow = Omit<PlanSummary, "coverage" | "supplierFacts"> & {
+  countries: unknown;
+  supplierSpeed?: string | null;
+  supplierSmsStatus?: string | number | null;
+  supplierDataType?: string | number | null;
+};
+
+function toPlanSummary(row: PlanRow): PlanSummary {
+  const { countries, supplierSpeed, supplierSmsStatus, supplierDataType, ...plan } = row;
   return {
     ...plan,
     name: cleanPlanDisplayName(plan.name),
     costMinor: Number(plan.costMinor),
     priceMinor: Number(plan.priceMinor),
     coverage: normalizeCoverage(countries),
+    supplierFacts: {
+      speed: typeof supplierSpeed === "string" && supplierSpeed.trim() ? supplierSpeed.trim().slice(0, 40) : null,
+      smsStatus: optionalInteger(supplierSmsStatus),
+      dataType: optionalInteger(supplierDataType),
+    },
   };
+}
+
+/**
+ * Customer-facing destination names on plans (see lib/destination-names.ts).
+ * Bundle names need the destination's coverage, which is a cached read made
+ * only when the result contains a multi-country plan.
+ */
+async function withDisplayNames(db: Database, rows: PlanSummary[]): Promise<PlanSummary[]> {
+  const needsCoverage = rows.some((plan) => !isCountryCode(plan.countryCode));
+  const coverage = needsCoverage
+    ? new Map((await getCoverageByDestinationCached(db)).map((row) => [row.destinationId, row.coverage]))
+    : null;
+  return rows.map((plan) => ({
+    ...plan,
+    destinationName: canonicalDestinationName(
+      plan.countryCode,
+      plan.destinationName,
+      coverage?.get(plan.destinationId) ?? plan.coverage,
+    ),
+  }));
 }
 
 async function planRows(db: Database, conditions: SQL[] = [], filters: PlanFilters = {}) {
@@ -231,6 +286,9 @@ async function planRows(db: Database, conditions: SQL[] = [], filters: PlanFilte
       break;
     case "data_desc":
       query = query.orderBy(desc(plans.dataMb), asc(plans.priceMinor));
+      break;
+    case "validity_desc":
+      query = query.orderBy(desc(plans.validityDays), asc(plans.priceMinor));
       break;
     case "value_asc":
       // Cheapest per GB first; unlimited plans have no meaningful per-GB price.
@@ -248,7 +306,7 @@ async function planRows(db: Database, conditions: SQL[] = [], filters: PlanFilte
   }
 
   const rows = await query.limit(filters.limit ?? 60);
-  return rows.map(toPlanSummary);
+  return withDisplayNames(db, rows.map(toPlanSummary));
 }
 
 // ---------------------------------------------------------------------------
@@ -259,6 +317,8 @@ interface PublishedPlanStat {
   destinationId: string;
   count: number;
   min: number;
+  /** Validity of the cheapest plan (shortest validity when prices tie). */
+  minValidity: number | null;
 }
 
 /** Published plan count and lowest price per destination, aggregated in SQL. */
@@ -268,6 +328,7 @@ async function readPublishedPlanStats(db: Database): Promise<PublishedPlanStat[]
       destinationId: plans.destinationId,
       count: sql<number>`count(*)::int`,
       min: sql<number>`min(${plans.priceMinor})::bigint`,
+      minValidity: sql<number | null>`(array_agg(${plans.validityDays} order by ${plans.priceMinor} asc, ${plans.validityDays} asc))[1]`,
     })
     .from(plans)
     .where(eq(plans.status, "published"))
@@ -276,6 +337,7 @@ async function readPublishedPlanStats(db: Database): Promise<PublishedPlanStat[]
     destinationId: row.destinationId,
     count: Number(row.count),
     min: Number(row.min),
+    minValidity: row.minValidity === null || row.minValidity === undefined ? null : Number(row.minValidity),
   }));
 }
 
@@ -291,9 +353,11 @@ const getPublishedPlanStats = cachedCatalogRead("published-plan-stats", readPubl
  * ran the aggregate once for regions and again for destinations.
  */
 const publishedPlanStats = requestCache(
-  async (db: Database): Promise<Map<string, { count: number; min: number }>> => {
+  async (db: Database): Promise<Map<string, { count: number; min: number; minValidity: number | null }>> => {
     const rows = await getPublishedPlanStats(db);
-    return new Map(rows.map((row) => [row.destinationId, { count: row.count, min: row.min }]));
+    return new Map(
+      rows.map((row) => [row.destinationId, { count: row.count, min: row.min, minValidity: row.minValidity ?? null }]),
+    );
   },
 );
 
@@ -424,11 +488,17 @@ async function readDestinations(
     .filter((row) => stats.has(row.id))
     .map((row) => {
       const stat = stats.get(row.id)!;
+      const rowCoverage = coverage.get(row.id) ?? [];
+      const name = canonicalDestinationName(row.countryCode, row.name, rowCoverage);
       return {
         ...row,
+        name,
+        summary: canonicalDestinationSummary(row.summary, row.name, name, rowCoverage),
+        description: canonicalDestinationSummary(row.description, row.name, name, rowCoverage),
         planCount: stat.count,
         fromPriceMinor: stat.min,
-        coverage: coverage.get(row.id) ?? [],
+        fromValidityDays: stat.minValidity,
+        coverage: rowCoverage,
       };
     });
 }
@@ -511,6 +581,7 @@ const CACHEABLE_SORTS = new Set<PlanFilters["sort"]>([
   "price_asc",
   "price_desc",
   "data_desc",
+  "validity_desc",
   "value_asc",
   "newest",
 ]);
@@ -561,7 +632,7 @@ async function readFeaturedPlans(db: Database, limit = 6): Promise<PlanSummary[]
     .where(and(eq(plans.status, "published"), eq(destinations.popular, true)))
     .orderBy(asc(plans.priceMinor))
     .limit(limit);
-  return rows.map(toPlanSummary);
+  return withDisplayNames(db, rows.map(toPlanSummary));
 }
 
 const getFeaturedPlansCached = cachedCatalogRead("featured-plans", readFeaturedPlans);
@@ -577,7 +648,9 @@ export function getFeaturedPlans(db: Database, limit = FEATURED_PLANS_CACHE_LIMI
 async function readPlanBySlug(db: Database, slug: string): Promise<PlanSummary | null> {
   const rows = await selectPlans(db).where(eq(plans.slug, slug)).limit(1);
   const row = rows[0];
-  return row ? toPlanSummary(row) : null;
+  if (!row) return null;
+  const [plan] = await withDisplayNames(db, [toPlanSummary(row)]);
+  return plan ?? null;
 }
 
 /**
@@ -590,8 +663,8 @@ export const getPlanBySlug = requestCache(readPlanBySlug);
 async function readPlansForDestination(db: Database, destinationId: string): Promise<PlanSummary[]> {
   const rows = await selectPlans(db)
     .where(and(eq(plans.destinationId, destinationId), eq(plans.status, "published")))
-    .orderBy(asc(plans.priceMinor));
-  return rows.map(toPlanSummary);
+    .orderBy(asc(plans.priceMinor), asc(plans.validityDays), desc(plans.dataMb));
+  return withDisplayNames(db, rows.map(toPlanSummary));
 }
 
 /**
@@ -650,7 +723,9 @@ async function readMultiCountryPlansCovering(
 ): Promise<CoveringPlanGroup[]> {
   const rows = await db
     .select({
+      destinationId: destinations.id,
       destinationSlug: destinations.slug,
+      destinationCode: destinations.countryCode,
       destinationName: destinations.name,
       planCount: sql<number>`count(*)::int`,
       fromPriceMinor: sql<number>`min(${plans.priceMinor})::bigint`,
@@ -664,9 +739,17 @@ async function readMultiCountryPlansCovering(
         sql`(${plans.supplierMetadata} -> 'countries') @> ${JSON.stringify([code])}::jsonb`,
       ),
     )
-    .groupBy(destinations.slug, destinations.name)
+    .groupBy(destinations.id, destinations.slug, destinations.countryCode, destinations.name)
     .orderBy(sql`min(${plans.priceMinor})`);
-  return rows.map((row) => ({ ...row, planCount: Number(row.planCount), fromPriceMinor: Number(row.fromPriceMinor) }));
+  const coverage = rows.length
+    ? new Map((await getCoverageByDestinationCached(db)).map((row) => [row.destinationId, row.coverage]))
+    : new Map<string, string[]>();
+  return rows.map(({ destinationId, destinationCode, ...row }) => ({
+    ...row,
+    destinationName: canonicalDestinationName(destinationCode, row.destinationName, coverage.get(destinationId)),
+    planCount: Number(row.planCount),
+    fromPriceMinor: Number(row.fromPriceMinor),
+  }));
 }
 
 const getMultiCountryPlansCoveringCached = cachedCatalogRead(

@@ -8,10 +8,14 @@ import {
   getRegions,
   type PlanSummary,
 } from "@/lib/catalog";
-import { formatData, formatMoney } from "@/lib/money";
+import { formatData } from "@/lib/money";
 import { CountryFlag } from "@/components/country-flag";
 import { DestinationExplorer, type ExplorerDestination } from "@/components/home/destination-explorer";
-import { DestinationSearch } from "@/components/home/destination-search";
+import { DestinationAutocomplete, type SearchDestination } from "@/components/destination-autocomplete";
+import { DataCalculator } from "@/components/data-calculator";
+import { IntroVideo } from "@/components/home/intro-video";
+import { InstallSteps } from "@/components/install-steps";
+import { getPriceFormatter } from "@/lib/display-currency-server";
 import {
   PhoneShowcase,
   type PhoneDestination,
@@ -21,7 +25,6 @@ import {
 } from "@/components/home/phone-showcase";
 import { isCountryCode, isGlobalCode } from "@/lib/flags";
 import { ExampleQr } from "@/components/home/example-qr";
-import { TutorialSection } from "@/components/home/tutorial-section";
 import { WorldMap } from "@/components/home/world-map";
 import { HomeBlogSection } from "@/components/home/blog-section";
 import { localizedMetadata } from "@/lib/i18n/metadata";
@@ -33,8 +36,6 @@ import {
   GlobeIcon,
   QrIcon,
   ShieldIcon,
-  SignalIcon,
-  StarIcon,
   PlaneIcon,
   HeadsetIcon,
 } from "@/components/icons";
@@ -50,12 +51,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const { t, href, locale } = await getI18n();
+  const { t, href, locale, days } = await getI18n();
   const db = await getDb();
-  const [regions, destinations, plans] = await Promise.all([
+  const [regions, destinations, plans, prices] = await Promise.all([
     getRegions(db),
     getDestinations(db),
     getPlans(db, { limit: 500 }),
+    getPriceFormatter(),
   ]);
 
   const destinationCount = destinations.length;
@@ -85,7 +87,7 @@ export default async function HomePage() {
         regionName: t(`region.${destination.regionSlug}`),
         planCount: destination.planCount,
         fromPriceMinor: destination.fromPriceMinor,
-        fromValidityDays: plan?.validityDays ?? null,
+        fromValidityDays: destination.fromValidityDays ?? null,
         currency: plan?.currency ?? "USD",
       };
     },
@@ -205,16 +207,17 @@ export default async function HomePage() {
   const selectedPlanIndex = flexiblePlans.length > 1 ? 1 : 0;
   const flagDestinations = featuredDestinations.slice(0, 6);
   const ctaFlagDestinations = featuredDestinations.slice(0, 4);
-  const searchSuggestions = Array.from(
-    new Set([
-      ...featuredDestinations.map((destination) =>
-        localizedCountryName(destination.countryCode, locale, destination.name),
-      ),
-      ...regions.map((region) => t(`region.${region.slug}`)),
-      "5 GB",
-      "10 GB",
-    ]),
-  );
+  // Every destination for the "Where are you going?" autocomplete.
+  const searchDestinations: SearchDestination[] = destinations.map((destination) => {
+    const name = localizedCountryName(destination.countryCode, locale, destination.name);
+    return {
+      slug: destination.slug,
+      name,
+      aliases: name === destination.name ? [] : [destination.name],
+      countryCode: destination.countryCode,
+      fromText: destination.fromPriceMinor !== null ? prices.price(destination.fromPriceMinor) : null,
+    };
+  });
 
   const faqItems = Array.from({ length: 10 }, (_, index) => ({
     question: t(`faq.q${index + 1}`),
@@ -241,33 +244,13 @@ export default async function HomePage() {
                 {t("home.hero.title3")} <span className="es-hero-accent">{t("home.hero.title3Accent")}</span>
               </span>
             </h1>
+            <DestinationAutocomplete id="hero-search" destinations={searchDestinations} />
             <p className="es-hero-lead">
               {t("home.hero.lead", {
                 destinations: destinationCount,
                 regions: regionCount,
               })}
             </p>
-            <ul className="es-hero-checks">
-              <li>
-                <span className="es-check-mark">
-                  <CheckIcon />
-                </span>
-                {t("home.hero.benefitInstant")}
-              </li>
-              <li>
-                <span className="es-check-mark">
-                  <CheckIcon />
-                </span>
-                {t("home.explorer.destinationsCount", { count: destinationCount })}
-              </li>
-              <li>
-                <span className="es-check-mark">
-                  <CheckIcon />
-                </span>
-                {t("home.explorer.planOptions", { count: planCount })}
-              </li>
-            </ul>
-            <DestinationSearch id="hero-search" suggestions={searchSuggestions} />
           </div>
 
           <div className="es-hero-visual">
@@ -282,7 +265,7 @@ export default async function HomePage() {
               }
               search={
                 searchDestination && searchResults.length > 0
-                  ? { query: searchDestination.name.slice(0, Math.min(5, searchDestination.name.length)), results: searchResults }
+                  ? { query: localizedCountryName(searchDestination.countryCode, locale, searchDestination.name), results: searchResults }
                   : null
               }
               featured={
@@ -318,24 +301,10 @@ export default async function HomePage() {
               </span>
             </li>
             <li>
-              <GlobeIcon />
-              <span>
-                <strong>{t("home.explorer.destinationsCount", { count: destinationCount })}</strong>
-                <small>{t("home.trust.coverageText", { regions: regionCount })}</small>
-              </span>
-            </li>
-            <li>
               <ShieldIcon />
               <span>
                 <strong>{t("home.trust.paymentTitle")}</strong>
                 <small>{t("home.trust.paymentText")}</small>
-              </span>
-            </li>
-            <li>
-              <SignalIcon />
-              <span>
-                <strong>{t("home.explorer.planOptions", { count: planCount })}</strong>
-                <small>{t("home.trust.plansText")}</small>
               </span>
             </li>
             <li>
@@ -354,7 +323,6 @@ export default async function HomePage() {
           <h2 id="intro-title" className="es-intro-heading">
             <span>{t("home.intro.title")}</span> {t("home.intro.body")}
           </h2>
-          <p>{t("home.intro.body2")}</p>
         </div>
       </section>
 
@@ -366,12 +334,7 @@ export default async function HomePage() {
           <div className="es-feature-grid">
             <article className="es-feature-card">
               <h3>{t("home.features.globalTitle")}</h3>
-              <p>
-                {t("home.features.globalBody", {
-                  destinations: destinationCount,
-                  regions: regionCount,
-                })}
-              </p>
+              <p>{t("home.features.globalBody")}</p>
               <div className="es-flag-cloud" aria-hidden="true">
                 {flagDestinations.map((destination) => (
                   <span key={destination.slug} className="es-flag-chip">
@@ -399,12 +362,12 @@ export default async function HomePage() {
                     <span className="es-plan-option-copy">
                       <strong>
                         <span dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</span> ·{" "}
-                        {plan.validityDays} {t("common.days")}
+                        {days(plan.validityDays)}
                       </strong>
                       <small>{plan.destinationName}</small>
                     </span>
                     <strong className="es-plan-option-price" dir="ltr">
-                      {formatMoney(plan.priceMinor, plan.currency)}
+                      {prices.price(plan.priceMinor, plan.currency)}
                     </strong>
                   </Link>
                 ))}
@@ -425,7 +388,6 @@ export default async function HomePage() {
               <p>{t("home.features.instantBody")}</p>
               <div className="es-qr-panel">
                 <ExampleQr />
-                <span>{t("home.features.installWithQr")}</span>
               </div>
               <Link className="es-text-link" href={href("/guides")}>
                 {t("home.features.openGuide")} <ArrowRight />
@@ -457,52 +419,12 @@ export default async function HomePage() {
               {t("home.install.title")}{" "}
               <span className="es-green">{t("home.install.titleGreen")}</span>
             </h2>
-            <p>{t("home.install.body")}</p>
           </header>
-          <TutorialSection />
-        </div>
-      </section>
-
-      <section className="es-reviews" aria-labelledby="reviews-title">
-        <div className="es-shell">
-          <div className="es-reviews-head">
-            <h2 id="reviews-title">
-              {t("home.reviews.title")}{" "}
-              <span className="es-green">{t("home.reviews.titleGreen")}</span>
-            </h2>
-            <p>{t("home.reviews.body")}</p>
+          <IntroVideo />
+          <div className="es-install-grid">
+            <InstallSteps headingLevel={3} />
+            <DataCalculator plansPath={href("/plans")} />
           </div>
-
-          <div className="es-reviews-empty">
-            <span className="es-reviews-icon" aria-hidden="true">
-              <StarIcon />
-            </span>
-            <div>
-              <h3>{t("home.reviews.emptyTitle")}</h3>
-              <p>{t("home.reviews.emptyBody")}</p>
-            </div>
-            <Link className="es-text-link" href={href("/about#reviews")}>
-              {t("home.reviews.policyLink")} <ArrowRight />
-            </Link>
-          </div>
-
-          <ul className="es-review-principles">
-            <li>
-              <span>01</span>
-              <strong>{t("home.reviews.principle1Title")}</strong>
-              <p>{t("home.reviews.principle1Body")}</p>
-            </li>
-            <li>
-              <span>02</span>
-              <strong>{t("home.reviews.principle2Title")}</strong>
-              <p>{t("home.reviews.principle2Body")}</p>
-            </li>
-            <li>
-              <span>03</span>
-              <strong>{t("home.reviews.principle3Title")}</strong>
-              <p>{t("home.reviews.principle3Body")}</p>
-            </li>
-          </ul>
         </div>
       </section>
 
@@ -544,7 +466,7 @@ export default async function HomePage() {
                 <span className="es-green">{t("home.cta.titleGreen")}</span>
               </h2>
               <p>{t("home.cta.body")}</p>
-              <DestinationSearch id="cta-search" suggestions={searchSuggestions} size="cta" />
+              <DestinationAutocomplete id="cta-search" destinations={searchDestinations} size="cta" />
               <div className="es-cta-actions">
                 <Link className="es-button es-button-primary" href={href("/destinations")}>
                   {t("home.cta.browseAll")} <ArrowRight />

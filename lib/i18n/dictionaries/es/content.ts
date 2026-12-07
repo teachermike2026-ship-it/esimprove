@@ -260,7 +260,7 @@ export const content = {
   "regions.metaRegionDescription": "Planes de eSIM para {region}: explora destinos y compara datos, validez y precio.",
   "regions.breadcrumbDestinations": "Destinos",
   "regions.regionEyebrow": "Región",
-  "regions.chooseCountry": "Elige un país",
+  "regions.chooseCountry": "Elige un destino",
   "regions.plansEyebrow": "Planes",
   "regions.plansAcross": "Planes en {region}",
   "regions.seeAllPlans": "Ver todos los planes de la región",

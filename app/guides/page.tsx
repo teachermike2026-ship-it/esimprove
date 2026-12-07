@@ -4,6 +4,8 @@ import { guides } from "@/lib/guides";
 import { ArrowRight, ClockIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { InstallSteps } from "@/components/install-steps";
+import { DataCalculator } from "@/components/data-calculator";
 
 const GUIDE_TITLE_KEYS: Record<string, string> = {
   "before-you-travel": "guides.beforeYouTravel",
@@ -32,6 +34,10 @@ export default async function GuidesPage() {
           <p className="lead">{t("guides.lead")}</p>
           <p className="muted small">{t("guides.contentNotice")}</p>
         </div>
+      </div>
+      <div className="es-install-grid section">
+        <InstallSteps />
+        <DataCalculator plansPath={href("/plans")} />
       </div>
       <div className="grid grid-2">
         {guides.map((guide) => {

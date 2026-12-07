@@ -10,8 +10,10 @@ export function CountryFlag({ code, label, eager }: { code: string; label?: stri
   const normalized = code.trim().toUpperCase();
   if (!hasFlag(normalized)) {
     return (
-      <span className="es-flag es-flag-fallback" aria-hidden="true" title={label}>
-        {normalized.slice(0, 3)}
+      // Multi-country and unknown codes ("EU-31", "GL-139") have no national
+      // flag: show a globe rather than a clipped code.
+      <span className="es-flag es-flag-fallback es-flag-globe" aria-hidden="true" title={label}>
+        <GlobeIcon />
       </span>
     );
   }

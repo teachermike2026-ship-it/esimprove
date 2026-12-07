@@ -14,6 +14,9 @@ import { editorialForDestination, editorialForRegion } from "@/lib/editorial";
 import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
+import { getPriceFormatter } from "@/lib/display-currency-server";
+import { planIncludes } from "@/lib/plan-includes";
+import { RefundSummary, TrustStrip } from "@/components/trust-strip";
 import {
   demoPlan,
   demoProductEnabled,
@@ -82,7 +85,8 @@ export async function generateMetadata({
 
 export default async function PlanPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { t, href, locale } = await getI18n();
+  const { t, href, locale, days } = await getI18n();
+  const prices = await getPriceFormatter();
   const demo = demoProductEnabled() && isDemoProductSlug(slug);
   const plan = demo ? demoPlan : await getPlanBySlug(await getDb(), slug);
   if (!plan || plan.status !== "published") notFound();
@@ -129,6 +133,15 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
     ],
   };
 
+  // What the plan includes, from supplier data only; unknown facts stay unknown.
+  const planFacts = planIncludes(plan);
+  const validityStart = plan.features.some((f) => /starts when the eSIM is installed/i.test(f))
+    ? "install"
+    : plan.features.some((f) => /starts on first connection/i.test(f))
+      ? "connect"
+      : null;
+  const activationWindow = Number(/Activate within (\d+) days/i.exec(plan.features.join(" "))?.[1] ?? 0) || null;
+
   // Plan FAQs built from verifiable plan data only — no fabricated claims.
   const planFaqs: Array<{ question: string; answer: string }> = [];
   if (!demo) {
@@ -137,37 +150,28 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
     const unlimitedDailyFeature = plan.features.find((f) => f.startsWith("Unlimited daily"));
     const dailyFupFeature = plan.features.find((f) => f.includes("per day, then reduced speed"));
     const dailyPauseFeature = plan.features.find((f) => f.includes("per day, then service pauses"));
-    const speedFeature = plan.features.find((f) => f.startsWith("Network:"));
+    const data = formatData(plan.dataMb, t("common.unlimited"));
     let dataAnswer: string;
-    if (unlimitedFeature) {
-      dataAnswer =
-        "This plan provides unlimited data, subject to fair-use terms. Speed limits may apply — check the plan name for details.";
-    } else if (unlimitedDailyFeature) {
-      dataAnswer = "This plan provides unlimited daily data.";
-    } else if (dailyFupFeature) {
-      dataAnswer = `This plan provides ${formatData(plan.dataMb)} per day. After reaching the daily limit, data continues at a reduced speed.`;
-    } else if (dailyPauseFeature) {
-      dataAnswer = `This plan provides ${formatData(plan.dataMb)} per day. After the daily limit is reached, data pauses until midnight.`;
-    } else {
-      dataAnswer = `This plan includes ${formatData(plan.dataMb)} of data.`;
-    }
-    if (speedFeature) dataAnswer += ` ${speedFeature.replace("Network:", "Network speed:").trim()}.`;
+    if (unlimitedFeature) dataAnswer = t("planfaq.unlimited");
+    else if (unlimitedDailyFeature) dataAnswer = t("planfaq.unlimitedDaily");
+    else if (dailyFupFeature) dataAnswer = t("planfaq.dailyReduced", { data });
+    else if (dailyPauseFeature) dataAnswer = t("planfaq.dailyPause", { data });
+    else dataAnswer = t("planfaq.total", { data });
+    if (planFacts.speed) dataAnswer += ` ${t("planfaq.speed", { speed: planFacts.speed })}`;
     planFaqs.push({ question: t("plan.faqDataQ"), answer: dataAnswer });
 
     // Validity FAQ
-    const activationStartFeature = plan.features.find((f) => f.startsWith("Validity starts"));
-    const activationWindowFeature = plan.features.find((f) => f.startsWith("Activate within"));
-    let validityAnswer = `This plan is valid for ${plan.validityDays} days`;
-    if (activationStartFeature) validityAnswer += `. ${activationStartFeature}.`;
-    else validityAnswer += ".";
-    if (activationWindowFeature) validityAnswer += ` ${activationWindowFeature}.`;
+    let validityAnswer = t("planfaq.validity", { days: days(plan.validityDays) });
+    if (validityStart === "install") validityAnswer += ` ${t("planfaq.startsInstall")}`;
+    else if (validityStart === "connect") validityAnswer += ` ${t("planfaq.startsConnect")}`;
+    if (activationWindow) validityAnswer += ` ${t("planfaq.window", { count: activationWindow })}`;
     planFaqs.push({ question: t("plan.faqValidityQ"), answer: validityAnswer });
 
     // Coverage FAQ
     if (plan.coverageSummary) {
       planFaqs.push({
         question: t("plan.faqCoverageQ"),
-        answer: `This plan covers ${plan.coverageSummary}. Coverage depends on the local network operators available in that area.`,
+        answer: t("planfaq.coverage", { coverage: plan.coverageSummary }),
       });
     }
 
@@ -274,7 +278,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             </Link>
           </li>
           <li aria-current="page">
-            {demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}
+            {demo ? plan.name : `${dataLabel} · ${days(plan.validityDays)}`}
           </li>
         </ol>
       </nav>
@@ -296,7 +300,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             <div className="plan-detail-head">
               <div>
                 <h1>
-                  {demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}
+                  {demo ? plan.name : `${dataLabel} · ${days(plan.validityDays)}`}
                 </h1>
                 <p className="lead">
                   {demo ? t("demo.shortDescription") : t("catalog.planDescription", { country: countryName })}
@@ -310,7 +314,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
               </div>
               <div>
                 <strong dir="ltr">
-                  {plan.validityDays} {t("common.days")}
+                  {days(plan.validityDays)}
                 </strong>
                 <span>{t("catalog.validity")}</span>
               </div>
@@ -333,14 +337,66 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
           </section>
 
           <section className="card form" aria-labelledby="plan-included">
-            <h2 id="plan-included">{t("catalog.includesTitle")}</h2>
-            <ul className="check-list">
-              {features.map((feature) => (
-                <li key={feature}>
-                  <CheckIcon className="inline-icon" /> {feature}
-                </li>
-              ))}
-            </ul>
+            <h2 id="plan-included">{t("includes.title")}</h2>
+            {demo ? (
+              <ul className="check-list">
+                {features.map((feature) => (
+                  <li key={feature}>
+                    <CheckIcon className="inline-icon" /> {feature}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <dl className="meta-list includes-list">
+                <div>
+                  <dt>{t("includes.data")}</dt>
+                  <dd dir="auto">
+                    {planFacts.daily ? t("explorer.perDay", { data: formatData(plan.dataMb, t("common.unlimited")) }) : formatData(plan.dataMb, t("common.unlimited"))}
+                  </dd>
+                </div>
+                {planFacts.speed || plan.networkSummary ? (
+                  <div>
+                    <dt>{t("includes.speed")}</dt>
+                    <dd>
+                      {planFacts.speed}
+                      {plan.networkSummary ? (
+                        <span className={planFacts.speed ? "muted" : undefined}>
+                          {planFacts.speed ? " · " : ""}
+                          {plan.networkSummary}
+                        </span>
+                      ) : null}
+                    </dd>
+                  </div>
+                ) : null}
+                {/* Calls and hotspot are shown only when the supplier states them. */}
+                {planFacts.callsSms === "no" ? (
+                  <div>
+                    <dt>{t("includes.callsSms")}</dt>
+                    <dd>{t("includes.noCalls")}</dd>
+                  </div>
+                ) : null}
+                <div>
+                  <dt>{t("includes.topUp")}</dt>
+                  <dd>{t("includes.topUpNo")}</dd>
+                </div>
+                {validityStart ? (
+                  <div>
+                    <dt>{t("includes.validityStart")}</dt>
+                    <dd>{validityStart === "install" ? t("includes.startsInstall") : t("includes.startsConnect")}</dd>
+                  </div>
+                ) : null}
+                {activationWindow ? (
+                  <div>
+                    <dt>{t("includes.activateWithin")}</dt>
+                    <dd>{days(activationWindow)}</dd>
+                  </div>
+                ) : null}
+                <div>
+                  <dt>{t("includes.delivery")}</dt>
+                  <dd>{t("includes.deliveryValue")}</dd>
+                </div>
+              </dl>
+            )}
           </section>
 
           <section className="card form" aria-labelledby="plan-before">
@@ -402,9 +458,10 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             ) : null}
             <div className="price-block" style={{ marginTop: "0.7rem" }}>
               <span className="price" dir="ltr">
-                {formatMoney(plan.priceMinor, plan.currency)}
+                {prices.price(plan.priceMinor, plan.currency)}
               </span>
             </div>
+            {!demo ? <RefundSummary /> : null}
             <div className="summary-row">
               <span>{t("catalog.data")}</span>
               <span dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</span>
@@ -412,7 +469,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             <div className="summary-row">
               <span>{t("catalog.validity")}</span>
               <span dir="ltr">
-                {plan.validityDays} {t("common.days")}
+                {days(plan.validityDays)}
               </span>
             </div>
             <div className="summary-row">
@@ -429,6 +486,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
               <span>{t("common.total")}</span>
               <span dir="ltr">{formatMoney(plan.priceMinor, plan.currency)}</span>
             </div>
+            {prices.converted ? <p className="form-note">{t("currency.checkoutNote")}</p> : null}
             {demo ? (
               <div className="stack-sm" style={{ marginTop: "1rem" }}>
                 <Link className="button button-wide" href={href("/checkout?demo=1")}>
@@ -459,6 +517,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
               <ClockIcon className="inline-icon" />{" "}
               {demo ? t("demo.priceNote") : t("catalog.chargeNote")}
             </p>
+            {!demo ? <TrustStrip withRefund={false} /> : null}
           </section>
           <section className="card summary-card">
             <h2>
@@ -490,7 +549,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                       <Link href={href(`/plans/${item.slug}`)}>
                         {t("catalog.planDays", {
                           data: formatData(item.dataMb, t("common.unlimited")),
-                          count: item.validityDays,
+                          days: days(item.validityDays),
                         })}
                       </Link>
                     </h3>
@@ -498,7 +557,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 </div>
                 <div className="plan-card-bottom">
                   <span className="price" dir="ltr">
-                    {formatMoney(item.priceMinor, item.currency)}
+                    {prices.price(item.priceMinor, item.currency)}
                   </span>
                   <Link className="button button-ghost button-small" href={href(`/plans/${item.slug}`)}>
                     {t("common.details")}
@@ -508,6 +567,22 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             ))}
           </div>
         </section>
+      ) : null}
+
+      {!demo ? (
+        <div className="sticky-buy" role="region" aria-label={t("catalog.purchasePlan")}>
+          <span className="sticky-buy-price" dir="ltr">
+            {prices.price(plan.priceMinor, plan.currency)}
+          </span>
+          <form action={addToCartAction} data-analytics-cart-add>
+            <input type="hidden" name="planId" value={plan.id} />
+            <input type="hidden" name="quantity" value="1" />
+            <input type="hidden" name="checkout" value="1" />
+            <button className="button" type="submit">
+              {t("sticky.buy")}
+            </button>
+          </form>
+        </div>
       ) : null}
     </>
   );

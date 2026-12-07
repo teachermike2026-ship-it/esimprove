@@ -260,7 +260,7 @@ export const content = {
   "regions.metaRegionDescription": "Forfaits eSIM pour {region} — parcourez les destinations et comparez données, validité et prix.",
   "regions.breadcrumbDestinations": "Destinations",
   "regions.regionEyebrow": "Région",
-  "regions.chooseCountry": "Choisir un pays",
+  "regions.chooseCountry": "Choisissez une destination",
   "regions.plansEyebrow": "Forfaits",
   "regions.plansAcross": "Forfaits dans {region}",
   "regions.seeAllPlans": "Voir tous les forfaits de la région",

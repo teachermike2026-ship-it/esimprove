@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CartPage() {
-  const { t, href, locale } = await getI18n();
+  const { t, href, locale, days } = await getI18n();
   const token = await readCartToken();
   const db = await getDb();
   const cart = token ? await getCartView(db, token) : null;
@@ -60,7 +60,7 @@ export default async function CartPage() {
         <section className="stack" aria-label={t("cart.itemsAria")}>
           {cart.lines.map((line) => {
             const lineDataLabel = isUnlimitedData(line.dataMb) ? t("common.unlimited") : formatData(line.dataMb);
-            const linePlanName = `${lineDataLabel} · ${line.validityDays} ${t("common.days")}`;
+            const linePlanName = `${lineDataLabel} · ${days(line.validityDays)}`;
             return (
             <article key={line.id} className="card form cart-line">
               <div className="cart-line-head">

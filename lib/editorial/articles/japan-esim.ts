@@ -12,8 +12,8 @@ export const japanEsim: EditorialArticle = {
   primaryKeyword: "Japan eSIM guide",
   secondaryKeywords: ["Japan eSIM", "eSIM for Japan", "Japan travel eSIM", "best eSIM for Japan", "Japan data plan for tourists"],
   intent: "commercial investigation",
-  publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  publishedAt: "2026-11-30",
+  updatedAt: "2026-11-30",
   art: { theme: "japan", alt: "Illustration of a rising sun over mountain ridges with a phone signal icon, representing mobile data in Japan" },
   quickAnswer:
     "A Japan eSIM is a prepaid, data-only plan you install on an unlocked, eSIM-capable phone before you fly. On arrival it connects to a Japanese partner network, so you can use maps, translation and messaging without renting a pocket Wi-Fi or buying a SIM card at the airport. Choose the plan by trip length and how heavily you use data, and check the plan page for the network, when validity starts and any speed limit.",

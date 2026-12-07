@@ -107,7 +107,14 @@ export function DestinationExplorer({
                         : t("common.unavailable")}
                     </strong>
                     {destination.fromValidityDays !== null ? (
-                      <span>{t("home.explorer.forDays", { count: destination.fromValidityDays })}</span>
+                      <span>
+                        {t("home.explorer.forDays", {
+                          days:
+                            destination.fromValidityDays === 1
+                              ? t("unit.day", { count: 1 })
+                              : t("unit.days", { count: destination.fromValidityDays }),
+                        })}
+                      </span>
                     ) : null}
                   </span>
                 </span>
