@@ -30,6 +30,12 @@ const AREA_COUNT: Record<NonDefault, (count: string) => string> = {
   ar: (count) => `${count} منطقة`,
 };
 
+const COUNTRY_COUNT: Record<NonDefault, (count: string) => string> = {
+  es: (count) => `${count} países`,
+  fr: (count) => `${count} pays`,
+  ar: (count) => `${count} دولة`,
+};
+
 /** Bundles named after a list of countries rather than an area. */
 const COUNTRY_LISTS: Record<string, string[]> = {
   "ireland & uk": ["IE", "GB"],
@@ -39,7 +45,7 @@ const COUNTRY_LISTS: Record<string, string[]> = {
 const INTL: Record<NonDefault, string> = { es: "es-ES", fr: "fr-FR", ar: "ar" };
 
 const PATTERN =
-  /^(?<area>[a-z &]+?)\s*(?:\(\s*(?<n>\d+)(?<plus>\+)?\s*areas?\s*\)|-(?<n2>\d+)|(?<n3>\d+))?\s*(?:&\s*(?<extra>morocco))?$/;
+  /^(?<area>[a-z &]+?)\s*(?:&\s*(?<extra0>morocco))?\s*(?:\(\s*(?<n>\d+)(?<plus>\+)?\s*(?<unit>areas?|countries)\s*\)|-(?<n2>\d+)|(?<n3>\d+))?\s*(?:&\s*(?<extra>morocco))?$/;
 
 function countryList(codes: string[], locale: NonDefault): string {
   const names = new Intl.DisplayNames([INTL[locale]], { type: "region" });
@@ -61,10 +67,14 @@ export function localizedBundleName(name: string, locale: Locale): string {
   const area = match?.groups ? AREAS[match.groups.area.trim()] : undefined;
   if (!match?.groups || !area) return name;
 
-  const { n, plus, n2, n3, extra } = match.groups;
+  const { n, plus, n2, n3, unit, extra0, extra: extra1 } = match.groups;
+  const extra = extra0 ?? extra1;
   const count = n ?? n2 ?? n3;
   let label = area[locale];
-  if (count) label += ` (${AREA_COUNT[locale](`${count}${plus ?? ""}`)})`;
+  if (count) {
+    const counter = unit === "countries" ? COUNTRY_COUNT[locale] : AREA_COUNT[locale];
+    label += ` (${counter(`${count}${plus ?? ""}`)})`;
+  }
   if (extra) {
     const morocco = new Intl.DisplayNames([INTL[locale]], { type: "region" }).of("MA") ?? "Morocco";
     label = new Intl.ListFormat(INTL[locale], { type: "conjunction" }).format([label, morocco]);
