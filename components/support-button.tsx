@@ -5,7 +5,7 @@ import { getI18n } from "@/lib/i18n/server";
 
 /**
  * Floating support button on every storefront page. Opens WhatsApp when
- * WHATSAPP_NUMBER is configured; otherwise it links to the Contact page.
+ * a number is configured (the built-in support line by default); otherwise it links to the Contact page.
  */
 export async function SupportButton() {
   const { t, href } = await getI18n();

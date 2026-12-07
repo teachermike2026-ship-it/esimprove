@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_WHATSAPP_NUMBER, whatsappNumber } from "@/lib/config";
 import {
   canonicalBundleName,
   canonicalCountryName,
@@ -160,5 +161,20 @@ describe("storefront copy", () => {
       expect(dictionary["unit.days"]).toContain("{count}");
     }
     expect(en["unit.day"].replace("{count}", "1")).toBe("1 day");
+  });
+});
+
+describe("WhatsApp support number", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("uses the built-in support line when WHATSAPP_NUMBER is unset", () => {
+    vi.stubEnv("WHATSAPP_NUMBER", "");
+    expect(whatsappNumber()).toBe(DEFAULT_WHATSAPP_NUMBER);
+    expect(DEFAULT_WHATSAPP_NUMBER).toBe("66830612384");
+  });
+
+  it("lets WHATSAPP_NUMBER override it and strips formatting", () => {
+    vi.stubEnv("WHATSAPP_NUMBER", "+212 600-000000");
+    expect(whatsappNumber()).toBe("212600000000");
   });
 });
