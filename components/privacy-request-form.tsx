@@ -34,11 +34,6 @@ function ErrorMessage({ error }: { error?: string }) {
 
 export type PrivacyRequestTypeValue = (typeof REQUEST_TYPES)[number]["value"];
 
-/** Narrows a query-string value to a known request type (deep links such as ?type=deletion). */
-export function privacyRequestTypeFrom(value: string | undefined): PrivacyRequestTypeValue | undefined {
-  return REQUEST_TYPES.find((type) => type.value === value)?.value;
-}
-
 export function PrivacyRequestForm({
   defaultEmail = "",
   defaultRequestType = "access",

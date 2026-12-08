@@ -167,9 +167,15 @@ describe("account deletion (Play: in-app path + public web resource)", () => {
   });
 
   it("deep link preselects the deletion request type", async () => {
-    const { ACCOUNT_DELETION_REQUEST_PATH } = await import("@/lib/account-deletion");
+    const { ACCOUNT_DELETION_REQUEST_PATH, privacyRequestTypeFrom } = await import("@/lib/account-deletion");
     expect(ACCOUNT_DELETION_REQUEST_PATH).toBe("/privacy/request?type=deletion");
-    expect(read("app/privacy/request/page.tsx")).toContain("privacyRequestTypeFrom");
+    expect(privacyRequestTypeFrom("deletion")).toBe("deletion");
+    expect(privacyRequestTypeFrom(["deletion", "access"])).toBe("deletion");
+    expect(privacyRequestTypeFrom("drop table")).toBeUndefined();
+    expect(privacyRequestTypeFrom(undefined)).toBeUndefined();
+    // Server components must not call helpers from "use client" modules.
+    const page = read("app/privacy/request/page.tsx");
+    expect(page).toMatch(/import \{ privacyRequestTypeFrom \} from "@\/lib\/account-deletion"/);
   });
 
   it("names the app, what is deleted, what is kept and the timing in every language", async () => {

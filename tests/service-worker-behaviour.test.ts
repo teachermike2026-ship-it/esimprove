@@ -87,7 +87,7 @@ function makeWorker(network: (request: Request) => Promise<Response>) {
   async function dispatch(url: string, init: { mode?: string; method?: string; headers?: Record<string, string> } = {}) {
     const request = new Request(new URL(url, ORIGIN), { method: init.method ?? "GET", headers: init.headers });
     Object.defineProperty(request, "mode", { value: init.mode ?? "cors" });
-    let responded: Promise<Response> | null = null;
+    let responded = null as Promise<Response> | null;
     listeners.get("fetch")!({ request, respondWith: (p: Promise<Response>) => (responded = p) });
     return responded ? await responded : null;
   }

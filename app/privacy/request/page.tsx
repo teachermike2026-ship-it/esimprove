@@ -5,8 +5,8 @@ import { getCurrentUser } from "@/lib/auth/session";
 import {
   PrivacyRequestForm,
   PrivacyRequestLookupForm,
-  privacyRequestTypeFrom,
 } from "@/components/privacy-request-form";
+import { privacyRequestTypeFrom } from "@/lib/account-deletion";
 import {
   BusinessDetails,
   PrivacyContact,
@@ -50,7 +50,7 @@ export default async function PrivacyRequestPage({
   // Deep link from /delete-account and the portal: ?type=deletion preselects
   // the request type. Unknown values fall back to the form's default.
   const { type } = await searchParams;
-  const defaultRequestType = privacyRequestTypeFrom(Array.isArray(type) ? type[0] : type);
+  const defaultRequestType = privacyRequestTypeFrom(type);
   const user = await getCurrentUser();
   const privacyLabel = t("privacyRequest.privacyLink");
   const rightsText = t("privacyRequest.rightsBody2", {
