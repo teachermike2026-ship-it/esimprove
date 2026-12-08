@@ -1,0 +1,4 @@
+# Gradle wrapper must keep LF and stay executable on macOS/Linux.
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+*.jar binary
