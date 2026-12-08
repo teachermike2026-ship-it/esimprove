@@ -2,6 +2,8 @@
  * English source dictionary. Every other locale must provide the same keys.
  * Values may contain {placeholders}; the translation helper replaces them.
  */
+import { enAndroid } from "./en-android";
+
 export const en = {
   "common.skipToContent": "Skip to content",
   "common.loadingPage": "Loading page",
@@ -1988,6 +1990,7 @@ export const en = {
   "search.suggestEurope": "Europe",
   "search.suggestUS": "United States",
   "search.suggestThailand": "Thailand",
+  ...enAndroid,
 } as const;
 
 export type TranslationKey = keyof typeof en;

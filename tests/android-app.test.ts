@@ -150,3 +150,35 @@ describe("service worker", () => {
     expect(config).toMatch(/source: "\/sw\.js",[\s\S]*?no-cache, no-store, must-revalidate/);
   });
 });
+
+describe("account deletion (Play: in-app path + public web resource)", () => {
+  const read = (p: string) => readFileSync(path.join(process.cwd(), p), "utf8");
+
+  it("public page exists, needs no sign-in and starts the existing deletion request", () => {
+    const page = read("app/delete-account/page.tsx");
+    expect(page).toContain("ACCOUNT_DELETION_REQUEST_PATH");
+    expect(page).not.toMatch(/requireUser|requireAdmin/);
+  });
+
+  it("portal profile shows a visible Delete my account entry", () => {
+    const profile = read("app/portal/profile/page.tsx");
+    expect(profile).toContain('t("profile.deleteCta")');
+    expect(profile).toContain("ACCOUNT_DELETION_REQUEST_PATH");
+  });
+
+  it("deep link preselects the deletion request type", async () => {
+    const { ACCOUNT_DELETION_REQUEST_PATH } = await import("@/lib/account-deletion");
+    expect(ACCOUNT_DELETION_REQUEST_PATH).toBe("/privacy/request?type=deletion");
+    expect(read("app/privacy/request/page.tsx")).toContain("privacyRequestTypeFrom");
+  });
+
+  it("names the app, what is deleted, what is kept and the timing in every language", async () => {
+    const { dictionaries } = await import("@/lib/i18n/dictionaries");
+    for (const [locale, dictionary] of Object.entries(dictionaries)) {
+      expect(dictionary["deleteAccount.heading"], locale).toContain("Esimprove");
+      for (const key of ["deleteAccount.deletedTitle", "deleteAccount.keptTitle", "deleteAccount.timingBody"] as const) {
+        expect(dictionary[key], `${locale} ${key}`).toBeTruthy();
+      }
+    }
+  });
+});

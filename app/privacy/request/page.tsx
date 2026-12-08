@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import {
   PrivacyRequestForm,
   PrivacyRequestLookupForm,
+  privacyRequestTypeFrom,
 } from "@/components/privacy-request-form";
 import {
   BusinessDetails,
@@ -40,8 +41,16 @@ function splitAround(text: string, marker: string, node: ReactNode): ReactNode {
   );
 }
 
-export default async function PrivacyRequestPage() {
+export default async function PrivacyRequestPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ type?: string | string[] }>;
+}) {
   const { t, href } = await getI18n();
+  // Deep link from /delete-account and the portal: ?type=deletion preselects
+  // the request type. Unknown values fall back to the form's default.
+  const { type } = await searchParams;
+  const defaultRequestType = privacyRequestTypeFrom(Array.isArray(type) ? type[0] : type);
   const user = await getCurrentUser();
   const privacyLabel = t("privacyRequest.privacyLink");
   const rightsText = t("privacyRequest.rightsBody2", {
@@ -63,7 +72,10 @@ export default async function PrivacyRequestPage() {
       <div className="privacy-request-grid">
         <section aria-labelledby="privacy-request-form-title">
           <h2 id="privacy-request-form-title">{t("privacyRequest.submitTitle")}</h2>
-          <PrivacyRequestForm defaultEmail={user?.email ?? ""} />
+          <PrivacyRequestForm
+            defaultEmail={user?.email ?? ""}
+            defaultRequestType={defaultRequestType}
+          />
         </section>
 
         <aside className="privacy-request-aside">
