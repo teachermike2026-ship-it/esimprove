@@ -4,6 +4,7 @@ import { AlertIcon, QrIcon } from "@/components/icons";
 import { StatusBadge } from "@/components/status-badge";
 import { getI18n } from "@/lib/i18n/server";
 import { statusLabel } from "@/lib/i18n/status";
+import { splitLpa } from "@/lib/esim-lpa";
 
 export async function ActivationCard({
   planName,
@@ -22,6 +23,7 @@ export async function ActivationCard({
   headingId?: string;
 }) {
   const { t } = await getI18n();
+  const parts = splitLpa(lpa);
   return (
     <section className="card activation-card" aria-labelledby={headingId}>
       <div className="activation-head">
@@ -55,6 +57,29 @@ export async function ActivationCard({
             {lpa}
           </pre>
           <CopyButton value={lpa} label={t("activation.copyLpa")} />
+          {parts ? (
+            <>
+              <p className="small muted">{t("activation.samePhoneNote")}</p>
+              <dl className="meta-list">
+                <div>
+                  <dt>{t("activation.smdpLabel")}</dt>
+                  <dd dir="ltr">
+                    <code>{parts.smdp}</code>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t("activation.codeLabel")}</dt>
+                  <dd dir="ltr">
+                    <code>{parts.code}</code>
+                  </dd>
+                </div>
+              </dl>
+              <div className="pill-row">
+                <CopyButton value={parts.smdp} label={t("activation.copySmdp")} />
+                <CopyButton value={parts.code} label={t("activation.copyCode")} />
+              </div>
+            </>
+          ) : null}
           <dl className="meta-list">
             <div>
               <dt>{t("activation.iccid")}</dt>
