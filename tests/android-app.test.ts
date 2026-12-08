@@ -197,3 +197,40 @@ describe("manual eSIM install values", () => {
     }
   });
 });
+
+describe("android/ Bubblewrap project (static validation, no SDK needed)", () => {
+  const read = (p: string) => readFileSync(path.join(process.cwd(), "android", p), "utf8");
+  const twa = JSON.parse(read("twa-manifest.json"));
+
+  it("matches the website's package id, host and app-source start URL", () => {
+    expect(twa.packageId).toBe(ANDROID_PACKAGE_NAME);
+    expect(twa.host).toBe("esimprove.com");
+    expect(twa.startUrl).toBe("/?source=android-app");
+    expect(twa.webManifestUrl).toBe("https://esimprove.com/manifest.webmanifest");
+    expect(twa.enableNotifications).toBe(false);
+    expect(twa.features?.playBilling?.enabled ?? false).toBe(false);
+  });
+
+  it("generated Gradle project targets API 36 with the same applicationId", () => {
+    const gradle = read("app/build.gradle");
+    expect(gradle).toContain('applicationId "com.esimprove.app"');
+    expect(gradle).toMatch(/targetSdkVersion 36/);
+    expect(gradle).toContain("hostName: 'esimprove.com'");
+  });
+
+  it("contains no local URLs, keystores or passwords", async () => {
+    const { readdirSync, statSync } = await import("node:fs");
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const full = path.join(dir, name);
+        return statSync(full).isDirectory() ? walk(full) : [full];
+      });
+    const files = walk(path.join(process.cwd(), "android")).filter((f) => !/[\/](build|\.gradle)[\/]/.test(f));
+    expect(files.filter((f) => /\.(keystore|jks|apk|aab|idsig)$/i.test(f))).toEqual([]);
+    for (const file of files.filter((f) => /\.(json|gradle|xml|properties|java|md)$/.test(f))) {
+      const text = readFileSync(file, "utf8");
+      expect(text, file).not.toMatch(/localhost|127\.0\.0\.1/);
+      expect(text, file).not.toMatch(/storePassword|keyPassword\s*=/);
+    }
+  });
+});
