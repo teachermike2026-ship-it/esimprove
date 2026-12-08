@@ -182,3 +182,18 @@ describe("account deletion (Play: in-app path + public web resource)", () => {
     }
   });
 });
+
+describe("manual eSIM install values", () => {
+  it("splits a standard activation string into SM-DP+ address and code", async () => {
+    const { splitLpa } = await import("@/lib/esim-lpa");
+    expect(splitLpa("LPA:1$smdp.example.com$ABC-123")).toEqual({ smdp: "smdp.example.com", code: "ABC-123" });
+    expect(splitLpa("lpa:1$rsp.example.net:443$K2$1.2.3")).toEqual({ smdp: "rsp.example.net:443", code: "K2" });
+  });
+
+  it("returns null for anything else, so only the full string is shown", async () => {
+    const { splitLpa } = await import("@/lib/esim-lpa");
+    for (const value of ["", "LPA:1$", "LPA:1$host$", "LPA:2$host$code", "not an lpa", "LPA:1$bad host$code"]) {
+      expect(splitLpa(value), value).toBeNull();
+    }
+  });
+});
