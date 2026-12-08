@@ -71,35 +71,45 @@ without them.
 Google Play uses **Play App Signing**: Google holds the key that signs what users download.
 You sign uploads with your own **upload key**.
 
+Keep the keystore **outside the repository and outside every worktree**, for example in a
+folder of its own on a drive that is backed up (`E:\android-keys\` below), plus a copy in your
+password manager. `keytool` prompts for both passwords; type them yourself and never paste
+them into a script or a chat.
+
 ```powershell
-cd android
-keytool -genkeypair -v -keystore android.keystore -alias esimprove-upload -keyalg RSA -keysize 2048 -validity 10000
+New-Item -ItemType Directory -Force E:\android-keys
+& "E:\android-dev\jdk\jdk-17.0.21.1+2\bin\keytool.exe" -genkeypair -v -keystore "E:\android-keys\esimprove-upload.jks" -alias esimprove-upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-(`keytool` is in the JDK's `bin` folder. Bubblewrap also offers to create the key on the
-first `bubblewrap build` if `android.keystore` is missing.)
+(`keytool` is in the JDK's `bin` folder; adjust the path if your JDK lives elsewhere.)
+`twa-manifest.json` still names `./android.keystore`; that file must **not** exist inside the
+repository. Point every build at the real file with `--signingKeyPath` instead (section 4).
 
 **Where to keep the key and passwords. They are never committed:**
 
-- `android/android.keystore` is git-ignored (`*.keystore`, `*.jks`), along with APK and AAB
-  files and build outputs. Check with `git status` that it never appears.
+- The keystore lives outside the repo. As a safety net `*.keystore`, `*.jks`,
+  `keystore.properties`, APK, AAB and build outputs are git-ignored anyway; check with
+  `git status` that none of them ever appears.
 - Store the keystore file **and** both passwords in a password manager (as an attached file
   plus secure notes), and keep a second offline backup (for example an encrypted USB drive).
 - If the upload key is lost, Play Console lets you request an upload-key reset, but that
   takes time. The Play app-signing key itself stays with Google.
-- Never put passwords in `twa-manifest.json`, scripts or CI logs. For unattended builds set
-  them only in the shell session:
+- Never put passwords in `twa-manifest.json`, scripts or CI logs. Either let Bubblewrap
+  prompt for them, or set them only in the current shell session:
 
   ```powershell
-  $env:BUBBLEWRAP_KEYSTORE_PASSWORD = "<from password manager>"
-  $env:BUBBLEWRAP_KEY_PASSWORD = "<from password manager>"
+  $env:BUBBLEWRAP_KEYSTORE_PASSWORD = "<paste from password manager>"
+  $env:BUBBLEWRAP_KEY_PASSWORD = "<paste from password manager>"
   ```
+
+  (type these into the terminal yourself; they are not saved to any file) and remove them
+  afterwards with `Remove-Item Env:BUBBLEWRAP_KEYSTORE_PASSWORD, Env:BUBBLEWRAP_KEY_PASSWORD`.
 
 ## 3. Build a debug-style APK and install it on a phone
 
 ```powershell
 cd android
-bubblewrap build
+bubblewrap build --signingKeyPath="E:\android-keys\esimprove-upload.jks" --signingKeyAlias=esimprove-upload
 ```
 
 This signs with your upload key and writes:
@@ -115,9 +125,25 @@ bubblewrap install
 
 or, equivalently, `adb install -r app-release-signed.apk`.
 
-To make this sideloaded build open **without** a URL bar, add the **upload key** fingerprint
-to the site as well (see section 5). Without it the app still works, but in a Custom Tab
-with a URL bar. That is expected and not a bug.
+A sideloaded build (debug key or upload key) **shows a URL bar**. Digital Asset Links only
+lists the Play App Signing key, so this is expected and not a bug. **Never** add a debug or
+upload-key fingerprint to the website to hide it.
+
+To preview full-screen behaviour on your own test phone only, use Chrome's local TWA testing
+switch (a local test; it proves nothing about verification):
+
+1. On the phone open `chrome://flags`, enable **Enable command line on non-rooted devices**,
+   and restart Chrome.
+2. From the computer:
+
+   ```powershell
+   adb shell "echo '_ --disable-digital-asset-link-verification-for-url=\"https://esimprove.com\"' > /data/local/tmp/chrome-command-line"
+   ```
+
+3. Force-stop Chrome, open the app. Undo with `adb shell rm /data/local/tmp/chrome-command-line`
+   and turn the flag off again.
+
+Reference: https://developer.chrome.com/docs/android/trusted-web-activity/integration-guide
 
 ### Build validation without signing (CI or quick check)
 
@@ -145,7 +171,7 @@ own equivalent is `bubblewrap build --skipSigning`.
 2. Build:
 
    ```powershell
-   bubblewrap build
+   bubblewrap build --signingKeyPath="E:\android-keys\esimprove-upload.jks" --signingKeyAlias=esimprove-upload
    ```
 
 3. Upload `app-release-bundle.aab` in Play Console (start with **Internal testing**).
@@ -160,18 +186,13 @@ The website serves `/.well-known/assetlinks.json` from `lib/android-app.ts`. It 
 2. In the **App signing key** section, copy the **SHA-256** certificate fingerprint. For
    new apps Google may show several fingerprints (for example a classical key and a
    post-quantum key); copy every SHA-256 value it tells you to use for Digital Asset Links.
-3. Optional, only for sideloaded test builds: get your **upload key** fingerprint:
-
-   ```powershell
-   keytool -list -v -keystore android.keystore -alias esimprove-upload
-   ```
-
-4. Put the fingerprint(s) in `PLAY_APP_SIGNING_SHA256_FINGERPRINTS` in
-   `lib/android-app.ts` (format `AB:CD:…`, 32 pairs), commit, open a PR and deploy. For a
-   temporary upload-key entry you can instead set the environment variable
-   `ANDROID_SHA256_CERT_FINGERPRINTS` (comma-separated) in the hosting environment.
+3. Put **only** those Play App Signing fingerprint(s) in `PLAY_APP_SIGNING_SHA256_FINGERPRINTS`
+   in `lib/android-app.ts` (format `AB:CD:…`, 32 pairs), update the test in
+   `tests/android-app.test.ts`, commit, open a PR and deploy. Never add a debug,
+   upload-key or placeholder fingerprint. (`ANDROID_SHA256_CERT_FINGERPRINTS` in the
+   hosting environment is read too, but is meant for the same Play value only.)
    Malformed values are ignored.
-5. Check the live file and Google's verifier:
+4. Check the live file and Google's verifier:
 
    ```powershell
    curl.exe -s https://esimprove.com/.well-known/assetlinks.json
@@ -180,7 +201,7 @@ The website serves `/.well-known/assetlinks.json` from `lib/android-app.ts`. It 
    Then open
    `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://esimprove.com&relation=delegate_permission/common.handle_all_urls`
    in a browser. It must list `com.esimprove.app` with your fingerprint.
-6. Install the Play-distributed build (from the internal testing track) and confirm there
+5. Install the Play-distributed build (from the internal testing track) and confirm there
    is no URL bar. **Only then is the TWA verified.**
 
 `bubblewrap fingerprint add <SHA-256>` and `bubblewrap fingerprint generateAssetLinks` also
