@@ -1,0 +1,37 @@
+/*
+ * Touch-screen tap targets (Android app and mobile browsers).
+ * Applies only to coarse pointers, so desktop layouts are unchanged. Android's
+ * accessibility guidance asks for 48dp targets; 44px is used where 48px would
+ * break the existing compact header layout. Kept out of globals.css so it
+ * merges cleanly with other stylesheet changes.
+ */
+@media (pointer: coarse) {
+  .button {
+    min-height: 48px;
+  }
+
+  /* After .button so small buttons stay compact (44px). */
+  .button-small {
+    min-height: 44px;
+  }
+
+  .es-menu-toggle,
+  .es-cart {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .es-mobile-panel nav a,
+  .es-mobile-account a,
+  .es-mobile-account .es-menu-button,
+  .es-account-menu a,
+  .es-account-menu .es-menu-button {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .es-explorer-tabs button {
+    min-height: 44px;
+  }
+}
