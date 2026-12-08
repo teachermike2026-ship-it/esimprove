@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { cache } from "react";
@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { I18nProvider } from "@/components/i18n-provider";
+import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 import {
   AnalyticsTracker,
   ConsentManager,
@@ -44,6 +45,15 @@ const manrope = localFont({
 });
 
 
+
+// Android status bar / task switcher colour (matches app/manifest.ts).
+// viewport-fit=cover is deliberately not set: it would draw sticky bottom
+// controls under Android's gesture bar without safe-area padding.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ffffff",
+};
 
 // Deduplicated per request: generateMetadata and the layout both need these.
 const safeSettings = cache(async (): Promise<SeoSettings | null> => {
@@ -197,6 +207,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           />
           <AnalyticsTracker consentVersion={consentVersion} />
           <ConsentManager consentVersion={consentVersion} />
+          <ServiceWorkerRegistrar />
         </I18nProvider>
       </body>
     </html>
