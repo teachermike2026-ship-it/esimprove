@@ -81,3 +81,16 @@ desktop.ini
 # Sentry / tooling
 .sentryclirc
 .sentry/
+
+# Android app (Bubblewrap/TWA). Signing keys and passwords never belong in
+# the repository; see android/README.md for where to keep them.
+*.keystore
+*.jks
+keystore.properties
+android/local.properties
+android/.gradle/
+android/app/build/
+android/build/
+*.apk
+*.aab
+*.idsig
