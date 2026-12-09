@@ -125,14 +125,14 @@ activation-card,privacy-request-form,close-menus-on-navigate,service-worker-regi
 
 **Status: completed and verified** (built and validated; not yet uploaded or installed).
 
-The owner created the upload keystore at `E:ndroid-keys\esimprove-upload.jks` (outside the
+The owner created the upload keystore at `E:\android-keys\esimprove-upload.jks` (outside the
 repository). The agent never saw, printed or stored its passwords: Bubblewrap 1.28.1 ran in the
 owner's own Terminal tab and the owner typed both passwords there.
 
 | File | Size (bytes) | SHA-256 of the file |
 |---|---|---|
-| `E:ndroid-develease.0.0-vc1pp-release-bundle.aab` (**upload this to Play**) | 1,235,514 | `0a084c4ccddb8606c07817c70c68fd4ee15cbab458393832452f02d932ce26ec` |
-| `E:ndroid-develease.0.0-vc1pp-release-signed.apk` (sideload testing only) | 1,166,198 | `e8fa64622a83ac4fa3bd45c564d54e67843ba0abdf5c4315b37104c60d78ccbf` |
+| `E:\android-dev\release\1.0.0-vc1\app-release-bundle.aab` (**upload this to Play**) | 1,235,514 | `0a084c4ccddb8606c07817c70c68fd4ee15cbab458393832452f02d932ce26ec` |
+| `E:\android-dev\release\1.0.0-vc1\app-release-signed.apk` (sideload testing only) | 1,166,198 | `e8fa64622a83ac4fa3bd45c564d54e67843ba0abdf5c4315b37104c60d78ccbf` |
 
 Validation:
 
@@ -165,7 +165,7 @@ How the build was run (for next time):
 - Bubblewrap passes the passwords to `apksigner` and `jarsigner` as command arguments (its
   own design), so they are briefly visible in the local process list while signing runs.
 - The signed outputs and the Gradle build folders were moved out of the worktree to
-  `E:ndroid-develease.0.0-vc1\`. They are git-ignored anyway (`*.aab`, `*.apk`,
+  `E:\android-dev\release\1.0.0-vc1\`. They are git-ignored anyway (`*.aab`, `*.apk`,
   `*.idsig`, `android/app/build/`, `*.jks`); `git ls-files` shows none.
 
 Next uploads: run `bubblewrap update --appVersionName=<x.y.z>` (raises versionCode by one),
