@@ -8,16 +8,14 @@ import { androidPurchaseMode } from "@/lib/android-app";
  * (Whop's card form, Apple Pay, Google Pay). See CheckoutDocumentGuard.
  */
 export default function CheckoutLayout({ children }: { children: ReactNode }) {
+  const mode = androidPurchaseMode();
   return (
     <>
       <CheckoutDocumentGuard />
-      {/* Default "in_app": checkout renders exactly as before. See
-          docs/android/PAYMENTS_OPEN_QUESTION.md for the "website_only" switch. */}
-      {androidPurchaseMode() === "website_only" ? (
-        <AppPurchaseGate>{children}</AppPurchaseGate>
-      ) : (
-        children
-      )}
+      {/* Default "in_app": checkout renders exactly as before. The other modes
+          only change tabs the Android app opened; see
+          docs/android/PAYMENTS_OPEN_QUESTION.md. */}
+      {mode === "in_app" ? children : <AppPurchaseGate mode={mode}>{children}</AppPurchaseGate>}
     </>
   );
 }

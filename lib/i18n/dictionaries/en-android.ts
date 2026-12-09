@@ -67,4 +67,21 @@ export const enAndroid = {
   "appPurchase.body":
     "You can use the app to view your eSIMs, QR codes and orders. Plans cannot be bought inside the app.",
   "appPurchase.portalCta": "Go to My eSIMs",
+  "appPurchase.methodTitle": "This payment method is not available in the app",
+  "appPurchase.methodBody":
+    "You can use the app to view your eSIMs, QR codes and orders. This payment method cannot be used inside the app.",
+
+  "appHub.title": "Your eSIMs",
+  "appHub.myEsims": "My eSIMs",
+  "appHub.myEsimsHint": "QR codes, install details and data plans",
+  "appHub.findOrder": "Find an order",
+  "appHub.findOrderHint": "Open an order with its access link or code",
+  "appHub.installGuide": "Install guide",
+  "appHub.installGuideHint": "Step by step on Android",
+  "appHub.compatibility": "Is my phone compatible?",
+  "appHub.compatibilityHint": "Check eSIM support",
+  "appHub.support": "Help and support",
+  "appHub.supportHint": "Contact our team",
+  "appHub.deleteAccount": "Delete account",
+  "appHub.deleteAccountHint": "How to delete your data",
 } as const;

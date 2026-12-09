@@ -60,4 +60,21 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appPurchase.body":
     "Puedes usar la app para ver tus eSIM, códigos QR y pedidos. Los planes no se pueden comprar dentro de la app.",
   "appPurchase.portalCta": "Ir a Mis eSIM",
+  "appPurchase.methodTitle": "Este método de pago no está disponible en la app",
+  "appPurchase.methodBody":
+    "Puedes usar la app para ver tus eSIM, códigos QR y pedidos. Este método de pago no se puede usar dentro de la app.",
+
+  "appHub.title": "Tus eSIM",
+  "appHub.myEsims": "Mis eSIM",
+  "appHub.myEsimsHint": "Códigos QR, datos de instalación y planes",
+  "appHub.findOrder": "Buscar un pedido",
+  "appHub.findOrderHint": "Abre un pedido con su enlace o código de acceso",
+  "appHub.installGuide": "Guía de instalación",
+  "appHub.installGuideHint": "Paso a paso en Android",
+  "appHub.compatibility": "¿Mi teléfono es compatible?",
+  "appHub.compatibilityHint": "Comprueba la compatibilidad con eSIM",
+  "appHub.support": "Ayuda y soporte",
+  "appHub.supportHint": "Contacta con nuestro equipo",
+  "appHub.deleteAccount": "Eliminar la cuenta",
+  "appHub.deleteAccountHint": "Cómo eliminar tus datos",
 };

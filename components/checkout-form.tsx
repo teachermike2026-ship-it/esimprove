@@ -115,6 +115,7 @@ export function CheckoutForm({
               cryptoAvailable ? "" : " is-disabled"
             }`}
             htmlFor="payment-method-crypto"
+            data-app-usdt-ui=""
           >
             <input
               id="payment-method-crypto"

@@ -67,28 +67,47 @@ added.
 | Answer from Google | What to do | Code change needed |
 |---|---|---|
 | Not a digital good: website checkout allowed in the app | Keep `ANDROID_APP_PURCHASE_MODE` unset (default `in_app`) | none |
-| Play Billing required, and the owner chooses **consumption-only** | Set `ANDROID_APP_PURCHASE_MODE=website_only` in the deployment environment and redeploy | none to switch; see "Gaps" below for a full consumption-only experience |
+| Play Billing required, and the owner chooses **consumption-only** | Set `ANDROID_APP_PURCHASE_MODE=website_only` in the deployment environment and redeploy | none to switch (the full consumption-only experience is in place, see below) |
+| Card through Whop allowed in the app, USDT not | Set `ANDROID_APP_PURCHASE_MODE=whop_only` and redeploy | none to switch (prepared, not enabled) |
 | Play Billing required, and the owner wants **in-app purchase** | A separate project: Digital Goods API + Payment Request in the TWA (`features.playBilling` in `android/twa-manifest.json`), Play products, server-side purchase verification and acknowledgement (Google refunds unacknowledged purchases after three days, per the TWA Play Billing page) | large; not started |
 
-### What `website_only` does today
+### What `website_only` does today (updated 2026-12-09)
 
-- The app opens `/?source=android-app`. Chrome also reports an `android-app://com.esimprove.app`
-  referrer. Either signal is stored in `sessionStorage` (not a cookie, never sent to the
-  server).
-- In that mode, inside the app, `/checkout`, `/checkout/pay/*` and `/checkout/crypto/*`
-  show "Purchases are not available in the app" and a link to **My eSIMs**. There is **no
-  link to a payment page** (section 4). `/checkout/success`, the portal, orders and QR
-  codes keep working.
-- On the website itself (any normal browser) checkout is unaffected.
+- The app opens `/?source=android-app` (launcher shortcuts add the same parameter), and Chrome
+  reports an `android-app://com.esimprove.app` referrer. Either signal is stored per tab in
+  `sessionStorage` (`esimprove_android_app`). It is **not a cookie**: a TWA shares Chrome's
+  cookie jar, so a cookie would also change the website in the user's normal Chrome tabs.
+- A small inline script (with the CSP nonce, `androidAppBootScript` in `lib/android-app.ts`)
+  runs before the first paint. In an app tab it sets `data-app-purchase` on `<html>`; in a normal
+  browser it does nothing.
+- App-only CSS (`app/android-app.css`) then hides, inside the app: the header cart and mobile
+  cart link, every add-to-cart form, links to `/cart` and `/checkout` (but not
+  `/checkout/success`), the plan page's payment, total and charge rows, the home page's
+  payment-methods line, the USDT option and "continue crypto payment" links.
+- Opening `/cart`, `/checkout`, `/checkout/pay/*` or `/checkout/crypto/*` inside the app shows
+  "Purchases are not available in the app" (in all four languages), with links only to My
+  eSIMs and Find an order. Before hydration the page content is already hidden by CSS. (On a
+  real payment page Whop's script may still start loading in the background for a moment before
+  the notice replaces the page; Whop's form is only drawn after a tap, so it never appears.)
+- Order confirmation, orders, QR codes, the portal, guides, compatibility, support and account
+  deletion keep working.
+- The website in a normal browser is unchanged in every mode.
 
-### Gaps before relying on `website_only`
+### `whop_only` (prepared, NOT enabled)
 
-- Plan pages still show "Buy" buttons inside the app. They lead to the notice, not to
-  payment, but a reviewer may still read them as purchase UI. Hiding them in the app is
-  listed in [RECOMMENDATIONS.md](RECOMMENDATIONS.md).
-- Detection is client-side. On a slow device the checkout HTML can flash before the
-  notice replaces it. A server-side signal (for example a first-party cookie set from
-  `?source=android-app`) would remove the flash; it needs a privacy and cookie-policy
-  review first.
-- The wording of any "buy on our website" message must follow the FAQ's no-direct-link
-  rule. The current notice deliberately says nothing about where to buy.
+If Google says card payments through Whop are acceptable in the app but USDT is not, setting
+`ANDROID_APP_PURCHASE_MODE=whop_only` keeps cart, checkout and Whop (card, Apple Pay, Google
+Pay) in the app and hides and blocks only USDT. Do not enable it without Google's answer and a
+review of the Data safety form (payment info would then be collected in the app).
+
+### Remaining gaps
+
+- Prices stay visible on destination and plan pages inside the app (informational, no buy
+  button). If Google's answer treats prices without a purchase path as a problem, hide
+  `.price-block` in `app/android-app.css`.
+- Legal pages (terms, payments policy, FAQ) still describe card and USDT payments. They are
+  legal documents and were left unchanged.
+- Detection is per tab and client-side. A tab the app did not open is treated as the website.
+- The notice deliberately says nothing about where to buy. If Google allows wording such as
+  "Go to our website…" (FAQ, without a link), update `appPurchase.*` in all four languages
+  only after recording Google's answer here.

@@ -4,20 +4,13 @@ These are larger or riskier than the `android-app` branch should carry, or they 
 owner decision or on PR #5 (storefront overhaul). They are ordered by impact. Nothing here
 changes prices, payment behaviour or business logic unless the owner decides so.
 
-## 1. Hide purchase UI inside the app if Google requires consumption-only (P1, owner decision)
+## 1. Hide purchase UI inside the app (done on 2026-12-09)
 
-If Google's answer means the app must be consumption-only (see
-[PAYMENTS_OPEN_QUESTION.md](PAYMENTS_OPEN_QUESTION.md)), checkout pages already show a
-notice when `ANDROID_APP_PURCHASE_MODE=website_only`. For a clean review the app should also:
-
-- hide "Buy", "Add to cart" and price CTAs on plan, destination, region and cart pages
-  inside the app;
-- detect the app on the server (a first-party session cookie set from
-  `?source=android-app`) so nothing flashes before it is hidden; this needs an update to the
-  cookie policy;
-- keep the wording free of direct links to the website's checkout.
-
-This touches many storefront components that PR #5 rewrites, so do it after PR #5 merges.
+Implemented for `website_only` (and the prepared `whop_only`) without a server-side cookie;
+see [PAYMENTS_OPEN_QUESTION.md](PAYMENTS_OPEN_QUESTION.md) § "What `website_only` does today".
+It relies on stable hooks (`.es-cart`, `form[data-analytics-cart-add]`, `/cart` and
+`/checkout` hrefs) plus a few `data-app-purchase-ui` / `data-app-usdt-ui` attributes. After PR #5
+merges, re-run `tests/android-app-purchase-mode.test.tsx`: it fails if those hooks disappear.
 
 ## 2. Logical CSS properties for Arabic RTL (P2, after PR #5)
 

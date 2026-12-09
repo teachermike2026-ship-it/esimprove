@@ -60,4 +60,21 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appPurchase.body":
     "L'application permet de consulter vos eSIM, QR codes et commandes. Les forfaits ne peuvent pas être achetés dans l'application.",
   "appPurchase.portalCta": "Aller à Mes eSIM",
+  "appPurchase.methodTitle": "Ce moyen de paiement n'est pas disponible dans l'application",
+  "appPurchase.methodBody":
+    "L'application permet de consulter vos eSIM, QR codes et commandes. Ce moyen de paiement ne peut pas être utilisé dans l'application.",
+
+  "appHub.title": "Vos eSIM",
+  "appHub.myEsims": "Mes eSIM",
+  "appHub.myEsimsHint": "QR codes, informations d'installation et forfaits",
+  "appHub.findOrder": "Retrouver une commande",
+  "appHub.findOrderHint": "Ouvrir une commande avec son lien ou code d'accès",
+  "appHub.installGuide": "Guide d'installation",
+  "appHub.installGuideHint": "Étape par étape sur Android",
+  "appHub.compatibility": "Mon téléphone est-il compatible ?",
+  "appHub.compatibilityHint": "Vérifier la prise en charge de l'eSIM",
+  "appHub.support": "Aide et assistance",
+  "appHub.supportHint": "Contacter notre équipe",
+  "appHub.deleteAccount": "Supprimer le compte",
+  "appHub.deleteAccountHint": "Comment supprimer vos données",
 };

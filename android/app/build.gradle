@@ -39,7 +39,7 @@ def twaManifest = [
     // - short_name: Shorter string used if |name| is too long.
     // - url: Absolute path of the URL to launch the app with (e.g '/create').
     // - icon: Name of the resource in the drawable folder to use as an icon.
-    shortcuts: [[name:'My eSIMs', short_name:'My eSIMs', url:'https://esimprove.com/portal', icon:'shortcut_0'],[name:'Destinations', short_name:'Destinations', url:'https://esimprove.com/destinations', icon:'shortcut_1'],[name:'Phone compatibility', short_name:'Compatibility', url:'https://esimprove.com/compatibility', icon:'shortcut_2'],[name:'Help and support', short_name:'Help', url:'https://esimprove.com/contact', icon:'shortcut_3']],
+    shortcuts: [[name:'My eSIMs', short_name:'My eSIMs', url:'https://esimprove.com/portal?source=android-app', icon:'shortcut_0'],[name:'Destinations', short_name:'Destinations', url:'https://esimprove.com/destinations?source=android-app', icon:'shortcut_1'],[name:'Phone compatibility', short_name:'Compatibility', url:'https://esimprove.com/compatibility?source=android-app', icon:'shortcut_2'],[name:'Help and support', short_name:'Help', url:'https://esimprove.com/contact?source=android-app', icon:'shortcut_3']],
     // The duration of fade out animation in milliseconds to be played when removing splash screen.
     splashScreenFadeOutDuration: 300,
     generatorApp: 'bubblewrap-cli', // Application that generated the Android Project

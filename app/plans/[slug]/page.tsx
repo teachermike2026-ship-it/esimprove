@@ -421,11 +421,11 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 {demo ? t("demo.activationValue") : t("catalog.activationValue")}
               </span>
             </div>
-            <div className="summary-row">
+            <div className="summary-row" data-app-purchase-ui="">
               <span>{t("catalog.payment")}</span>
               <span>{demo ? t("demo.paymentValue") : t("catalog.paymentValue")}</span>
             </div>
-            <div className="summary-total">
+            <div className="summary-total" data-app-purchase-ui="">
               <span>{t("common.total")}</span>
               <span dir="ltr">{formatMoney(plan.priceMinor, plan.currency)}</span>
             </div>
@@ -455,7 +455,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 </form>
               </div>
             )}
-            <p className="form-note">
+            <p className="form-note" data-app-purchase-ui="">
               <ClockIcon className="inline-icon" />{" "}
               {demo ? t("demo.priceNote") : t("catalog.chargeNote")}
             </p>

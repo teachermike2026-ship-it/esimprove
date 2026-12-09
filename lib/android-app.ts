@@ -79,25 +79,93 @@ export function assetLinksStatements(
 }
 
 /**
- * How purchases behave inside the Android app.
+ * How purchases behave inside the Android app. Browsers visiting the website
+ * are never affected: every mode only acts in a tab the app opened.
  * - "in_app" (default): the app shows the website's checkout unchanged.
- * - "website_only": the app is consumption-only. Checkout pages opened inside
- *   the app show a neutral notice instead of the payment form, with no link to
- *   an external payment page (Play's steering rules). Purchases on the
- *   website itself are unaffected.
+ * - "website_only": the app is consumption-only. Cart, add-to-cart, checkout,
+ *   Whop and USDT are hidden inside the app, and opening a cart, checkout or
+ *   payment URL there shows a neutral notice instead, with no link or text
+ *   about where or how to pay (Play's steering rules).
+ * - "whop_only": NOT ENABLED. Prepared for a possible answer from Google: the
+ *   app keeps Whop (card, Apple Pay, Google Pay) and hides and blocks USDT.
  * Controlled by ANDROID_APP_PURCHASE_MODE; anything else means "in_app".
  * See docs/android/PAYMENTS_OPEN_QUESTION.md before changing it.
  */
-export type AndroidPurchaseMode = "in_app" | "website_only";
+export type AndroidPurchaseMode = "in_app" | "website_only" | "whop_only";
 
 export function androidPurchaseMode(
   env: Record<string, string | undefined> = process.env,
 ): AndroidPurchaseMode {
-  return (env.ANDROID_APP_PURCHASE_MODE ?? "").trim().toLowerCase() === "website_only"
-    ? "website_only"
-    : "in_app";
+  const value = (env.ANDROID_APP_PURCHASE_MODE ?? "").trim().toLowerCase();
+  return value === "website_only" || value === "whop_only" ? value : "in_app";
 }
 
 /** Query parameter the TWA adds to its start URL (see android/twa-manifest.json). */
 export const ANDROID_APP_SOURCE_PARAM = "source";
 export const ANDROID_APP_SOURCE_VALUE = "android-app";
+
+/** sessionStorage key marking a tab the app opened (per tab, never sent to the server). */
+export const ANDROID_APP_STORAGE_KEY = "esimprove_android_app";
+
+/** Removes a non-default locale prefix (/es, /fr, /ar) from a pathname. */
+function stripLocale(pathname: string): string {
+  return pathname.replace(/^\/(?:es|fr|ar)(?=\/|$)/, "") || "/";
+}
+
+/**
+ * True when `pathname`, opened inside the app, must show the neutral notice
+ * instead of its content. /checkout/success stays reachable in every mode: it
+ * shows an order that already exists.
+ */
+export function isAppBlockedPath(mode: AndroidPurchaseMode, pathname: string | null): boolean {
+  if (!pathname || mode === "in_app") return false;
+  const path = stripLocale(pathname).replace(/\/+$/, "") || "/";
+  const crypto = path.startsWith("/checkout/crypto/") || path === "/checkout/crypto";
+  if (mode === "whop_only") return crypto;
+  return (
+    path === "/cart" ||
+    path === "/checkout" ||
+    path === "/checkout/pay" ||
+    path.startsWith("/checkout/pay/") ||
+    crypto
+  );
+}
+
+/**
+ * What the purchase gate shows:
+ * - "content": the page as on the website (not a blocked path, or default mode);
+ * - "guarded": a blocked path before the app check has run (server render and
+ *   first client render). The content is rendered for browsers, and app-only
+ *   CSS hides it inside the app;
+ * - "notice": a blocked path inside the app: the neutral notice only.
+ */
+export type AppGateView = "content" | "guarded" | "notice";
+
+export function appGateView(
+  mode: AndroidPurchaseMode,
+  pathname: string | null,
+  inApp: boolean | null,
+): AppGateView {
+  if (!isAppBlockedPath(mode, pathname)) return "content";
+  if (inApp === true) return "notice";
+  return "guarded";
+}
+
+/**
+ * Inline script placed first in <body> (with the CSP nonce). In a tab the app
+ * opened it sets `data-android-app` on <html>, and in a restricted mode also
+ * `data-app-purchase="<mode>"`, before anything paints, so app-only CSS hides
+ * purchase UI without a flash. In a normal browser it changes nothing: no
+ * attribute, no storage, no cookie.
+ */
+export function androidAppBootScript(mode: AndroidPurchaseMode): string {
+  const restricted = mode === "in_app" ? "" : `d.setAttribute("data-app-purchase",${JSON.stringify(mode)});`;
+  return (
+    `(function(){try{var d=document.documentElement,s=window.sessionStorage,k=${JSON.stringify(ANDROID_APP_STORAGE_KEY)};` +
+    `var q=new URLSearchParams(location.search).get(${JSON.stringify(ANDROID_APP_SOURCE_PARAM)})===${JSON.stringify(ANDROID_APP_SOURCE_VALUE)};` +
+    `var r=document.referrer.indexOf(${JSON.stringify(`android-app://${ANDROID_PACKAGE_NAME}`)})===0;` +
+    `if(q||r)s.setItem(k,"1");` +
+    `if(s.getItem(k)==="1"){d.setAttribute("data-android-app","1");${restricted}}` +
+    `}catch(e){}})()`
+  );
+}

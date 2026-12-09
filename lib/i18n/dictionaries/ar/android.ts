@@ -60,4 +60,21 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appPurchase.body":
     "يمكنك استخدام التطبيق لعرض شرائح eSIM ورموز QR وطلباتك. لا يمكن شراء الباقات من داخل التطبيق.",
   "appPurchase.portalCta": "الانتقال إلى شرائحي",
+  "appPurchase.methodTitle": "طريقة الدفع هذه غير متاحة في التطبيق",
+  "appPurchase.methodBody":
+    "يمكنك استخدام التطبيق لعرض شرائح eSIM ورموز QR وطلباتك. لا يمكن استخدام طريقة الدفع هذه داخل التطبيق.",
+
+  "appHub.title": "شرائح eSIM الخاصة بك",
+  "appHub.myEsims": "شرائحي",
+  "appHub.myEsimsHint": "رموز QR وتفاصيل التثبيت وباقات البيانات",
+  "appHub.findOrder": "العثور على طلب",
+  "appHub.findOrderHint": "افتح طلبًا برابط الوصول أو رمزه",
+  "appHub.installGuide": "دليل التثبيت",
+  "appHub.installGuideHint": "خطوة بخطوة على أندرويد",
+  "appHub.compatibility": "هل هاتفي متوافق؟",
+  "appHub.compatibilityHint": "تحقق من دعم eSIM",
+  "appHub.support": "المساعدة والدعم",
+  "appHub.supportHint": "تواصل مع فريقنا",
+  "appHub.deleteAccount": "حذف الحساب",
+  "appHub.deleteAccountHint": "كيفية حذف بياناتك",
 };

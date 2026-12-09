@@ -1,5 +1,221 @@
 # ESIMPROVE Android (TWA): build report
 
+Status labels: **completed and verified**, **completed but unverified**, **blocked**.
+Nothing was pushed, merged or deployed. No production, Netlify, DNS, database or secret was
+touched; no `.env` file was read; no real payment, supplier or email call was made.
+
+# Update 2026-12-09: consumption-only app, store materials
+
+## A. What changed and why
+
+**Goal:** a free, consumption-only app for a Play closed test. Inside the app nothing can be
+bought; the website in a normal browser is unchanged.
+
+| File | Change | Why |
+|---|---|---|
+| `lib/android-app.ts` | Mode `whop_only` added (prepared, not enabled); `isAppBlockedPath`, `appGateView`, `androidAppBootScript` | One tested source of truth for what is blocked in each mode |
+| `app/layout.tsx` | Renders the boot script (with the CSP nonce) only when the mode is not `in_app`; imports `app/android-app.css` | Marks an app tab before first paint, so purchase UI never flashes |
+| `app/android-app.css` (new) | Hiding rules, all scoped to `html[data-app-purchase=…]`; hub styles | Normal browsers never get the attribute |
+| `components/android-app-context.tsx` | Gate takes the mode; new `AppPurchaseNotice` and `AppHub` | Neutral notice; after-purchase shortcuts |
+| `app/cart/layout.tsx` (new), `app/checkout/layout.tsx` | Gate around cart and checkout in restricted modes | Direct URL access shows the notice |
+| `components/site-chrome.tsx` | Renders `AppHub` (renders nothing outside the app) | After-purchase experience |
+| `app/plans/[slug]/page.tsx`, `app/page.tsx`, `components/checkout-form.tsx` | `data-app-purchase-ui` / `data-app-usdt-ui` attributes only | Hooks for the app-only CSS; no markup or behaviour change |
+| `lib/i18n/dictionaries/{en-android,es,fr,ar}` | `appPurchase.method*`, `appHub.*` in 4 languages | All four languages |
+| `android/twa-manifest.json`, `app/build.gradle`, `shortcuts.xml` | Launcher shortcuts open with `?source=android-app` | A tab opened from a shortcut is also an app tab |
+| `tests/android-app-purchase-mode.test.tsx` (new) | 32 tests, mocks only | Both modes, every language, direct URLs, normal browser unchanged |
+| `docs/android/*` | Payments, recommendations, Play listing, Data safety, forms, tester message, Play Console checklist, post-upload | Phases 2–5 |
+
+Not changed: Whop and USDT code (`components/whop-embedded-checkout.tsx` is identical to
+`origin/main`), prices, security headers, CSP, auth, existing tests, `public/sw.js`.
+
+Design decisions:
+
+- **No cookie.** A TWA shares Chrome's cookie jar, so a cookie set in the app would also block
+  checkout in the user's normal Chrome tabs. The app flag is per tab (`sessionStorage`).
+- **Neutral wording.** The notice says "Purchases are not available in the app" and links only
+  to My eSIMs and Find an order. It does not say "purchases are made on the website": rule 3
+  of the task forbids text about where or how to pay until Google answers, and that is the
+  stricter of the two instructions.
+- **Find an order by email and order number: not built.** The existing lookup uses the
+  private access link or code plus the order number. A lookup by email + order number would be
+  weaker than today's (order numbers are short and emails are guessable) and changes access
+  control, which this task may not do. The safe version emails the access link to the order's
+  address, which needs the email service. The hub links to the existing lookup. Owner decision.
+- **Whop preload kept.** A first version stopped Whop's script from preloading inside the app;
+  the existing test `whop-embedded-only.test.ts` pins "preload on mount", so the change was
+  reverted rather than editing the test. Inside the app a real payment page is hidden before
+  paint and replaced by the notice; Whop's form is drawn only after a tap, so it never appears.
+
+## B. Tests and results
+
+| Check | Result | Status |
+|---|---|---|
+| `npx tsc --noEmit` | no errors | completed and verified |
+| `npx eslint .` | no problems | completed and verified |
+| `npx vitest run` (full suite, final run) | 70 files, **776/776 pass** | completed and verified |
+| `npx next build` (production) | success, no warnings | completed and verified |
+| `tests/android-app-purchase-mode.test.tsx` | 32/32 pass | completed and verified |
+
+First full run (before reverting the Whop change): 776/777 passed; the one failure was
+`whop-embedded-only.test.ts` › "preloads Whop…", caused by that change, which was reverted.
+After the revert, that file, the new file, `android-app.test.ts` and
+`checkout-payment-preview.test.ts` pass (72/72).
+
+The existing test `tests/android-app.test.ts` › "keeps keys and build outputs out of the
+Android project" walks `android/` **on disk** and fails while git-ignored build outputs sit in
+`android/app/build/`. It was not edited. The 2026-12-08 outputs were moved to
+`E:\android-dev\outputs\2026-12-08-unsigned\` so the suite runs clean. Consider changing that
+test to check `git ls-files` instead (owner decision; tests were not changed).
+
+**Browser checks** on a local production build (`next start -p 3006`,
+`ANDROID_APP_PURCHASE_MODE=website_only`, built-in browser pane, local demo data, a local test
+account). These are **desktop-browser checks, not emulator or physical-device tests**:
+
+| Check | Normal tab (no app flag) | App tab (`?source=android-app`) |
+|---|---|---|
+| Header cart icon | shown | hidden |
+| Plan page "Buy plan" / "Add to cart" | shown (`display: block`) | hidden (`display: none`) |
+| Plan page payment / total / charge rows | shown | hidden |
+| Plan cards on `/plans` | Details + Add | Details only |
+| `/cart` | the normal cart | "Purchases are not available in the app" |
+| `/ar/cart` | — | Arabic notice, right-to-left |
+| `/checkout/pay/<unknown id>` | 404 | 404 (no payment form) |
+| Home page | unchanged | "Your eSIMs" shortcuts above the hero, EN and AR |
+
+Not checkable locally: `/checkout?demo=1` returns 404 for everyone on this server (the demo
+product is switched off there), and a real `/checkout` needs a cart and a configured payment
+provider. The checkout gate is covered by unit tests, not by a browser check.
+
+URLs on the local production build: `/manifest.webmanifest` 200
+(`application/manifest+json`), `/sw.js` 200 (`application/javascript`), `/offline.html` 200,
+`/delete-account` 200, `/.well-known/assetlinks.json` 200 (`application/json`, body `[]`).
+**Note:** `/manifest` and `/offline` (as written in the task) return 404 by design; the real
+paths are `/manifest.webmanifest` and `/offline.html`.
+
+## C. Deploy steps (owner; nothing was deployed)
+
+Files changed against `origin/main`: run
+`git diff --stat origin/main...android-app` (114 files, mostly the generated Android project,
+icons, docs and tests). Website files: `app/layout.tsx`, `app/page.tsx`,
+`app/plans/[slug]/page.tsx`, `app/checkout/layout.tsx`, `app/cart/layout.tsx`,
+`app/android-app.css`, `app/touch.css`, `app/manifest.ts`, `app/global-error.tsx`,
+`app/delete-account/page.tsx`, `app/api/assetlinks/route.ts`, `app/portal/profile/page.tsx`,
+`app/privacy/request/page.tsx`, `components/{android-app-context,site-chrome,checkout-form,
+activation-card,privacy-request-form,close-menus-on-navigate,service-worker-registrar}.tsx`,
+`lib/{android-app,account-deletion,esim-lpa}.ts`, the i18n dictionaries, `next.config.ts`,
+`public/{sw.js,offline.html,icons/*}`.
+
+1. Push `android-app` and open a PR against `main` (needs your approval).
+2. Netlify builds a **deploy preview** for the PR. On the preview check, each must be 200:
+   `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/delete-account`,
+   `/.well-known/assetlinks.json` (body `[]`).
+3. On the preview, in desktop Chrome, open `/?source=android-app`: no cart icon, no Add buttons,
+   `/cart` shows the notice. Open the preview in a **new** tab without the parameter: the site
+   is unchanged. (This needs `ANDROID_APP_PURCHASE_MODE=website_only` in the preview's
+   environment; see step 4.)
+4. In Netlify → Site configuration → Environment variables, set
+   `ANDROID_APP_PURCHASE_MODE=website_only` (for Deploy previews first, then Production).
+   **Owner only.** Without it, the app keeps today's behaviour (`in_app`) and the
+   consumption-only layer is off.
+5. Merge, let Netlify deploy production, and re-check the five URLs on
+   https://esimprove.com.
+6. Do **not** set `whop_only`.
+
+## D. Signed release AAB
+
+**Status: blocked (waiting for your keystore).** No key was generated, seen or stored.
+
+Create the upload key yourself, outside the repository and every worktree. `keytool` asks
+for the passwords; type them only into that prompt:
+
+```powershell
+New-Item -ItemType Directory -Force E:\android-keys
+& "E:\android-dev\jdk\jdk-17.0.21.1+2\bin\keytool.exe" -genkeypair -v -keystore "E:\android-keys\esimprove-upload.jks" -alias esimprove-upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Back up the `.jks` and both passwords in your password manager. Then tell the agent only the
+keystore **path** (and alias if different). The agent then starts this command in **your**
+Terminal tab (Bubblewrap needs an interactive prompt); you type both passwords there, and they
+never pass through the agent:
+
+```powershell
+cd C:\Users\hp\esimprove-android\android
+node E:\android-dev\bubblewrap-cli\node_modules\@bubblewrap\cli\bin\bubblewrap.js build --signingKeyPath="E:\android-keys\esimprove-upload.jks" --signingKeyAlias=esimprove-upload
+```
+
+and validate the AAB with bundletool (package, versionCode 1, versionName 1.0.0, targetSdk 36,
+permissions) and report its path, size and the **upload-key** SHA-256 (for your records only;
+it never goes into assetlinks).
+
+Keystores, passwords, APKs and AABs are git-ignored (`*.keystore`, `*.jks`,
+`keystore.properties`, `*.apk`, `*.aab`, `*.idsig`, `android/app/build/`); `git status`
+shows none.
+
+## E. Store materials (files only)
+
+**Status: completed but unverified** (owner review; native-speaker review for ES/FR/AR).
+
+- `PLAY_LISTING/LISTING_TEXT.md`: short (≤ 70 chars) and full descriptions, EN/ES/FR/AR.
+- `PLAY_LISTING/graphics/play-icon-512.png` (512 × 512) and `feature-graphic-1024x500.png`
+  (24-bit, no alpha), built from `public/brand/esimprove-mark.svg` by `build-store-graphics.mjs`.
+- `PLAY_LISTING/screenshots/`: 6 phone screenshots from the local demo server, one Arabic RTL
+  (400 × 800; see its README).
+- `PLAY_LISTING/DATA_SAFETY_DRAFT.md`, `CONTENT_RATING_AND_FORMS.md`, `TESTER_MESSAGE.md`.
+- `PLAY_CONSOLE_CHECKLIST.md` (click by click, with STOP points) and `POST_UPLOAD.md`.
+- All Google help URLs cited in these files were opened and match their topics (2026-12-09).
+
+## F. Play Console
+
+**Status: blocked.** Needs the signed AAB (D), your permission to use a browser tab, your
+sign-in, and the real testers' emails. Until then follow `PLAY_CONSOLE_CHECKLIST.md`.
+
+## G. What could not be verified
+
+- Any run on an Android emulator or physical device (no WHPX, no device; see §4 below).
+- The TWA itself: assetlinks is `[]` and no Play-signed build exists. **The TWA is not
+  verified.**
+- The deploy preview and production behaviour (nothing deployed).
+- `whop_only` in a browser (unit-tested only; not enabled).
+- Whether Sentry and PostHog are enabled in production (affects Data safety).
+
+## H. Open risks
+
+1. Google's payments answer is still pending. Prices remain visible in the app (no buy path).
+2. App detection is client-side and per tab. A link that opens in a new Chrome tab (for
+   example `target="_blank"` legal links) leaves the app, and that tab is the website.
+3. The storefront hooks the CSS relies on could change in PR #5; the new tests fail if they do.
+4. Reviewers can only reach the live site, so App access needs a real reviewer account on
+   production (`CONTENT_RATING_AND_FORMS.md` §3).
+5. Play approval is not guaranteed.
+
+## I. Actions only you can do
+
+1. Approve and run the deploy (C), including `ANDROID_APP_PURCHASE_MODE=website_only` in
+   Netlify.
+2. Create the upload keystore (D) and tell the agent its path.
+3. Create the Play Console app, accept the legal declarations, complete the trader status,
+   and submit Data safety and the content rating.
+4. Create a reviewer account on production for App access.
+5. Provide at least 12 real testers' emails and send them `TESTER_MESSAGE.md`.
+6. After the first upload, copy the Play App Signing SHA-256 (`POST_UPLOAD.md`).
+7. Decide: find-order-by-email, the cookie-policy row for `esimprove_android_app`, Sentry /
+   PostHog disclosure, the approximate-location answer.
+
+## J. Earliest day the 14-day clock can start
+
+The clock starts on the first day **12 testers are opted in** to a closed test whose release is
+available to them (https://support.google.com/googleplay/android-developer/answer/14151465:
+opted in "continuously for the preceding 14 days"). Before that you need: the deploy (C), the
+signed AAB (D), the Play Console app and closed track, and the release passing Google's review,
+whose duration Google does not guarantee. If every owner step were finished today and the
+release were available today, the earliest start would be **2026-12-09**, and the earliest
+production application **2026-12-23**. Realistically it starts on the day the 12th tester opts
+in after the closed release is live; production access can be requested 14 days after that.
+
+---
+
+# Report of 2026-12-08 (tools, debug and unsigned builds)
+
 Date: 2026-12-08. Branch `android-app` in the worktree `C:\Users\hp\esimprove-android`.
 Nothing was pushed, merged or deployed. No Netlify, DNS, database, secret, payment, Whop or
 USDT setting or code was changed. `ANDROID_APP_PURCHASE_MODE` is untouched (default `in_app`).

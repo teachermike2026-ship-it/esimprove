@@ -26,25 +26,25 @@
     {
       "name": "My eSIMs",
       "shortName": "My eSIMs",
-      "url": "https://esimprove.com/portal",
+      "url": "https://esimprove.com/portal?source=android-app",
       "chosenIconUrl": "https://esimprove.com/icons/icon-192.png"
     },
     {
       "name": "Destinations",
       "shortName": "Destinations",
-      "url": "https://esimprove.com/destinations",
+      "url": "https://esimprove.com/destinations?source=android-app",
       "chosenIconUrl": "https://esimprove.com/icons/icon-192.png"
     },
     {
       "name": "Phone compatibility",
       "shortName": "Compatibility",
-      "url": "https://esimprove.com/compatibility",
+      "url": "https://esimprove.com/compatibility?source=android-app",
       "chosenIconUrl": "https://esimprove.com/icons/icon-192.png"
     },
     {
       "name": "Help and support",
       "shortName": "Help",
-      "url": "https://esimprove.com/contact",
+      "url": "https://esimprove.com/contact?source=android-app",
       "chosenIconUrl": "https://esimprove.com/icons/icon-192.png"
     }
   ],
