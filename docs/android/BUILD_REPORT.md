@@ -92,34 +92,99 @@ URLs on the local production build: `/manifest.webmanifest` 200
 **Note:** `/manifest` and `/offline` (as written in the task) return 404 by design; the real
 paths are `/manifest.webmanifest` and `/offline.html`.
 
-## C. Deploy steps (owner; nothing was deployed)
+## C. Pull request and deploy checklist (owner; nothing was merged or deployed)
 
-Files changed against `origin/main`: run
-`git diff --stat origin/main...android-app` (114 files, mostly the generated Android project,
-icons, docs and tests). Website files: `app/layout.tsx`, `app/page.tsx`,
-`app/plans/[slug]/page.tsx`, `app/checkout/layout.tsx`, `app/cart/layout.tsx`,
-`app/android-app.css`, `app/touch.css`, `app/manifest.ts`, `app/global-error.tsx`,
-`app/delete-account/page.tsx`, `app/api/assetlinks/route.ts`, `app/portal/profile/page.tsx`,
-`app/privacy/request/page.tsx`, `components/{android-app-context,site-chrome,checkout-form,
-activation-card,privacy-request-form,close-menus-on-navigate,service-worker-registrar}.tsx`,
-`lib/{android-app,account-deletion,esim-lpa}.ts`, the i18n dictionaries, `next.config.ts`,
-`public/{sw.js,offline.html,icons/*}`.
+**Pull request:** `android-app` → `main` on `teachermike2026-ship-it/esimprove`.
+Plain-language summary of every changed file: [`PR_SUMMARY.md`](PR_SUMMARY.md).
+CI `verify` passed on the pushed branch (GitHub Actions run 48348889894, commit 795601e).
 
-1. Push `android-app` and open a PR against `main` (needs your approval).
-2. Netlify builds a **deploy preview** for the PR. On the preview check, each must be 200:
-   `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/delete-account`,
-   `/.well-known/assetlinks.json` (body `[]`).
-3. On the preview, in desktop Chrome, open `/?source=android-app`: no cart icon, no Add buttons,
-   `/cart` shows the notice. Open the preview in a **new** tab without the parameter: the site
-   is unchanged. (This needs `ANDROID_APP_PURCHASE_MODE=website_only` in the preview's
-   environment; see step 4.)
-4. In Netlify → Site configuration → Environment variables, set
-   `ANDROID_APP_PURCHASE_MODE=website_only` (for Deploy previews first, then Production).
-   **Owner only.** Without it, the app keeps today's behaviour (`in_app`) and the
-   consumption-only layer is off.
-5. Merge, let Netlify deploy production, and re-check the five URLs on
-   https://esimprove.com.
-6. Do **not** set `whop_only`.
+Netlify **does not build deploy previews or branch deploys** for this site: `netlify.toml` on
+`main` has `ignore = "exit 0"` for both, on purpose (previews have no database or payment
+config and must not get production secrets). So there is no preview link. The checks below
+run on production in two stages, so the Android switch is turned on separately from the code.
+
+### Stage 1: merge with the variable NOT set
+
+1. In Netlify, confirm `ANDROID_APP_PURCHASE_MODE` is **not set** in any context (Site
+   configuration → Environment variables). Leave it that way for now.
+2. Merge the pull request. Netlify deploys production from `main`.
+3. Check on https://esimprove.com, desktop and phone:
+   - Each returns 200: `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/delete-account`,
+     `/.well-known/assetlinks.json`. The last one shows exactly `[]`.
+   - The site looks and works as before: cart icon, plan page with price, "Add to cart",
+     `/cart`, `/checkout` with card and USDT choices. Do not pay; stop at the checkout page.
+   - Open `https://esimprove.com/?source=android-app`: **nothing changes** (no hub tiles, cart
+     still there), because the switch is off. View the page source and search for
+     `esimprove_android_app`: it must **not** be found.
+   - Phone only: buttons are a bit taller (48 px tap targets). Menus close after you tap a link.
+   - Signed in, **My account → Profile** shows the new "Delete my account" card.
+   - Optional: Chrome DevTools → Application → Service workers shows `/sw.js` activated.
+
+### Stage 2: turn on `website_only`
+
+1. Netlify → Site configuration → Environment variables → **Add a variable**:
+   key `ANDROID_APP_PURCHASE_MODE`, value `website_only`, scope **Functions** (or All), context
+   **Production**. Never `whop_only`.
+2. Deploys → **Trigger deploy → Deploy site** (the value is read when pages render, but a
+   new deploy makes sure every function has it).
+3. Phone tests in **Chrome on Android**, before the app exists:
+   1. Open a **new tab** at `https://esimprove.com/?source=android-app`. This tab now acts like
+      the app tab, and stays that way for every page you open **in this tab**.
+   2. Home: shortcut tiles appear (My eSIMs, Find order, Install guide, Compatibility,
+      Support, Delete account). The cart icon is gone.
+   3. Open a plan: price and plan details are visible; no "Add to cart" button, no payment
+      row, no total, no charge note.
+   4. In the address bar of the same tab, open `https://esimprove.com/cart`, then
+      `https://esimprove.com/checkout`: each shows the neutral "purchases are not available in
+      the app" notice with links to My eSIMs and Find order. No form, no price breakdown.
+   5. Repeat 1 to 4 with `https://esimprove.com/ar/?source=android-app` (Arabic, right to left)
+      and `/es/` or `/fr/`.
+   6. Open a **new tab** at `https://esimprove.com` (no parameter): the normal site with the
+      cart icon and "Add to cart". This proves normal visitors are unaffected.
+   7. Close the app-mode tab when done. The mode lives only in that tab (no cookie).
+4. After the closed test is live, repeat 2 to 5 inside the installed app (the app adds
+   `?source=android-app` itself). Until the Play signing fingerprint is in `assetlinks.json`,
+   the app shows a browser address bar; that is expected (`POST_UPLOAD.md`).
+
+### Rollback
+
+- **Switch only (fast):** delete `ANDROID_APP_PURCHASE_MODE` in Netlify (or set it to
+  `in_app`) and trigger a deploy. The site and the app return to normal checkout behaviour.
+- **Whole pull request:** Netlify → Deploys → pick the last production deploy before the merge
+  → **Publish deploy**. Then revert the merge commit on GitHub so `main` matches.
+- **Service worker only:** set `NEXT_PUBLIC_SERVICE_WORKER=off` (Production, build scope) and
+  trigger a deploy. Installed workers unregister themselves and delete their caches on the next visit.
+
+### Reminders before the Play forms
+
+- **Reviewer account:** create a normal customer account on https://esimprove.com for Google's
+  reviewers and put its email and password only into Play Console → App content → App access
+  (never into the repository). `PLAY_LISTING/CONTENT_RATING_AND_FORMS.md` §3.
+- **Sentry and PostHog:** in Netlify → Environment variables, check whether these **names**
+  exist in Production (look at names only, never copy values anywhere):
+  `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`.
+  If either set is present, the Data safety form must declare crash logs / diagnostics
+  (Sentry) and app interactions (PostHog); see `PLAY_LISTING/DATA_SAFETY_DRAFT.md`.
+
+### Local verification for this pull request (2026-12-09)
+
+Production build of the branch (`next build` OK), `next start` on localhost:3006, local PGlite
+database inside the worktree. No browser was opened; checks used HTTP requests, HTML parsing
+and the served scripts run in a Node sandbox. Fake crypto settings for these processes only
+(documented receiving wallet from the repository, RPC `https://rpc.example.invalid`). No
+provider, supplier, email or production call was made.
+
+| Check | Result |
+|---|---|
+| `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/delete-account`, `/.well-known/assetlinks.json` | all 200; assetlinks body `[]`, header `X-Asset-Links-Status: unconfigured` — **verified** |
+| Served boot script, normal tab | no attribute, no flag, no cookie — **verified** |
+| Served boot script with `?source=android-app`, with referrer `android-app://com.esimprove.app/`, and on a later page in the same tab | sets `data-android-app="1"` and `data-app-purchase="website_only"`, sessionStorage flag, no cookie — **verified** |
+| Compiled CSS | `html[data-app-purchase=website_only] [data-app-purchase-guard]{display:none!important}` plus cart, checkout, add-to-cart, payment-row and USDT rules — **verified** |
+| Test order ES-261209-9F430E: `/checkout/crypto/<id>?token=…` | 200. Wallet address, QR code, USDT amount and "send exactly" text are all inside the guard element (streamed chunk placed into the guard), so hidden in app tabs — **verified in HTML**, not in a real browser |
+| Same order: `/checkout/pay/<id>?token=…` (pending Whop-type payment) | 200, "Payment is awaiting confirmation" page inside the guard. **Whop's embedded form could not be rendered locally** (it needs Whop credentials and a call to Whop) — **not verified** |
+| `/checkout?as=guest` with a test cart | card and USDT choices inside the guard — **verified in HTML** |
+| Normal tab unchanged: home, plan page (EN and AR), cart, checkout (with cart, guest step), card-pay and crypto pages | visible text identical with and without the variable (only the crypto countdown clock differed); the only extra element is the invisible `<div style="display:contents">` guard — **verified in HTML** |
+| App tab after React loads: guarded content replaced by the notice | unit tests only (`tests/android-app-purchase-mode.test.tsx`) — **not verified in a real browser** |
 
 ## D. Signed release AAB
 
@@ -186,15 +251,17 @@ commit `twa-manifest.json`, `app/build.gradle` and `manifest-checksum.txt`, then
 
 ## F. Play Console
 
-**Status: blocked.** The signed AAB is ready (D). Still needed: your permission to use a browser
-tab, your sign-in, and the real testers' emails. Until then follow `PLAY_CONSOLE_CHECKLIST.md`.
+**Status: owner is doing these steps.** The agent does not open a browser for Play Console.
+Follow `PLAY_CONSOLE_CHECKLIST.md`; upload `E:\android-dev\release\1.0.0-vc1\app-release-bundle.aab`.
 
 ## G. What could not be verified
 
 - Any run on an Android emulator or physical device (no WHPX, no device; see §4 below).
 - The TWA itself: assetlinks is `[]` and no Play-signed build exists. **The TWA is not
   verified.**
-- The deploy preview and production behaviour (nothing deployed).
+- Production behaviour (nothing deployed; Netlify skips deploy previews by design).
+- Any real browser run of this pull request: the local checks were HTTP + HTML only (see C).
+- Whop's embedded card form inside an app tab (cannot render locally without Whop).
 - `whop_only` in a browser (unit-tested only; not enabled).
 - Whether Sentry and PostHog are enabled in production (affects Data safety).
 
@@ -207,6 +274,11 @@ tab, your sign-in, and the real testers' emails. Until then follow `PLAY_CONSOLE
 4. Reviewers can only reach the live site, so App access needs a real reviewer account on
    production (`CONTENT_RATING_AND_FORMS.md` §3).
 5. Play approval is not guaranteed.
+6. In an app tab on a card payment page where Whop is **live**, the page is rendered hidden for
+   a moment before React swaps in the notice. During that moment the Whop component starts
+   downloading Whop's script in the background (no form is shown). Reaching such a page from
+   the app requires a direct link, because every cart and checkout link is hidden. Closing
+   this fully needs a change to the Whop component or the hydration logic: owner decision.
 
 ## I. Actions only you can do
 
