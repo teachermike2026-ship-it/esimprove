@@ -123,33 +123,53 @@ activation-card,privacy-request-form,close-menus-on-navigate,service-worker-regi
 
 ## D. Signed release AAB
 
-**Status: blocked (waiting for your keystore).** No key was generated, seen or stored.
+**Status: completed and verified** (built and validated; not yet uploaded or installed).
 
-Create the upload key yourself, outside the repository and every worktree. `keytool` asks
-for the passwords; type them only into that prompt:
+The owner created the upload keystore at `E:ndroid-keys\esimprove-upload.jks` (outside the
+repository). The agent never saw, printed or stored its passwords: Bubblewrap 1.28.1 ran in the
+owner's own Terminal tab and the owner typed both passwords there.
 
-```powershell
-New-Item -ItemType Directory -Force E:\android-keys
-& "E:\android-dev\jdk\jdk-17.0.21.1+2\bin\keytool.exe" -genkeypair -v -keystore "E:\android-keys\esimprove-upload.jks" -alias esimprove-upload -keyalg RSA -keysize 2048 -validity 10000
-```
+| File | Size (bytes) | SHA-256 of the file |
+|---|---|---|
+| `E:ndroid-develease.0.0-vc1pp-release-bundle.aab` (**upload this to Play**) | 1,235,514 | `0a084c4ccddb8606c07817c70c68fd4ee15cbab458393832452f02d932ce26ec` |
+| `E:ndroid-develease.0.0-vc1pp-release-signed.apk` (sideload testing only) | 1,166,198 | `e8fa64622a83ac4fa3bd45c564d54e67843ba0abdf5c4315b37104c60d78ccbf` |
 
-Back up the `.jks` and both passwords in your password manager. Then tell the agent only the
-keystore **path** (and alias if different). The agent then starts this command in **your**
-Terminal tab (Bubblewrap needs an interactive prompt); you type both passwords there, and they
-never pass through the agent:
+Validation:
 
-```powershell
-cd C:\Users\hp\esimprove-android\android
-node E:\android-dev\bubblewrap-cli\node_modules\@bubblewrap\cli\bin\bubblewrap.js build --signingKeyPath="E:\android-keys\esimprove-upload.jks" --signingKeyAlias=esimprove-upload
-```
+| Field | AAB (bundletool `dump manifest`) | APK (aapt2) |
+|---|---|---|
+| Package ID | `com.esimprove.app` | `com.esimprove.app` |
+| versionCode / versionName | 1 / 1.0.0 | 1 / 1.0.0 |
+| minSdk / targetSdk | 24 / 36 | 24 / 36 |
+| Permissions | only `com.esimprove.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (AndroidX, app-private) | same |
+| Signature | `jarsigner -verify`: "jar verified" | `apksigner verify`: verifies |
 
-and validate the AAB with bundletool (package, versionCode 1, versionName 1.0.0, targetSdk 36,
-permissions) and report its path, size and the **upload-key** SHA-256 (for your records only;
-it never goes into assetlinks).
+**Upload-key certificate SHA-256** (the same certificate signs the AAB and the APK, checked with
+`keytool -printcert -jarfile` and `apksigner --print-certs`):
 
-Keystores, passwords, APKs and AABs are git-ignored (`*.keystore`, `*.jks`,
-`keystore.properties`, `*.apk`, `*.aab`, `*.idsig`, `android/app/build/`); `git status`
-shows none.
+`75:F5:7D:A3:FF:C5:23:E4:16:91:26:DF:24:60:04:66:FE:B4:F1:BC:97:70:64:9B:90:A3:56:9A:A3:A3:BF:62`
+
+This is the **upload key**. Play Console will show it under "Upload key certificate". It must
+**never** go into `assetlinks.json`; only the Play **App signing** key's SHA-256 does
+(`POST_UPLOAD.md`).
+
+How the build was run (for next time):
+
+- `android/manifest-checksum.txt` was added (SHA-1 of `twa-manifest.json`, computed with
+  Bubblewrap's own function). Without it Bubblewrap asks to regenerate the project, which would
+  overwrite the committed Gradle fixes. One run was cancelled at that prompt before anything
+  was written.
+- This PC sets `NoDefaultCurrentDirectoryInExePath`, so `cmd` will not run the bare
+  `gradlew.bat` that Bubblewrap calls. The build script adds `android\` to `PATH` for that
+  terminal session only, instead of turning the protection off.
+- Bubblewrap passes the passwords to `apksigner` and `jarsigner` as command arguments (its
+  own design), so they are briefly visible in the local process list while signing runs.
+- The signed outputs and the Gradle build folders were moved out of the worktree to
+  `E:ndroid-develease.0.0-vc1\`. They are git-ignored anyway (`*.aab`, `*.apk`,
+  `*.idsig`, `android/app/build/`, `*.jks`); `git ls-files` shows none.
+
+Next uploads: run `bubblewrap update --appVersionName=<x.y.z>` (raises versionCode by one),
+commit `twa-manifest.json`, `app/build.gradle` and `manifest-checksum.txt`, then build again.
 
 ## E. Store materials (files only)
 
@@ -166,8 +186,8 @@ shows none.
 
 ## F. Play Console
 
-**Status: blocked.** Needs the signed AAB (D), your permission to use a browser tab, your
-sign-in, and the real testers' emails. Until then follow `PLAY_CONSOLE_CHECKLIST.md`.
+**Status: blocked.** The signed AAB is ready (D). Still needed: your permission to use a browser
+tab, your sign-in, and the real testers' emails. Until then follow `PLAY_CONSOLE_CHECKLIST.md`.
 
 ## G. What could not be verified
 
@@ -192,7 +212,7 @@ sign-in, and the real testers' emails. Until then follow `PLAY_CONSOLE_CHECKLIST
 
 1. Approve and run the deploy (C), including `ANDROID_APP_PURCHASE_MODE=website_only` in
    Netlify.
-2. Create the upload keystore (D) and tell the agent its path.
+2. ~~Create the upload keystore~~ (done 2026-12-09). Keep it and its passwords backed up.
 3. Create the Play Console app, accept the legal declarations, complete the trader status,
    and submit Data safety and the content rating.
 4. Create a reviewer account on production for App access.
