@@ -23,3 +23,10 @@ Notes for the owner:
   (Play needs at least 2; this set gives 5 without it).
 - Status bar and URL bar are not in these images: they are browser-pane captures of the
   page area, not device screenshots.
+
+## Upload these: `play-9x16/`
+
+Google Play requires phone screenshots in a 16:9 or 9:16 aspect ratio (each side 320 to 3,840 px).
+The originals above are 400×800 (1:2), so Play would reject them. `play-9x16/` holds the same six
+images with white side margins added (450×800, exactly 9:16; nothing stretched or cropped).
+Upload 2 to 8 of those in Play Console → Store listings → Default store listing → Phone screenshots.
