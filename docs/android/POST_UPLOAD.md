@@ -4,7 +4,7 @@ Status: **instructions only**. No fingerprint has been inserted anywhere. The TW
 verified** until every check in step 5 passes on a build installed from Google Play.
 
 Why: Play re-signs your app with its **app signing key**. Chrome opens the app full-screen only
-when https://esimprove.com/.well-known/assetlinks.json lists `com.esimprove.app` with **that**
+when https://esimprove.com/.well-known/assetlinks.json lists `esimprove.app` with **that**
 key's SHA-256 fingerprint. Until then the app works, but shows a URL bar.
 
 ## 1. Get the Play App Signing SHA-256
@@ -45,7 +45,7 @@ real value:
     expect(validFingerprints(PLAY_APP_SIGNING_SHA256_FINGERPRINTS)).toEqual([
       ...PLAY_APP_SIGNING_SHA256_FINGERPRINTS,
     ]);
-    expect(ANDROID_PACKAGE_NAME).toBe("com.esimprove.app");
+    expect(ANDROID_PACKAGE_NAME).toBe("esimprove.app");
   });
 ```
 
@@ -58,7 +58,7 @@ expect `X-Asset-Links-Status: configured` and this body:
         relation: ["delegate_permission/common.handle_all_urls"],
         target: {
           namespace: "android_app",
-          package_name: "com.esimprove.app",
+          package_name: "esimprove.app",
           sha256_cert_fingerprints: [...PLAY_APP_SIGNING_SHA256_FINGERPRINTS],
         },
       },
@@ -94,7 +94,7 @@ JSON above. Then ask Google's own resolver:
 https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://esimprove.com&relation=delegate_permission/common.handle_all_urls
 ```
 
-It must list `com.esimprove.app` with the same SHA-256. The file is cached for up to 5 minutes
+It must list `esimprove.app` with the same SHA-256. The file is cached for up to 5 minutes
 (`Cache-Control: max-age=300`) and Google may cache longer, so allow time.
 
 ## 5. Install from the test track and check the address bar

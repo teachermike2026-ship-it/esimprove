@@ -71,7 +71,7 @@ With the variable **not set** (default `in_app`), none of this runs and the site
 
 ## 3. New files: Android project and tests
 
-- `android/` (Bubblewrap 1.28.1 Trusted Web Activity project for `com.esimprove.app`): Gradle
+- `android/` (Bubblewrap 1.28.1 Trusted Web Activity project for `esimprove.app`): Gradle
   files, manifest, Java launcher classes, icons, splash, shortcuts (they open
   `?source=android-app` URLs), `twa-manifest.json`, `manifest-checksum.txt`, `README.md`.
   No keystore, password, APK or AAB is committed; `.gitignore` blocks them.

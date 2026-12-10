@@ -155,7 +155,7 @@ describe("boot script (runs before first paint)", () => {
       "data-app-purchase": "website_only",
     });
     expect(
-      runBootScript("website_only", { referrer: "android-app://com.esimprove.app/" }).attributes["data-app-purchase"],
+      runBootScript("website_only", { referrer: "android-app://esimprove.app/" }).attributes["data-app-purchase"],
     ).toBe("website_only");
     expect(runBootScript("whop_only", { flagged: true }).attributes["data-app-purchase"]).toBe("whop_only");
   });

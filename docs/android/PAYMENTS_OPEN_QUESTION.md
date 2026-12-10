@@ -74,7 +74,7 @@ added.
 ### What `website_only` does today (updated 2026-12-09)
 
 - The app opens `/?source=android-app` (launcher shortcuts add the same parameter), and Chrome
-  reports an `android-app://com.esimprove.app` referrer. Either signal is stored per tab in
+  reports an `android-app://esimprove.app` referrer. Either signal is stored per tab in
   `sessionStorage` (`esimprove_android_app`). It is **not a cookie**: a TWA shares Chrome's
   cookie jar, so a cookie would also change the website in the user's normal Chrome tabs.
 - A small inline script (with the CSP nonce, `androidAppBootScript` in `lib/android-app.ts`)

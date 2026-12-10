@@ -178,7 +178,7 @@ provider, supplier, email or production call was made.
 |---|---|
 | `/manifest.webmanifest`, `/sw.js`, `/offline.html`, `/delete-account`, `/.well-known/assetlinks.json` | all 200; assetlinks body `[]`, header `X-Asset-Links-Status: unconfigured` — **verified** |
 | Served boot script, normal tab | no attribute, no flag, no cookie — **verified** |
-| Served boot script with `?source=android-app`, with referrer `android-app://com.esimprove.app/`, and on a later page in the same tab | sets `data-android-app="1"` and `data-app-purchase="website_only"`, sessionStorage flag, no cookie — **verified** |
+| Served boot script with `?source=android-app`, with referrer `android-app://esimprove.app/`, and on a later page in the same tab | sets `data-android-app="1"` and `data-app-purchase="website_only"`, sessionStorage flag, no cookie — **verified** |
 | Compiled CSS | `html[data-app-purchase=website_only] [data-app-purchase-guard]{display:none!important}` plus cart, checkout, add-to-cart, payment-row and USDT rules — **verified** |
 | Test order ES-261209-9F430E: `/checkout/crypto/<id>?token=…` | 200. Wallet address, QR code, USDT amount and "send exactly" text are all inside the guard element (streamed chunk placed into the guard), so hidden in app tabs — **verified in HTML**, not in a real browser |
 | Same order: `/checkout/pay/<id>?token=…` (pending Whop-type payment) | 200, "Payment is awaiting confirmation" page inside the guard. **Whop's embedded form could not be rendered locally** (it needs Whop credentials and a call to Whop) — **not verified** |
@@ -188,6 +188,14 @@ provider, supplier, email or production call was made.
 
 ## D. Signed release AAB
 
+> **Package name changed on 2026-12-10: `esimprove.app`** (was `com.esimprove.app`). The Play
+> Console app was created as `esimprove.app` and the owner chose to keep it, so the Android project,
+> `lib/android-app.ts` (assetlinks and the app referrer check), the expected values in the new
+> Android tests and the docs were switched, and the AAB was rebuilt and signed with the same upload
+> key. The earlier `com.esimprove.app` build is kept only as
+> `E:\android-dev\release\OBSOLETE-com.esimprove.app-1.0.0-vc1\`: **do not upload it**. Sections
+> of the 2026-12-08 report below still say `com.esimprove.app`; they describe that older build.
+
 **Status: completed and verified** (built and validated; not yet uploaded or installed).
 
 The owner created the upload keystore at `E:\android-keys\esimprove-upload.jks` (outside the
@@ -196,17 +204,17 @@ owner's own Terminal tab and the owner typed both passwords there.
 
 | File | Size (bytes) | SHA-256 of the file |
 |---|---|---|
-| `E:\android-dev\release\1.0.0-vc1\app-release-bundle.aab` (**upload this to Play**) | 1,235,514 | `0a084c4ccddb8606c07817c70c68fd4ee15cbab458393832452f02d932ce26ec` |
-| `E:\android-dev\release\1.0.0-vc1\app-release-signed.apk` (sideload testing only) | 1,166,198 | `e8fa64622a83ac4fa3bd45c564d54e67843ba0abdf5c4315b37104c60d78ccbf` |
+| `E:\android-dev\release\1.0.0-vc1\app-release-bundle.aab` (**upload this to Play**) | 1,235,571 | `126fc7f6541bd07542f61e5d4e501ee0e1ef27add4226591b02728cfc0f4509b` |
+| `E:\android-dev\release\1.0.0-vc1\app-release-signed.apk` (sideload testing only) | 1,166,198 | `db0f1b38245c0e26b367b88eca3e0300516bb9c7e9926b2d2ea3af8800fac16c` |
 
 Validation:
 
 | Field | AAB (bundletool `dump manifest`) | APK (aapt2) |
 |---|---|---|
-| Package ID | `com.esimprove.app` | `com.esimprove.app` |
+| Package ID | `esimprove.app` | `esimprove.app` |
 | versionCode / versionName | 1 / 1.0.0 | 1 / 1.0.0 |
 | minSdk / targetSdk | 24 / 36 | 24 / 36 |
-| Permissions | only `com.esimprove.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (AndroidX, app-private) | same |
+| Permissions | only `esimprove.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (AndroidX, app-private) | same |
 | Signature | `jarsigner -verify`: "jar verified" | `apksigner verify`: verifies |
 
 **Upload-key certificate SHA-256** (the same certificate signs the AAB and the APK, checked with

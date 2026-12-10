@@ -28,7 +28,7 @@ describe("Digital Asset Links", () => {
 
   it("ships no fingerprint in the committed config (owner must provide the Play one)", () => {
     expect(PLAY_APP_SIGNING_SHA256_FINGERPRINTS).toEqual([]);
-    expect(ANDROID_PACKAGE_NAME).toBe("com.esimprove.app");
+    expect(ANDROID_PACKAGE_NAME).toBe("esimprove.app");
   });
 
   it("serves an empty statement list until a real fingerprint is configured", async () => {
@@ -54,7 +54,7 @@ describe("Digital Asset Links", () => {
         relation: ["delegate_permission/common.handle_all_urls"],
         target: {
           namespace: "android_app",
-          package_name: "com.esimprove.app",
+          package_name: "esimprove.app",
           sha256_cert_fingerprints: [SYNTHETIC],
         },
       },
@@ -219,7 +219,7 @@ describe("android/ Bubblewrap project (static validation, no SDK needed)", () =>
 
   it("generated Gradle project targets API 36 with the same applicationId", () => {
     const gradle = read("app/build.gradle");
-    expect(gradle).toContain('applicationId "com.esimprove.app"');
+    expect(gradle).toContain('applicationId "esimprove.app"');
     expect(gradle).toMatch(/targetSdkVersion 36/);
     expect(gradle).toContain("hostName: 'esimprove.com'");
   });

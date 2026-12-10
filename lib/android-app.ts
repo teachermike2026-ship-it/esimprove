@@ -18,7 +18,7 @@
  */
 
 /** Google Play package id (applicationId). Cannot change after publication. */
-export const ANDROID_PACKAGE_NAME = "com.esimprove.app";
+export const ANDROID_PACKAGE_NAME = "esimprove.app";
 
 /**
  * PLACEHOLDER — owner must fill in. SHA-256 fingerprints of the Play App

@@ -7,7 +7,7 @@ are not duplicated, and the app contains no payment code.
 
 | Item | Value |
 |---|---|
-| Package id (applicationId) | `com.esimprove.app`. **It can never change after the first Play release.** |
+| Package id (applicationId) | `esimprove.app`. **It can never change after the first Play release.** |
 | Configuration | `twa-manifest.json` (source of truth for `bubblewrap update`) |
 | Start URL | `https://esimprove.com/?source=android-app` |
 | Generated with | `@bubblewrap/cli` / `@bubblewrap/core` **1.28.1** |
@@ -18,7 +18,7 @@ are not duplicated, and the app contains no payment code.
 **"The APK builds" and "the TWA is verified" are different things.** A build only proves the
 Android project compiles. The app runs **without a URL bar** only after Android verifies
 Digital Asset Links. That needs `https://esimprove.com/.well-known/assetlinks.json` to be
-live and to list `com.esimprove.app` with the SHA-256 fingerprint of the key that signed the
+live and to list `esimprove.app` with the SHA-256 fingerprint of the key that signed the
 installed app. Until then the app opens the site in a Custom Tab with a URL bar.
 
 ---
@@ -200,7 +200,7 @@ The website serves `/.well-known/assetlinks.json` from `lib/android-app.ts`. It 
 
    Then open
    `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://esimprove.com&relation=delegate_permission/common.handle_all_urls`
-   in a browser. It must list `com.esimprove.app` with your fingerprint.
+   in a browser. It must list `esimprove.app` with your fingerprint.
 5. Install the Play-distributed build (from the internal testing track) and confirm there
    is no URL bar. **Only then is the TWA verified.**
 
