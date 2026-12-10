@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
         source: "/.well-known/apple-developer-merchantid-domain-association",
         destination: "/api/apple-pay-domain-association",
       },
+      // Digital Asset Links for the Android app (TWA); see lib/android-app.ts.
+      {
+        source: "/.well-known/assetlinks.json",
+        destination: "/api/assetlinks",
+      },
     ];
   },
   async redirects() {
@@ -59,6 +64,16 @@ const nextConfig: NextConfig = {
                 },
               ]
             : []),
+        ],
+      },
+      // The service worker must never be served stale from the HTTP cache, or a
+      // fix (or the kill switch) would not reach installed clients. The scope
+      // stays the default "/" because the file is at the site root.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
         ],
       },
       // The card payment step embeds Whop's form, which initializes through the

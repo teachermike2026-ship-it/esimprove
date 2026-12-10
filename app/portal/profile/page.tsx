@@ -17,6 +17,11 @@ import {
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
+import {
+  ACCOUNT_DELETION_FORM_ANCHOR,
+  ACCOUNT_DELETION_PAGE_PATH,
+  ACCOUNT_DELETION_REQUEST_PATH,
+} from "@/lib/account-deletion";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -158,6 +163,27 @@ export default async function PortalProfilePage({
               <LockIcon className="inline-icon" /> {t("profile.sessionSecurity")}
             </h2>
             <p className="muted small">{t("profile.sessionSecurityBody")}</p>
+          </section>
+
+          {/* Google Play requires a visible in-app path to delete the account.
+              It starts the existing privacy-request deletion flow; the signed-in
+              email matches, so the request is verified on submission. */}
+          <section className="card form" aria-labelledby="profile-delete-title">
+            <h2 id="profile-delete-title">
+              <AlertIcon className="inline-icon" /> {t("profile.deleteTitle")}
+            </h2>
+            <p className="muted small">{t("profile.deleteBody")}</p>
+            <div className="stack-sm">
+              <Link
+                className="button button-secondary"
+                href={href(ACCOUNT_DELETION_REQUEST_PATH + ACCOUNT_DELETION_FORM_ANCHOR)}
+              >
+                {t("profile.deleteCta")}
+              </Link>
+              <Link className="button button-ghost" href={href(ACCOUNT_DELETION_PAGE_PATH)}>
+                {t("profile.deleteInfo")}
+              </Link>
+            </div>
           </section>
         </aside>
       </div>

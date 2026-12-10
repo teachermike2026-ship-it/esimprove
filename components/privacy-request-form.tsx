@@ -32,7 +32,15 @@ function ErrorMessage({ error }: { error?: string }) {
   );
 }
 
-export function PrivacyRequestForm({ defaultEmail = "" }: { defaultEmail?: string }) {
+export type PrivacyRequestTypeValue = (typeof REQUEST_TYPES)[number]["value"];
+
+export function PrivacyRequestForm({
+  defaultEmail = "",
+  defaultRequestType = "access",
+}: {
+  defaultEmail?: string;
+  defaultRequestType?: PrivacyRequestTypeValue;
+}) {
   const { t, href } = useI18n();
   const [state, formAction, pending] = useActionState<PrivacyRequestFormState, FormData>(
     submitPrivacyRequestAction,
@@ -66,7 +74,7 @@ export function PrivacyRequestForm({ defaultEmail = "" }: { defaultEmail?: strin
         <ErrorMessage error={state.error} />
         <div className="field">
           <label htmlFor="privacy-request-type">{t("privacyRequest.typeLabel")}</label>
-          <select id="privacy-request-type" name="requestType" required defaultValue="access">
+          <select id="privacy-request-type" name="requestType" required defaultValue={defaultRequestType}>
             {REQUEST_TYPES.map((type) => (
               <option key={type.value} value={type.value}>
                 {t(type.key)}

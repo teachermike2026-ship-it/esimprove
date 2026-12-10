@@ -1,0 +1,72 @@
+{
+  "packageId": "esimprove.app",
+  "host": "esimprove.com",
+  "name": "Esimprove",
+  "launcherName": "Esimprove",
+  "display": "standalone",
+  "themeColor": "#FFFFFF",
+  "themeColorDark": "#FFFFFF",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#FFFFFF",
+  "navigationDividerColor": "#E6E8E5",
+  "navigationDividerColorDark": "#E6E8E5",
+  "backgroundColor": "#FFFFFF",
+  "enableNotifications": false,
+  "startUrl": "/?source=android-app",
+  "iconUrl": "https://esimprove.com/icons/icon-512.png",
+  "maskableIconUrl": "https://esimprove.com/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "esimprove-upload"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "My eSIMs",
+      "shortName": "My eSIMs",
+      "url": "https://esimprove.com/portal?source=android-app",
+      "chosenIconUrl": "https://esimprove.com/icons/icon-192.png"
+    },
+    {
+      "name": "Destinations",
+      "shortName": "Destinations",
+      "url": "https://esimprove.com/destinations?source=android-app",
+      "chosenIconUrl": "https://esimprove.com/icons/icon-192.png"
+    },
+    {
+      "name": "Phone compatibility",
+      "shortName": "Compatibility",
+      "url": "https://esimprove.com/compatibility?source=android-app",
+      "chosenIconUrl": "https://esimprove.com/icons/icon-192.png"
+    },
+    {
+      "name": "Help and support",
+      "shortName": "Help",
+      "url": "https://esimprove.com/contact?source=android-app",
+      "chosenIconUrl": "https://esimprove.com/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://esimprove.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://esimprove.com/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "",
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}

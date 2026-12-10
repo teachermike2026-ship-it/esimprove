@@ -324,7 +324,7 @@ export default async function HomePage() {
                 <small>{t("home.trust.coverageText", { regions: regionCount })}</small>
               </span>
             </li>
-            <li>
+            <li data-app-usdt-ui="">
               <ShieldIcon />
               <span>
                 <strong>{t("home.trust.paymentTitle")}</strong>

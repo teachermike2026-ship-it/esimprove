@@ -1,12 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { cache } from "react";
 import "./globals.css";
+import "./touch.css";
+import "./android-app.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { I18nProvider } from "@/components/i18n-provider";
+import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
+import { androidAppBootScript, androidPurchaseMode } from "@/lib/android-app";
 import {
   AnalyticsTracker,
   ConsentManager,
@@ -44,6 +48,15 @@ const manrope = localFont({
 });
 
 
+
+// Android status bar / task switcher colour (matches app/manifest.ts).
+// viewport-fit=cover is deliberately not set: it would draw sticky bottom
+// controls under Android's gesture bar without safe-area padding.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ffffff",
+};
 
 // Deduplicated per request: generateMetadata and the layout both need these.
 const safeSettings = cache(async (): Promise<SeoSettings | null> => {
@@ -155,6 +168,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const ga4Enabled = Boolean(ga4 && /^G-[A-Z0-9]{6,}$/i.test(ga4) && !noIndex);
   const consentVersion = legalSettings.cookieConsentVersion;
   const descriptor = localeDescriptors[i18n.locale];
+  const androidMode = androidPurchaseMode();
 
   return (
     <html
@@ -172,6 +186,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             __html: `(function(){try{var p=location.pathname;if(!/^\\/(?:[a-z]{2}\\/)?admin(?:\\/|$)/.test(p))return;var s=localStorage.getItem("es_admin_theme");var d=s==="dark"||(s!=="light"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-admin-theme",d?"dark":"light")}catch(e){}})()`,
           }}
         />
+        {/* Android app only (ANDROID_APP_PURCHASE_MODE other than the default
+            "in_app"): marks a tab the app opened before the first paint so
+            app-only CSS can hide purchase UI. A no-op in normal browsers. */}
+        {androidMode !== "in_app" ? (
+          <script nonce={nonce} dangerouslySetInnerHTML={{ __html: androidAppBootScript(androidMode) }} />
+        ) : null}
         <I18nProvider
           locale={i18n.locale}
           dir={i18n.dir}
@@ -197,6 +217,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           />
           <AnalyticsTracker consentVersion={consentVersion} />
           <ConsentManager consentVersion={consentVersion} />
+          <ServiceWorkerRegistrar />
         </I18nProvider>
       </body>
     </html>

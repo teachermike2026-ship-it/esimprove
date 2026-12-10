@@ -1,0 +1,75 @@
+/*
+ * Android app (TWA) only. Every purchase rule is scoped to
+ * html[data-app-purchase], which androidAppBootScript() (lib/android-app.ts)
+ * sets before the first paint, and only in a tab the Android app opened while
+ * ANDROID_APP_PURCHASE_MODE is "website_only" or "whop_only". Normal browsers
+ * never get the attribute, so none of these rules applies to the website.
+ */
+
+/* website_only: no cart, add-to-cart, checkout or payment-method UI in the app. */
+html[data-app-purchase="website_only"] .es-cart,
+html[data-app-purchase="website_only"] a[href$="/cart"],
+html[data-app-purchase="website_only"] a[href*="/cart?"],
+html[data-app-purchase="website_only"] a[href*="/checkout"]:not([href*="/checkout/success"]),
+html[data-app-purchase="website_only"] form[data-analytics-cart-add],
+html[data-app-purchase="website_only"] [data-app-purchase-ui],
+html[data-app-purchase="website_only"] [data-app-usdt-ui],
+html[data-app-purchase="website_only"] [data-app-purchase-guard] {
+  display: none !important;
+}
+
+/* whop_only (prepared, not enabled): card / Apple Pay / Google Pay stay, USDT goes. */
+html[data-app-purchase="whop_only"] [data-app-usdt-ui],
+html[data-app-purchase="whop_only"] a[href*="/checkout/crypto"],
+html[data-app-purchase="whop_only"] [data-app-purchase-guard] {
+  display: none !important;
+}
+
+/* After-purchase shortcuts on the home page (rendered only inside the app). */
+.app-hub {
+  /* The home page's <main> has no side padding on phones (full-bleed hero). */
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto 1.5rem;
+  padding: 1.25rem 1rem 0;
+}
+
+.app-hub h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
+
+.app-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-hub-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 48px;
+  height: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.app-hub-link span {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.app-hub-link:focus-visible {
+  outline: 3px solid var(--teal-500);
+  outline-offset: 2px;
+}
