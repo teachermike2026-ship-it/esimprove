@@ -1,4 +1,4 @@
-import type { LegalLanguagePack } from "./types";
+import { posthogProviderName, type LegalLanguagePack } from "./types";
 
 /** Versión en español (2.0). Mismas secciones que la versión inglesa. */
 export const es: LegalLanguagePack = {
@@ -590,6 +590,9 @@ export const es: LegalLanguagePack = {
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Analítica opcional, solo con consentimiento", "Cookies de analítica y datos de uso"]]
                     : []),
+                  ...(ctx.posthogConfigured
+                    ? [[posthogProviderName(ctx, { US: "Estados Unidos", EU: "Unión Europea", either: "Estados Unidos o Unión Europea" }), "Analítica opcional, solo con consentimiento", "Un identificador aleatorio de visitante, las páginas vistas, una lista breve de eventos de la tienda (por ejemplo, inicio del pago) y el tipo de dispositivo y navegador. Sin nombre, correo electrónico ni datos de pago."]]
+                    : []),
                 ],
               },
             },
@@ -704,12 +707,16 @@ export const es: LegalLanguagePack = {
                   ...(ctx.ga4Configured
                     ? [["_ga, _ga_*", "Cookies (Google)", "Medición de Google Analytics 4, con las funciones publicitarias desactivadas", "Hasta 2 años"]]
                     : []),
+                  ...(ctx.posthogConfigured
+                    ? [["ph_*_posthog", "Almacenamiento local", "Identificador de visitante y ajustes de PostHog para nuestra analítica opcional", "Hasta que retire el consentimiento o borre los datos del sitio"]]
+                    : []),
                 ],
               },
             },
             ctx.ga4Configured
               ? "Google Analytics 4 solo se carga después de que acepte la analítica."
               : "Actualmente no se usa Google Analytics en este sitio.",
+            ...(ctx.posthogConfigured ? ["PostHog solo se carga después de que acepte la analítica. La grabación de sesiones y el seguimiento automático de clics están desactivados."] : []),
             "No usamos cookies publicitarias, de remarketing ni de redes sociales. Si eso cambiara, primero actualizaríamos esta política y le pediríamos su consentimiento.",
           ],
         },

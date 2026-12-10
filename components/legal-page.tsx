@@ -17,7 +17,15 @@ import {
   LEGAL_DOCUMENT_VERSION,
   LEGAL_EFFECTIVE_DATE,
 } from "@/lib/legal-profile";
+import { postHogConfig } from "@/lib/observability/posthog-config";
 import { loadSeoSettings } from "@/lib/seo";
+
+/** PostHog Cloud region from its API host; a custom or proxy host is left unnamed. */
+function posthogRegionFromHost(host: string): "US" | "EU" | undefined {
+  if (/^https:\/\/(us|us-assets)\.i\.posthog\.com$/.test(host)) return "US";
+  if (/^https:\/\/(eu|eu-assets)\.i\.posthog\.com$/.test(host)) return "EU";
+  return undefined;
+}
 
 /** Documents whose wording depends on whether Google Analytics is configured. */
 const NEEDS_GA4: LegalDocKey[] = ["privacy", "cookies"];
@@ -28,7 +36,13 @@ async function legalContext(key: LegalDocKey): Promise<LegalContext> {
     const seo = await loadSeoSettings(await getDb());
     ga4Configured = Boolean(seo.ga4MeasurementId && /^G-[A-Z0-9]{6,}$/i.test(seo.ga4MeasurementId));
   }
-  return { email: LEGAL_CONTACT_EMAIL, ga4Configured };
+  const posthog = postHogConfig();
+  return {
+    email: LEGAL_CONTACT_EMAIL,
+    ga4Configured,
+    posthogConfigured: posthog.enabled,
+    posthogRegion: posthogRegionFromHost(posthog.host),
+  };
 }
 
 export async function legalMetadata(key: LegalDocKey): Promise<Metadata> {
