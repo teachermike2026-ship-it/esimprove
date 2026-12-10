@@ -1,4 +1,4 @@
-import type { LegalLanguagePack } from "./types";
+import { posthogProviderName, type LegalLanguagePack } from "./types";
 
 /** Version française (2.0). Mêmes sections que la version anglaise. */
 export const fr: LegalLanguagePack = {
@@ -590,6 +590,9 @@ export const fr: LegalLanguagePack = {
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Mesure d'audience facultative, avec consentement uniquement", "Cookies de mesure d'audience et données d'utilisation"]]
                     : []),
+                  ...(ctx.posthogConfigured
+                    ? [[posthogProviderName(ctx, { US: "États-Unis", EU: "Union européenne", either: "États-Unis ou Union européenne" }), "Mesure d'audience facultative, avec consentement uniquement", "Un identifiant de visiteur aléatoire, les pages consultées, une courte liste d'événements de la boutique (par exemple, début du paiement) et le type d'appareil et de navigateur. Ni nom, ni e-mail, ni données de paiement."]]
+                    : []),
                 ],
               },
             },
@@ -704,12 +707,16 @@ export const fr: LegalLanguagePack = {
                   ...(ctx.ga4Configured
                     ? [["_ga, _ga_*", "Cookies (Google)", "Mesure Google Analytics 4, fonctions publicitaires désactivées", "Jusqu'à 2 ans"]]
                     : []),
+                  ...(ctx.posthogConfigured
+                    ? [["ph_*_posthog", "Stockage local", "Identifiant de visiteur et réglages PostHog pour notre mesure d'audience facultative", "Jusqu'au retrait du consentement ou à l'effacement des données du site"]]
+                    : []),
                 ],
               },
             },
             ctx.ga4Configured
               ? "Google Analytics 4 ne se charge qu'après acceptation de la mesure d'audience."
               : "Google Analytics n'est pas utilisé actuellement sur ce site.",
+            ...(ctx.posthogConfigured ? ["PostHog ne se charge qu'après acceptation de la mesure d'audience. L'enregistrement des sessions et le suivi automatique des clics sont désactivés."] : []),
             "Nous n'utilisons pas de cookies publicitaires, de reciblage ou de réseaux sociaux. Si cela devait changer, nous mettrions d'abord cette politique à jour et vous demanderions votre consentement.",
           ],
         },

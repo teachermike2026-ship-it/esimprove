@@ -59,6 +59,18 @@ export interface LegalContext {
   email: string;
   /** Whether Google Analytics 4 is configured (cookie policy wording). */
   ga4Configured: boolean;
+  /** Whether PostHog analytics is configured (privacy and cookie policy wording). */
+  posthogConfigured?: boolean;
+  /** PostHog data region, from its host. Unknown hosts name both regions. */
+  posthogRegion?: "US" | "EU";
+}
+
+/** "PostHog (<region>)" with the region named in the document's language. */
+export function posthogProviderName(
+  ctx: LegalContext,
+  names: { US: string; EU: string; either: string },
+): string {
+  return `PostHog (${ctx.posthogRegion ? names[ctx.posthogRegion] : names.either})`;
 }
 
 /** Localised labels for the shared seller-information block. */

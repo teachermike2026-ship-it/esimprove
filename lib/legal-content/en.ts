@@ -1,4 +1,4 @@
-import type { LegalLanguagePack } from "./types";
+import { posthogProviderName, type LegalLanguagePack } from "./types";
 
 /**
  * English legal documents (version 2.0). The French, Spanish and Arabic files
@@ -593,6 +593,9 @@ export const en: LegalLanguagePack = {
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Optional analytics, only with consent", "Analytics cookies and usage data"]]
                     : []),
+                  ...(ctx.posthogConfigured
+                    ? [[posthogProviderName(ctx, { US: "United States", EU: "European Union", either: "United States or European Union" }), "Optional analytics, only with consent", "A random visitor ID, pages viewed, a short list of shop events (for example, checkout started), and device and browser type. No name, email or payment details."]]
+                    : []),
                 ],
               },
             },
@@ -707,12 +710,16 @@ export const en: LegalLanguagePack = {
                   ...(ctx.ga4Configured
                     ? [["_ga, _ga_*", "Cookies (Google)", "Google Analytics 4 measurement, with advertising features turned off", "Up to 2 years"]]
                     : []),
+                  ...(ctx.posthogConfigured
+                    ? [["ph_*_posthog", "Local storage", "PostHog visitor ID and settings for our optional analytics", "Until you withdraw consent or clear site data"]]
+                    : []),
                 ],
               },
             },
             ctx.ga4Configured
               ? "Google Analytics 4 loads only after you accept analytics."
               : "Google Analytics is not currently used on this site.",
+            ...(ctx.posthogConfigured ? ["PostHog loads only after you accept analytics. Session recording and automatic click tracking are turned off."] : []),
             "We do not use advertising, remarketing or social media tracking cookies. If that ever changes, we will update this policy first and ask for your consent.",
           ],
         },
