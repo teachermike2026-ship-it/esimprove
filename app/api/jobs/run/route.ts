@@ -15,6 +15,9 @@ import {
 } from "@/lib/supplier-catalog/esimaccess-sync";
 import { ESIM_ACCESS_PROVIDER_KEY } from "@/lib/integrations/supplier/esimaccess";
 import { recordProviderSyncJob } from "@/lib/operations";
+import { androidPurchaseMode } from "@/lib/android-app";
+import { createPlayBillingClient } from "@/lib/play-billing/google-api";
+import { allowTestPurchasesFromEnv, runPlayBillingSweep } from "@/lib/play-billing/purchases";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,6 +60,26 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await runOutboxAndJobs(db);
+    // Google Play (Android app, play_billing only): acknowledge delivered
+    // purchases, re-check pending ones and record refunds. Never blocks the rest.
+    let playBilling: Record<string, unknown> = { enabled: false };
+    if (androidPurchaseMode() === "play_billing") {
+      const playClient = createPlayBillingClient();
+      if (!playClient) {
+        playBilling = { enabled: true, configured: false };
+      } else {
+        try {
+          playBilling = {
+            enabled: true,
+            configured: true,
+            ...(await runPlayBillingSweep(db, { client: playClient, allowTestPurchases: allowTestPurchasesFromEnv() })),
+          };
+        } catch (error) {
+          console.error("Google Play sweep failed", error instanceof Error ? error.name : "unknown error");
+          playBilling = { enabled: true, configured: true, error: "sweep_failed" };
+        }
+      }
+    }
     const scheduled = await publishDueScheduledArticles(db);
     // Retention is owned by data_retention_settings (see lib/retention.ts), not
     // by an environment variable that can drift from the reviewed policy.
@@ -113,6 +136,7 @@ export async function POST(request: NextRequest) {
       metadata: {
         catalogSync,
         cryptoMonitor,
+        playBilling,
         outboxProcessed: result.outbox.processed,
         outboxFailed: result.outbox.failed,
         jobsProcessed: result.jobs.processed,
@@ -136,6 +160,7 @@ export async function POST(request: NextRequest) {
       ok: true,
       ...result,
       cryptoMonitor,
+      playBilling,
       scheduledArticlesPublished: scheduled.published,
       analyticsCleanup,
       rateLimitCountersDeleted,

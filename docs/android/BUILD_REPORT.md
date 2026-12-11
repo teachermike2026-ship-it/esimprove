@@ -4,6 +4,178 @@ Status labels: **completed and verified**, **completed but unverified**, **block
 Nothing was pushed, merged or deployed. No production, Netlify, DNS, database or secret was
 touched; no `.env` file was read; no real payment, supplier or email call was made.
 
+# Update 2026-12-11: version 1.1.0 (versionCode 3): Google Play Billing (off by default)
+
+Same package `esimprove.app`, same upload key. Built on the PR #8 branch, so one merge ships both.
+Nothing merged, deployed, uploaded or configured in Netlify or Play Console.
+
+**Everything new is off** until `ANDROID_APP_PURCHASE_MODE=play_billing` is set. With any other value
+the website, the app and the new endpoint behave as before (the endpoint answers 404). Normal browsers
+never see any of it: the Play button and purchase recovery only run in a tab the app opened.
+
+## What was added
+
+- **Android**: `twa-manifest.json` `features.playBilling.enabled = true`; `com.android.vending.BILLING`
+  permission; `com.google.androidbrowserhelper:billing:1.2.0`; Play Billing `PaymentActivity` and
+  `PaymentService`; `DigitalGoodsRequestHandler` in `DelegationService`, which is now always enabled
+  (the Digital Goods API reaches the app through it; notifications stay off). versionCode 3, versionName 1.1.0.
+- **Every plan is mapped** (`lib/play-billing/products.ts`): product ID = plan slug with `-` replaced by
+  `_` (plan `esim-fr-3-30` = product `esim_fr_3_30`). Plans added later by the catalogue sync are mapped
+  automatically. Exceptions go in the two lists in that file. Product IDs are permanent in Play: never
+  change the rule once products exist.
+- **App**: every plan page shows a "Buy with Google Play" box with Google's own price (Digital Goods
+  API) and buys through the Payment Request API. If the product does not exist or is inactive in Play,
+  the box says the plan can't be bought in the app on this device. Cart, checkout, Whop, USDT and card
+  forms stay hidden in the app as in website_only; `/cart` in the app says plans are bought on each
+  plan page. No other payment method is mentioned.
+- **Server**: `POST /api/play-billing/verify` (`app/api/play-billing/verify/route.ts`, `lib/play-billing/`)
+  checks the token with the Google Play Developer API, creates the order, marks it paid only when Google
+  says *purchased*, delivers through the existing outbox/supplier flow, then acknowledges and consumes
+  the purchase **after the eSIM is delivered**. The scheduled `/api/jobs/run` is the backstop.
+- **Owner tools**: `npm run play:csv` (bulk-import CSV for every plan for sale) and `npm run play:check`
+  (lists what differs between the site and Play). See "Keeping the site and Play in step" below.
+
+## Every customer situation
+
+| Situation | What happens |
+| --- | --- |
+| Purchased | Verified with Google, order paid, eSIM delivered by the existing flow, then acknowledged and consumed. The customer lands on the order page. |
+| Same token sent twice, or at the same time | One order, one payment, one delivery (unique token; the paid step is claimed once). |
+| Repeat purchase of the same plan | Each purchase has its own token and its own order and eSIM; consuming after delivery lets the customer buy the plan again. |
+| Logged out | Guest order with a private order link (same as website guest checkout); the order page shows the link to keep. Signed-in buyers get the order on their account. |
+| Pending (for example cash at a shop) | Order recorded, nothing delivered. `/api/jobs/run` re-checks it and delivers once Google says purchased. The app shows "payment pending". |
+| Cancelled | Nothing delivered; a pending order is cancelled. |
+| Paid, not yet delivered | Order page shows progress. The jobs run retries delivery and acknowledges when delivered. After 48 hours undelivered, the admin gets an alert (Google refunds unacknowledged purchases at 72 hours). |
+| Delivery fails | Not acknowledged, so Google refunds automatically after 3 days; the existing fulfillment alert goes to the admin. |
+| Refund or chargeback | Read from Google's voided purchases list by `/api/jobs/run`: payment and order marked refunded, admin alerted (an already delivered eSIM is not cancelled automatically). A refund recorded before delivery stops delivery (fulfillment only runs for paid orders). |
+| App closed or connection lost after paying | When the app opens again, every unfinished Google purchase is sent for verification and the customer gets a link to the order. |
+| Plan archived on the site after the purchase | Order recorded and held for review, not delivered, admin alerted (auto refund at 3 days unless handled). |
+| Test purchase (license tester) | Held for review and not delivered unless `PLAY_BILLING_ALLOW_TEST_PURCHASES=true` (a delivered test purchase uses real supplier balance). |
+
+## Products in Play Console
+
+- `docs/android/play-billing/play-products-snapshot-2026-12-11.csv`: bulk-import file for **every plan
+  listed on the live site today** (3,435 products), built from the public destination and region pages
+  with the same code as `npm run play:csv`, at the website price in USD with no markup.
+- For the real import, regenerate it from the database (authoritative, includes any plan not linked
+  from a destination or region page): see step 4 below.
+- Google keeps a service fee on each sale; use `--markup` if Play prices should cover it.
+- The CSV uses Play Console's in-app products import format (price in micros of the default currency,
+  "auto fill prices" on). If your Play merchant account's default currency is not USD, pass
+  `--fx <rate>` (for example the USD to MAD rate) so prices are in that currency.
+
+## Setup steps for the owner
+
+1. **Check the policy first.** Make sure Google Play accepts in-app sales of eSIM data plans for your
+   app (Play Console Help, Payments policy, or Play support). This was not verified.
+2. **Payments profile.** Play Console > Setup > Payments profile: a merchant payments profile must be
+   linked before you can sell in-app products. Note its default currency.
+3. **Service account.** In Google Cloud Console: enable the "Google Play Android Developer API",
+   create a service account, create a **JSON key** for it and download it. Keep it private; never put
+   it in the repository. In Play Console > Users and permissions > Invite new users: enter the service
+   account's email, add the app esimprove.app, grant "View app information", "View financial data"
+   and "Manage orders and subscriptions", and send the invite (can take up to 24 hours to work).
+4. **Generate the CSV** on your computer, in the project folder, in PowerShell:
+   `$env:DATABASE_URL = '<your production database URL>'` then
+   `npm run play:csv -- --out play-products.csv` (add `--markup 15` or `--fx <rate>` if needed).
+   It only reads plans; it changes nothing in the database. Close the window afterwards so the URL
+   does not stay in the session.
+5. **Import the products.** Play Console > esimprove.app > Monetize with Play > Products > In-app
+   products > Import, choose `play-products.csv`. Check a few products, then make sure they are
+   **Active**.
+6. **Check for differences.** In the same PowerShell window also set
+   `$env:GOOGLE_PLAY_SERVICE_ACCOUNT_JSON = Get-Content -Raw '<path to the JSON key>'` and run
+   `npm run play:check -- --currency USD` (same `--markup` / `--fx` as step 4). It lists missing,
+   inactive, wrongly priced and no-longer-for-sale products. `--missing-csv missing.csv` writes an
+   import file for the missing ones. Run it again whenever prices or the catalogue change.
+7. **Netlify environment variables** (Site configuration > Environment variables), set by you:
+   - `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`: the whole content of the JSON key file (mark it secret).
+   - `PLAY_BILLING_ALLOW_TEST_PURCHASES`: `true` only while testers test; remove it afterwards.
+   - `ANDROID_APP_PURCHASE_MODE`: change from `website_only` to `play_billing` only when ready to sell.
+8. **License testers.** Play Console > Settings > License testing: add the testers' Google accounts.
+9. **Sign 1.1.0.** In PowerShell run `& 'E:\android-dev\release\1.1.0-vc3\sign-1.1.0.ps1'` and type
+   the two passwords when jarsigner asks. Upload `esimprove-1.1.0-vc3-signed.aab` to the Closed testing
+   (Alpha) track and send the release for review.
+10. **Merge and deploy** this pull request yourself (it already contains PR #8), then set the variables
+    from step 7. The scheduled `/api/jobs/run` must keep running (it acknowledges, re-checks pending
+    purchases, warns about late deliveries and records refunds).
+11. **Test** with a license tester on 1.1.0: open a plan, check Google's price shows, buy, land on the
+    order page with the eSIM; buy the same plan again; buy while logged out; close the app during a
+    purchase and reopen it. In admin the order shows "Google Play purchase verified" and then
+    "acknowledged and consumed".
+12. When testing is done, remove `PLAY_BILLING_ALLOW_TEST_PURCHASES`.
+
+## Verified / not verified
+
+- Verified with tests and fakes (no call to Google, the supplier or any payment provider): mapping for
+  every slug, verification, one delivery per token (also concurrently), repeat purchases, guest and
+  signed-in orders, pending, cancelled, paid-but-late with the 48-hour alert and later acknowledgement,
+  delivery failure without acknowledgement, archived plan held, test purchases held, refunds from the
+  voided list, unknown or mismatched tokens rejected, route off unless play_billing, cross-site calls
+  refused, CSV format and escaping, price markup and exchange rate, the difference report, Play strings
+  in four languages, Android manifest and Gradle changes. Gradle build of 1.1.0: BUILD SUCCESSFUL;
+  bundletool shows `esimprove.app`, versionCode 3, versionName 1.1.0, BILLING permission,
+  PaymentActivity, PaymentService and an enabled DelegationService.
+- **Not verified**: a real purchase on a device; Google's real API answers with your service account;
+  that Play Console's import still accepts this CSV format for your account (Google is moving in-app
+  products to "one-time products"); the Play limit on the number of products; that `play:check` reads
+  your products (it uses the in-app products list API); Digital Goods API availability in testers'
+  Chrome versions; Play policy acceptance; Play review of 1.1.0. The bundle is unsigned until you sign it.
+
+# Update 2026-12-11: version 1.0.1 (versionCode 2): splash, icons, app wording
+
+Same package `esimprove.app`, same upload key. Nothing merged, deployed or uploaded to Play.
+
+## Android: splash screen and icons — completed; on-device look unverified
+
+Cause of the old "light square on a dark background": the app theme was
+`Theme.Translucent.NoTitleBar` with no `windowSplashScreen*` attributes, so Android 12+ drew its
+default system splash (dark in dark mode) with the adaptive launcher icon, whose white layer showed
+as a light square/circle, before Chrome's own white splash appeared.
+
+- `AndroidManifest.xml`: application theme is now `@style/LauncherTheme`.
+- `res/values/styles.xml` (new): `LauncherTheme`, same parent as before (no change below Android 12).
+- `res/values-v31/styles.xml` (new): splash background `@color/backgroundColor` (#FFFFFF), splash
+  icon `@drawable/splash_icon`, white status and navigation bars with dark icons.
+- `drawable-*/splash_icon.png` (new): transparent logo for the Android 12+ splash (288dp canvas,
+  logo inside the 192dp circle).
+- `drawable-*/splash.png`: regenerated transparent and centred (was an opaque white 1200px square);
+  Chrome's TWA splash draws it on the white `backgroundColor`.
+- Adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml`): white `ic_launcher_background` colour + new
+  transparent `ic_launcher_foreground` (logo inside the 66dp safe zone) + monochrome layer for
+  themed icons. The unused `ic_maskable.png` files were removed. Legacy `ic_launcher.png`
+  (Android 7.x only) unchanged.
+- Theme, status bar, navigation bar, TWA `themeColor`/`navigationColor`/`backgroundColor`: all #FFFFFF.
+- Version: `build.gradle` versionCode 2 / versionName 1.0.1; `twa-manifest.json` updated to match and
+  `manifest-checksum.txt` recomputed (SHA-1 of the LF manifest) so Bubblewrap stays consistent.
+- Before/after picture: `docs/android/images/splash-before-after-1.0.1.png`. It is a **simulation
+  rendered from the old and new image files**, not a screenshot from a phone.
+
+Build: `gradlew bundleRelease assembleDebug` with JDK 17 — BUILD SUCCESSFUL. bundletool on the
+bundle: package `esimprove.app`, versionCode 2, versionName 1.0.1, `LauncherTheme` with the v31
+splash values present. Signing: by the owner in their own terminal with `jarsigner` (passwords typed
+by the owner, never seen or stored). Output kept outside the repo in `E:\android-dev\release\1.0.1-vc2\`.
+
+Unverified: how the splash and icon look on a real device (needs 1.0.1 installed from the testing
+track); Play acceptance of the release.
+
+## Website, app mode only — completed and verified by tests
+
+- Home page in the app: the "Your eSIMs" hub is removed; the page starts with the normal hero.
+  Browser visitors: no change (the hub never rendered for them).
+- Neutral wording in the app (`components/app-text.tsx` + rules in `app/android-app.css` scoped to
+  `html[data-app-purchase="website_only"]`). Both texts are in the HTML; browsers show the original,
+  the app shows the neutral variant, swapped by CSS before first paint. JSON-LD keeps the originals.
+  Strings in en/es/fr/ar (`appText.*` in the android dictionaries).
+- Lines hidden in the app (`data-app-purchase-ui`): "guest checkout" on the register page, the
+  "Simple, transparent checkout" card on the about page, "How do I buy an eSIM?" in the legal FAQ.
+- Compatibility disclaimer box: one column on phone width with more padding, in both modes.
+
+Tests: two checks in `tests/android-app-purchase-mode.test.tsx` updated because the hub was removed
+(key-count threshold 17 → 6; the non-hiding CSS rule must now be app-scoped instead of `.app-hub`).
+New `tests/android-app-wording.test.tsx`. Full suite 698 passed / 21 skipped; one file
+(`phase4-analytics`) timed out under load and passed 21/21 when rerun alone. `tsc` and `eslint` clean.
+
 # Update 2026-12-09: consumption-only app, store materials
 
 ## A. What changed and why

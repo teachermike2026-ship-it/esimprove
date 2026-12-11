@@ -88,16 +88,20 @@ export function assetLinksStatements(
  *   about where or how to pay (Play's steering rules).
  * - "whop_only": NOT ENABLED. Prepared for a possible answer from Google: the
  *   app keeps Whop (card, Apple Pay, Google Pay) and hides and blocks USDT.
+ * - "play_billing": the app hides the website's cart, checkout, Whop and USDT
+ *   exactly like "website_only" (same blocked paths, same app-only CSS), and
+ *   plan pages offer a Google Play purchase instead (Digital Goods API +
+ *   Payment Request API, verified on the server: lib/play-billing/).
  * Controlled by ANDROID_APP_PURCHASE_MODE; anything else means "in_app".
  * See docs/android/PAYMENTS_OPEN_QUESTION.md before changing it.
  */
-export type AndroidPurchaseMode = "in_app" | "website_only" | "whop_only";
+export type AndroidPurchaseMode = "in_app" | "website_only" | "whop_only" | "play_billing";
 
 export function androidPurchaseMode(
   env: Record<string, string | undefined> = process.env,
 ): AndroidPurchaseMode {
   const value = (env.ANDROID_APP_PURCHASE_MODE ?? "").trim().toLowerCase();
-  return value === "website_only" || value === "whop_only" ? value : "in_app";
+  return value === "website_only" || value === "whop_only" || value === "play_billing" ? value : "in_app";
 }
 
 /** Query parameter the TWA adds to its start URL (see android/twa-manifest.json). */
@@ -106,6 +110,9 @@ export const ANDROID_APP_SOURCE_VALUE = "android-app";
 
 /** sessionStorage key marking a tab the app opened (per tab, never sent to the server). */
 export const ANDROID_APP_STORAGE_KEY = "esimprove_android_app";
+
+/** <html> attribute set in an app tab when ANDROID_APP_PURCHASE_MODE is play_billing. */
+export const PLAY_BILLING_ATTRIBUTE = "data-app-billing";
 
 /** Removes a non-default locale prefix (/es, /fr, /ar) from a pathname. */
 function stripLocale(pathname: string): string {
@@ -159,7 +166,15 @@ export function appGateView(
  * attribute, no storage, no cookie.
  */
 export function androidAppBootScript(mode: AndroidPurchaseMode): string {
-  const restricted = mode === "in_app" ? "" : `d.setAttribute("data-app-purchase",${JSON.stringify(mode)});`;
+  // play_billing hides the website's purchase UI exactly like website_only, so it
+  // reuses that attribute value (and every app-only CSS rule scoped to it), and
+  // adds data-app-billing="play" for the Google Play purchase button.
+  const restricted =
+    mode === "in_app"
+      ? ""
+      : mode === "play_billing"
+        ? `d.setAttribute("data-app-purchase","website_only");d.setAttribute(${JSON.stringify(PLAY_BILLING_ATTRIBUTE)},"play");`
+        : `d.setAttribute("data-app-purchase",${JSON.stringify(mode)});`;
   return (
     `(function(){try{var d=document.documentElement,s=window.sessionStorage,k=${JSON.stringify(ANDROID_APP_STORAGE_KEY)};` +
     `var q=new URLSearchParams(location.search).get(${JSON.stringify(ANDROID_APP_SOURCE_PARAM)})===${JSON.stringify(ANDROID_APP_SOURCE_VALUE)};` +

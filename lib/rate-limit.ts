@@ -93,6 +93,9 @@ export const REQUEST_RATE_LIMITS = {
   // checks without allowing an unauthenticated caller to hammer the endpoint.
   cryptoVerify: { key: "crypto:verify", limit: 30, windowSeconds: 60 },
   checkout: { key: "checkout:create", limit: 5, windowSeconds: 900 },
+  // Android app Google Play purchases: one verify per purchase plus retries and
+  // the app's recovery check for unfinished purchases.
+  playBillingVerify: { key: "play:verify", limit: 20, windowSeconds: 300 },
 } as const;
 
 export type RequestRateLimitScope = keyof typeof REQUEST_RATE_LIMITS;

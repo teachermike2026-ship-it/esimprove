@@ -20,8 +20,8 @@
     "path": "./android.keystore",
     "alias": "esimprove-upload"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.1.0",
+  "appVersionCode": 3,
   "shortcuts": [
     {
       "name": "My eSIMs",
@@ -51,7 +51,11 @@
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://esimprove.com/manifest.webmanifest",
   "fallbackType": "customtabs",
-  "features": {},
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
   "alphaDependencies": {
     "enabled": false
   },
@@ -68,5 +72,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "1.0.0"
+  "appVersion": "1.1.0"
 }

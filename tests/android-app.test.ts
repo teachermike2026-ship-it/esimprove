@@ -214,7 +214,7 @@ describe("android/ Bubblewrap project (static validation, no SDK needed)", () =>
     expect(twa.startUrl).toBe("/?source=android-app");
     expect(twa.webManifestUrl).toBe("https://esimprove.com/manifest.webmanifest");
     expect(twa.enableNotifications).toBe(false);
-    expect(twa.features?.playBilling?.enabled ?? false).toBe(false);
+    expect(twa.features?.playBilling?.enabled ?? false).toBe(true);
   });
 
   it("generated Gradle project targets API 36 with the same applicationId", () => {

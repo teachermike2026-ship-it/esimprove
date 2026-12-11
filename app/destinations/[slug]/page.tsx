@@ -21,6 +21,7 @@ import { siteUrl } from "@/lib/config";
 import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
+import { AppText } from "@/components/app-text";
 
 export async function generateMetadata({
   params,
@@ -97,11 +98,18 @@ export default async function DestinationPage({
   const planLabel = (plan: PlanPick) => `${formatData(plan.dataMb, t("common.unlimited"))} · ${dayCount(plan.validityDays)}`;
 
   // Answers are generated only from catalog facts shown on this page.
-  const faq: Array<{ q: string; a: string; device?: boolean }> = [];
+  // `appA`: neutral variant shown inside the Android app instead of `a` (the JSON-LD keeps `a`).
+  const faq: Array<{ q: string; a: string; appA?: string; device?: boolean }> = [];
   if (facts) {
     faq.push({
       q: t("dest.faqPriceQ", { country }),
       a: t("dest.faqPriceA", {
+        country,
+        count: facts.planCount,
+        price: money(facts.fromPriceMinor),
+        cheapest: planLabel(facts.cheapest),
+      }),
+      appA: t("appText.dest.faqPriceA", {
         country,
         count: facts.planCount,
         price: money(facts.fromPriceMinor),
@@ -131,9 +139,12 @@ export default async function DestinationPage({
       a: facts.activationWindowDays
         ? `${validity} ${t("dest.faqActivationWindow", { days: facts.activationWindowDays })}`
         : validity,
+      appA: facts.activationWindowDays
+        ? `${validity} ${t("appText.dest.faqActivationWindow", { days: facts.activationWindowDays })}`
+        : undefined,
     });
     faq.push({ q: t("dest.faqDeliveryQ", { country }), a: t("dest.faqDeliveryA") });
-    faq.push({ q: t("dest.faqDeviceQ", { country }), a: t("dest.faqDeviceA"), device: true });
+    faq.push({ q: t("dest.faqDeviceQ", { country }), a: t("dest.faqDeviceA"), appA: t("appText.dest.faqDeviceA"), device: true });
   }
   const pickCandidates: Array<[string, PlanPick | null, string | null]> = facts
     ? [
@@ -427,7 +438,7 @@ export default async function DestinationPage({
                   <h3>{item.q}</h3>
                 </summary>
                 <p>
-                  {item.a}
+                  {item.appA ? <AppText web={item.a} app={item.appA} /> : item.a}
                   {item.device ? (
                     <>
                       {" "}

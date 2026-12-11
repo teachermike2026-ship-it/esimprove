@@ -10,6 +10,7 @@ import { OAuthButtons, OAuthLegalNote, oauthOffered } from "@/components/oauth-b
 import type { TranslationKey } from "@/lib/i18n/dictionaries/en";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { AppText } from "@/components/app-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -70,7 +71,17 @@ export default async function LoginPage({
         {oauthError ? (
           <div className="form-error" role="alert">
             <AlertIcon className="inline-icon" />
-            <span>{t(OAUTH_ERROR_KEYS[oauthError] ?? "oauth.error.failed")}</span>
+            <span>
+              {(() => {
+                // Two messages suggest checking out as a guest; inside the Android app they end without it.
+                const key = OAUTH_ERROR_KEYS[oauthError] ?? "oauth.error.failed";
+                return key === "oauth.error.unavailable" || key === "oauth.error.failed" ? (
+                  <AppText web={t(key)} app={t(`appText.${key}`)} />
+                ) : (
+                  t(key)
+                );
+              })()}
+            </span>
           </div>
         ) : null}
         {oauthOffered() ? (

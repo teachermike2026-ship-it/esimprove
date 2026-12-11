@@ -5,6 +5,7 @@ import { getRegions } from "@/lib/catalog";
 import { ArrowRight, GlobeIcon, LockIcon, ShieldIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { AppText } from "@/components/app-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -47,7 +48,9 @@ export default async function AboutPage() {
         <div className="es-page-section-head">
           <p className="es-eyebrow">{t("about.howEyebrow")}</p>
           <h2 id="how-title">{t("about.howTitle")}</h2>
-          <p>{t("about.howBody")}</p>
+          <p>
+            <AppText web={t("about.howBody")} app={t("appText.about.howBody")} />
+          </p>
         </div>
         <div className="es-page-grid es-page-grid-3">
           <article className="es-static-card">
@@ -62,7 +65,7 @@ export default async function AboutPage() {
               })}
             </p>
           </article>
-          <article className="es-static-card">
+          <article className="es-static-card" data-app-purchase-ui="">
             <span className="es-static-icon">
               <ShieldIcon />
             </span>

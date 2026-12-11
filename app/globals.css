@@ -1096,6 +1096,25 @@ select {
   align-items: start;
 }
 
+/* Disclaimer under the compatibility checker: two short paragraphs. .callout lays out its
+   children in a row (icon + text); on phone width stack them in one column. */
+.compat-disclaimer {
+  margin-top: 1rem;
+}
+
+.compat-disclaimer p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .compat-disclaimer {
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1rem 1.1rem;
+    line-height: 1.55;
+  }
+}
+
 .compat-result {
   display: grid;
   gap: 0.8rem;

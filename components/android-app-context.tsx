@@ -90,6 +90,23 @@ export function AppPurchaseGate({ mode, children }: { mode: AndroidPurchaseMode;
 export function AppPurchaseNotice({ mode }: { mode: AndroidPurchaseMode }) {
   const { t, href } = useI18n();
   const methodOnly = mode === "whop_only";
+  if (mode === "play_billing") {
+    // Plans are bought with Google Play on each plan page, not through a cart.
+    return (
+      <section className="not-found" aria-labelledby="app-purchase-title" data-app-purchase-notice="">
+        <h1 id="app-purchase-title">{t("appPurchase.playTitle")}</h1>
+        <p className="lead">{t("appPurchase.playBody")}</p>
+        <div className="hero-actions">
+          <Link className="button" href={href("/plans")}>
+            {t("appPurchase.playCta")}
+          </Link>
+          <Link className="button button-ghost" href={href("/portal")}>
+            {t("appPurchase.portalCta")}
+          </Link>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="not-found" aria-labelledby="app-purchase-title" data-app-purchase-notice="">
       <h1 id="app-purchase-title">{t(methodOnly ? "appPurchase.methodTitle" : "appPurchase.title")}</h1>
@@ -102,54 +119,6 @@ export function AppPurchaseNotice({ mode }: { mode: AndroidPurchaseMode }) {
           {t("appHub.findOrder")}
         </Link>
       </div>
-    </section>
-  );
-}
-
-function isHomePath(pathname: string | null): boolean {
-  return pathname === "/" || pathname === "/es" || pathname === "/fr" || pathname === "/ar";
-}
-
-const HUB_LINKS = [
-  { path: "/portal", key: "appHub.myEsims", hint: "appHub.myEsimsHint" },
-  { path: "/orders", key: "appHub.findOrder", hint: "appHub.findOrderHint" },
-  { path: "/guides/install-android", key: "appHub.installGuide", hint: "appHub.installGuideHint" },
-  { path: "/compatibility", key: "appHub.compatibility", hint: "appHub.compatibilityHint" },
-  { path: "/contact", key: "appHub.support", hint: "appHub.supportHint" },
-  { path: "/delete-account", key: "appHub.deleteAccount", hint: "appHub.deleteAccountHint" },
-] as const;
-
-/**
- * After-purchase shortcuts at the top of the home page, inside the app only:
- * My eSIMs, find an order, Android install guide, compatibility, support and
- * account deletion. It renders nothing on the server and nothing in a normal
- * browser, so the website's HTML is unchanged. It only links to pages and
- * holds no personal data.
- */
-export function AppHub() {
-  const { t, href } = useI18n();
-  const pathname = usePathname();
-  const [inApp, setInApp] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setInApp(isAndroidAppSession());
-  }, []);
-
-  if (!inApp || !isHomePath(pathname)) return null;
-  return (
-    <section className="app-hub" aria-labelledby="app-hub-title">
-      <h2 id="app-hub-title">{t("appHub.title")}</h2>
-      <ul className="app-hub-grid">
-        {HUB_LINKS.map((link) => (
-          <li key={link.path}>
-            <Link className="app-hub-link" href={href(link.path)}>
-              <strong>{t(link.key)}</strong>
-              <span>{t(link.hint)}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
