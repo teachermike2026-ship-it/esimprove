@@ -1,8 +1,18 @@
 /**
- * Google Play products for the Android app: bulk-import CSV and site <-> Play check.
+ * Google Play products for the Android app.
  *
- *   npm run play:csv   -- --out play-products.csv [--markup 15] [--fx 1]
- *   npm run play:check -- [--markup 15] [--fx 1] [--currency USD] [--missing-csv missing.csv]
+ *   npm run play:sync  -- [--apply] [--markup 15] [--limit 20] [--only esim_fr_3_30,...] [--deactivate-unlisted]
+ *   npm run play:check -- [--markup 15]
+ *   npm run play:csv   -- --out play-products.csv [--markup 15] [--fx 1]   (legacy import format)
+ *
+ * sync   Creates, re-prices and activates one Play "one-time product" per plan
+ *        for sale, through the Play Developer API (Play Console has no CSV
+ *        import for one-time products). WITHOUT --apply it only prints what it
+ *        would do. Prices: the site price in USD (plus --markup), converted by
+ *        Google for every country. Safe to run again; it only touches what differs.
+ *        --limit N     only the first N changes (try a small batch first)
+ *        --only a,b    only these product IDs
+ *        --deactivate-unlisted  also deactivate products whose plan is no longer for sale
  *
  * Plans are read from the database in DATABASE_URL (read-only SELECT; no
  * migration, no write), or from a JSON file with --from-json <file>
@@ -79,21 +89,78 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (command === "sync") {
+    const { createPlayCatalogClient } = await import("@/lib/play-billing/google-api");
+    const { applyPlaySync, planPlaySync } = await import("@/lib/play-billing/one-time-products");
+    const client = createPlayCatalogClient();
+    if (!client) throw new Error("Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON (the service account key) first.");
+    const plans = await loadPlans(args);
+    const existing = await client.listOneTimeProducts();
+    const plan = planPlaySync(plans, existing, {
+      markupPercent: options.markupPercent,
+      deactivateUnlisted: args["deactivate-unlisted"] === true,
+    });
+    if (typeof args.only === "string") {
+      const only = new Set(args.only.split(",").map((id) => id.trim()));
+      plan.upserts = plan.upserts.filter((item) => only.has(item.productId));
+      plan.activate = plan.activate.filter((ref) => only.has(ref.productId));
+      plan.deactivate = plan.deactivate.filter((ref) => only.has(ref.productId));
+    }
+    if (args.limit !== undefined) {
+      const max = numberArg(args, "limit", 0);
+      plan.upserts = plan.upserts.slice(0, max);
+      plan.activate = plan.activate.slice(0, Math.max(0, max - plan.upserts.length));
+      plan.deactivate = plan.deactivate.slice(0, Math.max(0, max - plan.upserts.length - plan.activate.length));
+    }
+    const count = (reason: string) => plan.upserts.filter((item) => item.reason === reason).length;
+    console.log(
+      JSON.stringify(
+        {
+          plansForSale: plans.filter((p) => p.status === "published").length,
+          playProductsNow: existing.length,
+          toCreate: count("missing"),
+          toUpdatePrice: count("price"),
+          toUpdateListing: count("listing"),
+          toActivate: plan.activate.length,
+          toDeactivate: plan.deactivate.length,
+          alreadyCorrect: plan.unchanged,
+          skippedNoValidId: plan.skipped.length,
+        },
+        null,
+        2,
+      ),
+    );
+    for (const item of plan.upserts.slice(0, 20)) {
+      console.log([item.reason, item.productId, "USD " + (item.usdCents / 100).toFixed(2), item.plan.name].join("\t"));
+    }
+    if (plan.upserts.length > 20) console.log(`... and ${plan.upserts.length - 20} more.`);
+    if (args.apply !== true) {
+      console.log("Dry run: nothing was changed in Google Play. Add --apply to make these changes.");
+      return;
+    }
+    const report = await applyPlaySync(plan, {
+      client,
+      existing: new Map(existing.map((product) => [product.productId, product])),
+      log: (line) => console.log(line),
+    });
+    console.log(JSON.stringify({ ...report, failed: report.failed.length }, null, 2));
+    for (const failure of report.failed.slice(0, 50)) console.log(["FAILED", failure.productId, failure.error].join("\t"));
+    if (report.failed.length > 0) process.exitCode = 1;
+    return;
+  }
+
   if (command === "check") {
-    const { createPlayBillingClient } = await import("@/lib/play-billing/google-api");
-    const client = createPlayBillingClient();
+    const { createPlayCatalogClient } = await import("@/lib/play-billing/google-api");
+    const { toCatalogProduct } = await import("@/lib/play-billing/one-time-products");
+    const client = createPlayCatalogClient();
     if (!client) throw new Error("Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON to read the products from Google Play.");
     const plans = await loadPlans(args);
-    const products = (await client.listInAppProducts()).map((product) => ({
-      productId: product.sku,
-      status: product.status ?? "inactive",
-      priceMicros: product.defaultPrice?.priceMicros ? Number(product.defaultPrice.priceMicros) : null,
-      currency: product.defaultPrice?.currency ?? null,
-    }));
+    const products = (await client.listOneTimeProducts()).map(toCatalogProduct);
     const currency = typeof args.currency === "string" ? args.currency : "USD";
     const differences = comparePlayCatalog(plans, products, { ...options, playCurrency: currency });
     const counts = differences.reduce<Record<string, number>>((acc, d) => ({ ...acc, [d.kind]: (acc[d.kind] ?? 0) + 1 }), {});
     console.log(JSON.stringify({ plansForSale: plans.filter((p) => p.status === "published").length, playProducts: products.length, differences: counts }, null, 2));
+    if (differences.length > 0) console.log("Fix: npm run play:sync -- --apply (add --deactivate-unlisted to also switch off products no longer for sale).");
     for (const d of differences) console.log(`${d.kind}\t${d.productId ?? "-"}\t${d.planSlug ?? "-"}\t${d.detail}`);
     if (typeof args["missing-csv"] === "string") {
       const missing = new Set(differences.filter((d) => d.kind === "missing_in_play").map((d) => d.planSlug));
@@ -105,7 +172,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  throw new Error('Usage: play-billing-products.ts csv|check [options] (see the comment at the top of the file)');
+  throw new Error('Usage: play-billing-products.ts sync|check|csv [options] (see the comment at the top of the file)');
 }
 
 main().catch((error: unknown) => {
