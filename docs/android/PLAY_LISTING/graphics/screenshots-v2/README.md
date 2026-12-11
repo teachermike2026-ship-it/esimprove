@@ -3,8 +3,21 @@
 1080 × 1920 PNG (9:16), 6 per language: `en/`, `es/`, `fr/`, `ar/` (Arabic is right-to-left).
 `contact-sheet.png` shows all 24 at once.
 
-**Status: layout drafts.** The phone frames hold a grey "REAL APP SCREENSHOT goes here"
-placeholder. Do not upload these to Play until the real screens are added.
+**Status:** 05 and 06 hold real screens in all 4 languages. 01–04 still show the grey
+"REAL APP SCREENSHOT goes here" placeholder: do not upload those to Play.
+
+### How 05 and 06 were captured (2026-12-11)
+
+From the live site esimprove.com in the Claude built-in browser, app mode
+(`?source=android-app`, so `data-android-app=1`, purchase mode `website_only`), viewport
+412 × 595 CSS px. Captures are 412 × 595 px (1×); the frame scales them to fill the screen,
+so they are slightly soft. 06 has "Samsung" chosen in the brand list (not submitted).
+Pages: `/<lang>/guides/install-android`, `/<lang>/compatibility`.
+
+Not captured, because the live app-mode pages show prices or counts:
+01 home ("244 destinations", "3435 plan options", plan prices in the hero picture),
+02 destinations ("From $3.09" on every card), 03 France ("From $2.09", "$2.09 to $49.09").
+04 was skipped on request.
 
 ## How they are made
 

@@ -278,9 +278,14 @@ async function buildOne(slide, locale, idx) {
   const src = path.join(here, "source", locale, `${slide.id}.png`);
   const visibleH = H - PH.sy;
   if (existsSync(src)) {
-    const shot = await sharp(src).resize({ width: PH.sw }).toBuffer();
-    const meta = await sharp(shot).metadata();
-    const cropped = await sharp(shot).extract({ left: 0, top: 0, width: PH.sw, height: Math.min(visibleH, meta.height) }).toBuffer();
+    // Cover the visible screen area: scale so both width and visible height are filled,
+    // keep the top of the screenshot, centre it horizontally.
+    const m0 = await sharp(src).metadata();
+    const scale = Math.max(PH.sw / m0.width, visibleH / m0.height);
+    const rw = Math.round(m0.width * scale);
+    const rh = Math.round(m0.height * scale);
+    const shot = await sharp(src).resize(rw, rh, { kernel: "lanczos3" }).toBuffer();
+    const cropped = await sharp(shot).extract({ left: Math.floor((rw - PH.sw) / 2), top: 0, width: PH.sw, height: Math.min(visibleH, rh) }).toBuffer();
     const cm = await sharp(cropped).metadata();
     const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${PH.sw}" height="${cm.height}"><rect width="${PH.sw}" height="${cm.height + 200}" rx="${PH.r - PH.bezel}" fill="#fff"/></svg>`);
     const rounded = await sharp(cropped).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
