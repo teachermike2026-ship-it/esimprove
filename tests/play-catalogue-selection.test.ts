@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -147,10 +148,50 @@ describe("sync with a catalogue", () => {
 });
 
 describe("Play catalogue client", () => {
-  const env = { GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: "" };
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const ENV = {
+    GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: JSON.stringify({
+      type: "service_account",
+      client_email: "play-sync@example-project.iam.gserviceaccount.com",
+      private_key: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+    }),
+  };
+
+  function clientWith(reply: (url: string) => Response) {
+    const calls: Array<{ method: string; url: string; body?: unknown }> = [];
+    const fakeFetch = async (url: string, init?: RequestInit) => {
+      calls.push({ method: init?.method ?? "GET", url, body: typeof init?.body === "string" && init.body.startsWith("{") ? JSON.parse(init.body) : undefined });
+      if (url.includes("oauth2")) return new Response(JSON.stringify({ access_token: "ya29.fake", expires_in: 3600 }));
+      return reply(url);
+    };
+    return { client: createPlayCatalogClient({ env: ENV, fetch: fakeFetch })!, calls };
+  }
 
   it("is unavailable without a key", () => {
-    expect(createPlayCatalogClient({ env })).toBeNull();
+    expect(createPlayCatalogClient({ env: { GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: "" } })).toBeNull();
+  });
+
+  it("deletes with batchDelete and accepts Google's empty reply", async () => {
+    const { client, calls } = clientWith(() => new Response("", { status: 200 }));
+    await expect(client.deleteOneTimeProducts!(["esim_ad_1_7", "esim_ad_2_15"])).resolves.toBeUndefined();
+    const api = calls.filter((c) => !c.url.includes("oauth2"));
+    expect(api.map((c) => `${c.method} ${c.url.split("/esimprove.app")[1]}`)).toEqual(["POST /oneTimeProducts:batchDelete"]);
+    expect(api[0]!.body).toEqual({
+      requests: [
+        { packageName: "esimprove.app", productId: "esim_ad_1_7", latencyTolerance: "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT" },
+        { packageName: "esimprove.app", productId: "esim_ad_2_15", latencyTolerance: "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT" },
+      ],
+    });
+  });
+
+  it("refuses more than 100 deletions per call", async () => {
+    const { client } = clientWith(() => new Response(""));
+    await expect(client.deleteOneTimeProducts!(Array.from({ length: 101 }, (_, i) => `p${i}`))).rejects.toThrow(/at most 100/);
+  });
+
+  it("includes Google's reason in API errors", async () => {
+    const { client } = clientWith(() => new Response(JSON.stringify({ error: { message: "Product ID already in use." } }), { status: 400 }));
+    await expect(client.deleteOneTimeProducts!(["esim_ad_1_7"])).rejects.toThrow("Play Developer API returned 400: Product ID already in use.");
   });
 });
 

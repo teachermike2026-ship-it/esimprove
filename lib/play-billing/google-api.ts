@@ -371,8 +371,11 @@ export function createPlayCatalogClient(options: PlayApiOptions = {}): PlayCatal
     async deleteOneTimeProducts(productIds) {
       limit(productIds.length);
       if (productIds.length === 0) return;
-      await post("/oneTimeProducts:batchDelete", {
-        requests: productIds.map((productId) => ({ packageName, productId, latencyTolerance: TOLERANT })),
+      // Google answers a delete with an empty body: do not parse it (a parse error would be retried,
+      // and the retry fails because the deleted IDs are now reserved).
+      await call("/oneTimeProducts:batchDelete", {
+        method: "POST",
+        body: JSON.stringify({ requests: productIds.map((productId) => ({ packageName, productId, latencyTolerance: TOLERANT })) }),
       });
     },
   };
