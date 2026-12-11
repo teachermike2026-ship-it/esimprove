@@ -108,6 +108,29 @@ export function androidPurchaseMode(
 export const ANDROID_APP_SOURCE_PARAM = "source";
 export const ANDROID_APP_SOURCE_VALUE = "android-app";
 
+/**
+ * Request header the proxy sets when the URL carries ?source=android-app, so
+ * server-side login redirects (which cannot see the query) keep the flag. Any
+ * value a client sends is removed by the proxy first.
+ */
+export const ANDROID_APP_SOURCE_HEADER = "x-android-app-source";
+
+/** True when `search` (a URL query string) carries ?source=android-app. */
+export function hasAndroidAppSource(search: string): boolean {
+  return new URLSearchParams(search).get(ANDROID_APP_SOURCE_PARAM) === ANDROID_APP_SOURCE_VALUE;
+}
+
+/**
+ * Adds ?source=android-app to a same-site redirect target when `keep` is true,
+ * so a page the app opens through a redirect still switches app mode on.
+ */
+export function withAndroidAppSource(target: string, keep: boolean): string {
+  if (!keep) return target;
+  const url = new URL(target, "http://local.invalid");
+  url.searchParams.set(ANDROID_APP_SOURCE_PARAM, ANDROID_APP_SOURCE_VALUE);
+  return url.pathname + url.search + url.hash;
+}
+
 /** sessionStorage key marking a tab the app opened (per tab, never sent to the server). */
 export const ANDROID_APP_STORAGE_KEY = "esimprove_android_app";
 

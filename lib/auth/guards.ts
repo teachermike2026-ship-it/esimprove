@@ -1,4 +1,6 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { ANDROID_APP_SOURCE_HEADER, withAndroidAppSource } from "@/lib/android-app";
 import { getCurrentSession, getCurrentUser } from "@/lib/auth/session";
 import {
   canAccessAdminSection,
@@ -11,7 +13,11 @@ export async function requireUser(nextPath = "/portal") {
   const user = await getCurrentUser();
   if (!user) {
     const { href } = await getI18n();
-    redirect(`${href("/login")}?next=${encodeURIComponent(href(nextPath))}`);
+    // Keep app mode on the login page when the app opened this page.
+    const fromApp = (await headers()).get(ANDROID_APP_SOURCE_HEADER) === "1";
+    redirect(
+      withAndroidAppSource(`${href("/login")}?next=${encodeURIComponent(href(nextPath))}`, fromApp),
+    );
   }
   return user;
 }
