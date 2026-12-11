@@ -90,6 +90,23 @@ export function AppPurchaseGate({ mode, children }: { mode: AndroidPurchaseMode;
 export function AppPurchaseNotice({ mode }: { mode: AndroidPurchaseMode }) {
   const { t, href } = useI18n();
   const methodOnly = mode === "whop_only";
+  if (mode === "play_billing") {
+    // Plans are bought with Google Play on each plan page, not through a cart.
+    return (
+      <section className="not-found" aria-labelledby="app-purchase-title" data-app-purchase-notice="">
+        <h1 id="app-purchase-title">{t("appPurchase.playTitle")}</h1>
+        <p className="lead">{t("appPurchase.playBody")}</p>
+        <div className="hero-actions">
+          <Link className="button" href={href("/plans")}>
+            {t("appPurchase.playCta")}
+          </Link>
+          <Link className="button button-ghost" href={href("/portal")}>
+            {t("appPurchase.portalCta")}
+          </Link>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="not-found" aria-labelledby="app-purchase-title" data-app-purchase-notice="">
       <h1 id="app-purchase-title">{t(methodOnly ? "appPurchase.methodTitle" : "appPurchase.title")}</h1>

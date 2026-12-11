@@ -55,7 +55,7 @@ describe("ANDROID_APP_PURCHASE_MODE", () => {
     expect(androidPurchaseMode({})).toBe("in_app");
     expect(androidPurchaseMode({ ANDROID_APP_PURCHASE_MODE: "website_only" })).toBe("website_only");
     expect(androidPurchaseMode({ ANDROID_APP_PURCHASE_MODE: " WHOP_ONLY " })).toBe("whop_only");
-    expect(androidPurchaseMode({ ANDROID_APP_PURCHASE_MODE: "play_billing" })).toBe("in_app");
+    expect(androidPurchaseMode({ ANDROID_APP_PURCHASE_MODE: "play_billing" })).toBe("play_billing");
   });
 
   it("is not enabled by any committed configuration", () => {

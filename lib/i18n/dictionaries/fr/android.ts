@@ -86,4 +86,20 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appText.compatibility.unlockedBody": "Un verrouillage opérateur peut empêcher l’eSIM d’un autre fournisseur de fonctionner. Confirmez que l’appareil est débloqué avant de configurer une eSIM.",
   "appText.compatibility.illustrativeNote": "Les familles d’appareils indiquées sont des exemples illustratifs uniquement. Vérifiez la prise en charge eSIM directement auprès du fabricant avant de configurer une eSIM.",
   "appText.compatibility.verifyTitle": "Avant l’installation, confirmez la prise en charge eSIM auprès du fabricant et vérifiez que l’appareil est débloqué opérateur.",
+
+  // Google Play purchases in the Android app (ANDROID_APP_PURCHASE_MODE=play_billing).
+  "appPurchase.playTitle": "Choisissez un forfait",
+  "appPurchase.playBody": "Dans l’app, chaque forfait s’achète sur sa propre page avec Google Play.",
+  "appPurchase.playCta": "Voir les forfaits",
+  "playBilling.priceLabel": "Prix sur Google Play",
+  "playBilling.buy": "Acheter avec Google Play",
+  "playBilling.loading": "Chargement du prix Google Play…",
+  "playBilling.unavailable": "Ce forfait ne peut pas être acheté dans l’app sur cet appareil pour le moment.",
+  "playBilling.working": "Confirmation de votre achat avec Google Play…",
+  "playBilling.pending": "Votre paiement est en attente. Votre eSIM est livrée dès que Google Play le confirme.",
+  "playBilling.cancelled": "L’achat n’a pas abouti. Vous n’avez pas été débité.",
+  "playBilling.review": "Votre achat est en cours de vérification. Vous recevrez l’eSIM, ou Google Play vous remboursera automatiquement.",
+  "playBilling.error": "Nous n’avons pas encore pu confirmer l’achat. Si vous avez été débité, vous recevrez l’eSIM ou Google Play vous remboursera automatiquement sous 3 jours. Contactez l’assistance avec votre numéro de commande Google Play si besoin.",
+  "playBilling.recoveredReady": "Nous avons trouvé un achat Google Play qui n’était pas terminé ; il est maintenant confirmé.",
+  "playBilling.recoveredOpen": "Ouvrir votre commande",
 };

@@ -93,4 +93,20 @@ export const enAndroid = {
   "appText.compatibility.unlockedBody": "A carrier lock can prevent another provider’s eSIM from working. Confirm the device is unlocked before setting up an eSIM.",
   "appText.compatibility.illustrativeNote": "Device families shown are illustrative examples only. Verify eSIM support directly with the device manufacturer before setting up an eSIM.",
   "appText.compatibility.verifyTitle": "Before installing, confirm eSIM support with the manufacturer and check that the device is carrier-unlocked.",
+
+  // Google Play purchases in the Android app (ANDROID_APP_PURCHASE_MODE=play_billing).
+  "appPurchase.playTitle": "Choose a plan",
+  "appPurchase.playBody": "In the app, each plan is bought on its own plan page with Google Play.",
+  "appPurchase.playCta": "Browse plans",
+  "playBilling.priceLabel": "Price on Google Play",
+  "playBilling.buy": "Buy with Google Play",
+  "playBilling.loading": "Loading the Google Play price…",
+  "playBilling.unavailable": "This plan can’t be bought in the app on this device right now.",
+  "playBilling.working": "Confirming your purchase with Google Play…",
+  "playBilling.pending": "Your payment is pending. Your eSIM is delivered as soon as Google Play confirms it.",
+  "playBilling.cancelled": "The purchase was not completed. You were not charged.",
+  "playBilling.review": "Your purchase is being checked. You get the eSIM, or Google Play refunds you automatically.",
+  "playBilling.error": "We couldn’t confirm the purchase yet. If you were charged, you get the eSIM or Google Play refunds you automatically within 3 days. Contact support with your Google Play order number if you need help.",
+  "playBilling.recoveredReady": "We found a Google Play purchase that wasn’t finished, and it is now confirmed.",
+  "playBilling.recoveredOpen": "Open your order",
 } as const;

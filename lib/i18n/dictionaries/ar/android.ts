@@ -86,4 +86,20 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appText.compatibility.unlockedBody": "قد يمنع قفل المشغّل عمل eSIM من مزوّد آخر. تأكد من أن الجهاز غير مقفل قبل إعداد eSIM.",
   "appText.compatibility.illustrativeNote": "عائلات الأجهزة المعروضة أمثلة توضيحية فقط. تحقق من دعم eSIM مباشرةً مع الشركة المصنّعة قبل إعداد eSIM.",
   "appText.compatibility.verifyTitle": "قبل التثبيت، تحقق من دعم eSIM مع الشركة المصنّعة ومن أن الجهاز غير مقفل على مشغّل.",
+
+  // Google Play purchases in the Android app (ANDROID_APP_PURCHASE_MODE=play_billing).
+  "appPurchase.playTitle": "اختر خطة",
+  "appPurchase.playBody": "في التطبيق، تُشترى كل خطة من صفحتها عبر Google Play.",
+  "appPurchase.playCta": "تصفح الخطط",
+  "playBilling.priceLabel": "السعر على Google Play",
+  "playBilling.buy": "الشراء عبر Google Play",
+  "playBilling.loading": "جارٍ تحميل سعر Google Play…",
+  "playBilling.unavailable": "لا يمكن شراء هذه الخطة في التطبيق على هذا الجهاز حاليًا.",
+  "playBilling.working": "جارٍ تأكيد عملية الشراء مع Google Play…",
+  "playBilling.pending": "دفعتك قيد الانتظار. يتم تسليم eSIM بمجرد أن يؤكدها Google Play.",
+  "playBilling.cancelled": "لم تكتمل عملية الشراء. لم يتم خصم أي مبلغ منك.",
+  "playBilling.review": "يجري التحقق من عملية الشراء. ستحصل على eSIM أو سيردّ Google Play المبلغ تلقائيًا.",
+  "playBilling.error": "لم نتمكن من تأكيد عملية الشراء بعد. إذا تم خصم المبلغ، ستحصل على eSIM أو سيردّ Google Play المبلغ تلقائيًا خلال 3 أيام. تواصل مع الدعم برقم طلب Google Play إذا احتجت إلى مساعدة.",
+  "playBilling.recoveredReady": "وجدنا عملية شراء عبر Google Play لم تكتمل، وقد تم تأكيدها الآن.",
+  "playBilling.recoveredOpen": "افتح طلبك",
 };

@@ -86,4 +86,20 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appText.compatibility.unlockedBody": "El bloqueo de operador puede impedir que funcione la eSIM de otro proveedor. Confirma que el dispositivo está desbloqueado antes de configurar una eSIM.",
   "appText.compatibility.illustrativeNote": "Las familias de dispositivos mostradas son solo ejemplos ilustrativos. Verifica la compatibilidad con eSIM directamente con el fabricante antes de configurar una eSIM.",
   "appText.compatibility.verifyTitle": "Antes de instalar, confirma la compatibilidad con eSIM con el fabricante y comprueba que el dispositivo no esté bloqueado por el operador.",
+
+  // Google Play purchases in the Android app (ANDROID_APP_PURCHASE_MODE=play_billing).
+  "appPurchase.playTitle": "Elige un plan",
+  "appPurchase.playBody": "En la app, cada plan se compra en su propia página con Google Play.",
+  "appPurchase.playCta": "Ver planes",
+  "playBilling.priceLabel": "Precio en Google Play",
+  "playBilling.buy": "Comprar con Google Play",
+  "playBilling.loading": "Cargando el precio de Google Play…",
+  "playBilling.unavailable": "Este plan no se puede comprar en la app en este dispositivo ahora mismo.",
+  "playBilling.working": "Confirmando tu compra con Google Play…",
+  "playBilling.pending": "Tu pago está pendiente. Tu eSIM se entrega en cuanto Google Play lo confirme.",
+  "playBilling.cancelled": "La compra no se completó. No se te ha cobrado.",
+  "playBilling.review": "Estamos revisando tu compra. Recibirás la eSIM o Google Play te reembolsará automáticamente.",
+  "playBilling.error": "Aún no pudimos confirmar la compra. Si se te cobró, recibirás la eSIM o Google Play te reembolsará automáticamente en 3 días. Contacta con soporte con tu número de pedido de Google Play si necesitas ayuda.",
+  "playBilling.recoveredReady": "Encontramos una compra de Google Play que no había terminado y ya está confirmada.",
+  "playBilling.recoveredOpen": "Abrir tu pedido",
 };

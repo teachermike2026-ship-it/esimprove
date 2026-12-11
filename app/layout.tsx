@@ -33,6 +33,7 @@ import {
   locales,
 } from "@/lib/i18n/config";
 import { DEFAULT_OG_IMAGE } from "@/lib/i18n/metadata";
+import { PlayBillingRecovery } from "@/components/play-billing-buy";
 
 // Every HTML response carries a per-request CSP nonce (proxy.ts → x-nonce) and
 // the locale header, so pages cannot be statically rendered or ISR-cached.
@@ -207,6 +208,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               dangerouslySetInnerHTML={{ __html: siteJsonLd }}
             />
           ) : null}
+          {/* Android app, play_billing only: finishes Google Play purchases that were
+              charged but not confirmed. Renders nothing in normal browsers. */}
+          {androidMode === "play_billing" ? <PlayBillingRecovery /> : null}
           <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
             {children}
           </SiteChrome>
