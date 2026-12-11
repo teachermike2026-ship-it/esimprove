@@ -171,7 +171,14 @@ function createPlayApi(options: PlayApiOptions): ((path: string, init?: RequestI
       ...init,
       headers: { authorization: `Bearer ${await accessToken()}`, ...(init.body ? { "content-type": "application/json" } : {}) },
     });
-    if (!response.ok) throw new PlayApiError(response.status, `Play Developer API returned ${response.status}`);
+    if (!response.ok) {
+      // Google's own reason (no secrets in it), shortened, to make failures diagnosable.
+      const reason = await response
+        .json()
+        .then((body: { error?: { message?: unknown } }) => (typeof body?.error?.message === "string" ? body.error.message : ""))
+        .catch(() => "");
+      throw new PlayApiError(response.status, `Play Developer API returned ${response.status}${reason ? `: ${reason.slice(0, 300)}` : ""}`);
+    }
     return response;
   }
 
@@ -285,6 +292,8 @@ export interface PlayCatalogClient {
   upsertOneTimeProducts(products: PlayOneTimeProduct[], regionsVersion: string): Promise<PlayOneTimeProduct[]>;
   /** Activates or deactivates up to 100 purchase options across products. */
   setPurchaseOptionStates(options: PlayPurchaseOptionRef[], state: "active" | "inactive"): Promise<void>;
+  /** Deletes up to 100 products. Permanent: a deleted product ID can never be used again. */
+  deleteOneTimeProducts?(productIds: string[]): Promise<void>;
 }
 
 export const PLAY_BATCH_LIMIT = 100;
@@ -357,6 +366,13 @@ export function createPlayCatalogClient(options: PlayApiOptions = {}): PlayCatal
         requests: refs.map((ref) => ({
           [key]: { packageName, productId: ref.productId, purchaseOptionId: ref.purchaseOptionId, latencyTolerance: TOLERANT },
         })),
+      });
+    },
+    async deleteOneTimeProducts(productIds) {
+      limit(productIds.length);
+      if (productIds.length === 0) return;
+      await post("/oneTimeProducts:batchDelete", {
+        requests: productIds.map((productId) => ({ packageName, productId, latencyTolerance: TOLERANT })),
       });
     },
   };

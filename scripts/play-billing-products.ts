@@ -3,6 +3,8 @@
  *
  *   npm run play:sync  -- [--apply] [--markup 15] [--limit 20] [--only esim_fr_3_30,...] [--deactivate-unlisted]
  *                         [--pricing cost --fee 0.30 --min-net 1.00]
+ *                         [--catalogue [file]] [--delete-unlisted [--delete-limit 10] [--delete-only]]
+ *   npm run play:select -- [--from-json plans.json] [--out lib/play-billing/play-catalogue.json] [--limit 1000]
  *   npm run play:check -- [--markup 15]
  *   npm run play:csv   -- --out play-products.csv [--markup 15] [--fx 1]   (legacy import format)
  *
@@ -14,6 +16,16 @@
  *        --limit N     only the first N changes (try a small batch first)
  *        --only a,b    only these product IDs
  *        --deactivate-unlisted  also deactivate products whose plan is no longer for sale
+ *        --catalogue [file]  only the product IDs in the Play catalogue file
+ *                      (default lib/play-billing/play-catalogue.json); other plans are left out
+ *        --delete-unlisted  with --catalogue: DELETE Play products that are not in it,
+ *                      before anything is created. PERMANENT: deleted IDs can never be reused.
+ *        --delete-limit N  delete at most N (a pilot)
+ *        --delete-only     only delete: create, re-price or activate nothing
+ *
+ * select Chooses the plans for the Play catalogue (lib/play-billing/selection.ts:
+ *        countries by tourist arrivals, all plans of each, up to --limit) and
+ *        writes their product IDs to the catalogue file. Changes nothing in Play.
  *
  * Plans are read from the database in DATABASE_URL (read-only SELECT; no
  * migration, no write), or from a JSON file with --from-json <file>
@@ -96,6 +108,24 @@ async function main(): Promise<void> {
       : undefined;
   if (costPricing) costBasedPriceCents(0, costPricing); // validates the fee before anything runs
   const options = { markupPercent: numberArg(args, "markup", 0), exchangeRate: numberArg(args, "fx", 1), costPricing };
+  const catalogueFile = typeof args.catalogue === "string" ? args.catalogue : "lib/play-billing/play-catalogue.json";
+
+  if (command === "select") {
+    const { selectPlayCatalogue, PLAY_CATALOGUE_LIMIT } = await import("@/lib/play-billing/selection");
+    const { playProductIdForSlug } = await import("@/lib/play-billing/products");
+    const plans = await loadPlans(args);
+    const selection = selectPlayCatalogue(plans, { limit: numberArg(args, "limit", PLAY_CATALOGUE_LIMIT) });
+    const productIds = selection.slugs.map((slug) => playProductIdForSlug(slug)).filter((id): id is string => id !== null);
+    const out = typeof args.out === "string" ? args.out : catalogueFile;
+    writeFileSync(
+      out,
+      JSON.stringify({ note: "Written by npm run play:select. See lib/play-billing/selection.ts.", count: productIds.length, productIds }, null, 2) + "\n",
+      "utf8",
+    );
+    console.log(JSON.stringify({ selected: productIds.length, stoppedAt: selection.stoppedAt, countries: selection.countries, regional: selection.regional }, null, 2));
+    console.log(`Wrote ${productIds.length} product IDs to ${out}.`);
+    return;
+  }
 
   if (command === "csv") {
     const out = typeof args.out === "string" ? args.out : "play-products.csv";
@@ -113,11 +143,25 @@ async function main(): Promise<void> {
     if (!client) throw new Error("Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON (the service account key) first.");
     const plans = await loadPlans(args);
     const existing = await client.listOneTimeProducts();
+    const useCatalogue = args.catalogue !== undefined;
+    if (args["delete-unlisted"] === true && !useCatalogue) throw new Error("--delete-unlisted needs --catalogue.");
+    const catalogue = useCatalogue
+      ? new Set((JSON.parse(readFileSync(catalogueFile, "utf8")) as { productIds: string[] }).productIds)
+      : undefined;
     const plan = planPlaySync(plans, existing, {
       markupPercent: options.markupPercent,
       costPricing,
       deactivateUnlisted: args["deactivate-unlisted"] === true,
+      catalogue,
+      deleteUnlisted: args["delete-unlisted"] === true,
     });
+    const toDeleteAll = plan.delete?.length ?? 0;
+    if (args["delete-limit"] !== undefined && plan.delete) plan.delete = plan.delete.slice(0, numberArg(args, "delete-limit", 0));
+    if (args["delete-only"] === true) {
+      plan.upserts = [];
+      plan.activate = [];
+      plan.deactivate = [];
+    }
     if (typeof args.only === "string") {
       const only = new Set(args.only.split(",").map((id) => id.trim()));
       plan.upserts = plan.upserts.filter((item) => only.has(item.productId));
@@ -143,6 +187,15 @@ async function main(): Promise<void> {
           toDeactivate: plan.deactivate.length,
           alreadyCorrect: plan.unchanged,
           skippedNoValidId: plan.skipped.length,
+          ...(catalogue
+            ? {
+                catalogueSize: catalogue.size,
+                plansNotInCatalogue: plan.notInCatalogue ?? 0,
+                productsNotInCatalogue: existing.filter((product) => !catalogue.has(product.productId)).length,
+                toDelete: plan.delete?.length ?? 0,
+                ...(toDeleteAll !== (plan.delete?.length ?? 0) ? { toDeleteWithoutLimit: toDeleteAll } : {}),
+              }
+            : {}),
           ...(costPricing
             ? {
                 pricing: `cost: (cost + ${(costPricing.minNetMinor / 100).toFixed(2)}) / (1 - ${costPricing.feeRate}), rounded up to .49/.99; taxes not included`,
@@ -167,6 +220,8 @@ async function main(): Promise<void> {
       );
     }
     if (plan.upserts.length > examples) console.log(`... and ${plan.upserts.length - examples} more.`);
+    for (const ref of (plan.delete ?? []).slice(0, examples)) console.log(["delete", ref.productId].join("\t"));
+    if ((plan.delete?.length ?? 0) > examples) console.log(`... and ${plan.delete!.length - examples} more to delete.`);
     if (args.apply !== true) {
       console.log("Dry run: nothing was changed in Google Play. Add --apply to make these changes.");
       return;

@@ -116,6 +116,10 @@ export interface PlaySyncPlan {
   skipped: string[];
   /** With cost pricing: plan slugs left out because they have no supplier cost. */
   missingCost?: string[];
+  /** With a catalogue: published plans left out because they are not in it. */
+  notInCatalogue?: number;
+  /** With a catalogue and deleteUnlisted: products to delete (deactivated first). Permanent. */
+  delete?: PlayPurchaseOptionRef[];
 }
 
 export interface PlaySyncOptions {
@@ -124,6 +128,10 @@ export interface PlaySyncOptions {
   costPricing?: CostPricing;
   /** Also deactivate products for archived or removed plans. Default false. */
   deactivateUnlisted?: boolean;
+  /** Only these product IDs are synced (the Play catalogue); other plans are left out. */
+  catalogue?: ReadonlySet<string>;
+  /** With catalogue: DELETE products that are not in it. Permanent; IDs cannot be reused. */
+  deleteUnlisted?: boolean;
 }
 
 export function planPlaySync(
@@ -143,6 +151,10 @@ export function planPlaySync(
       continue;
     }
     if (forSale.has(productId)) continue;
+    if (options.catalogue && !options.catalogue.has(productId)) {
+      result.notInCatalogue = (result.notInCatalogue ?? 0) + 1;
+      continue;
+    }
     forSale.add(productId);
     const micros = playPriceMicrosForPlan(plan, { markupPercent: options.markupPercent, costPricing: options.costPricing });
     if (micros === null) {
@@ -172,6 +184,13 @@ export function planPlaySync(
     result.unchanged += 1;
   }
 
+  if (options.catalogue && options.deleteUnlisted) {
+    result.delete = products
+      .filter((product) => !options.catalogue!.has(product.productId))
+      .map((product) => ({ productId: product.productId, purchaseOptionId: sellingOption(product)?.purchaseOptionId ?? BUY_OPTION_ID }))
+      .sort((a, b) => a.productId.localeCompare(b.productId));
+  }
+
   if (options.deactivateUnlisted) {
     for (const product of products) {
       if (forSale.has(product.productId)) continue;
@@ -193,13 +212,15 @@ export interface PlaySyncReport {
   updated: number;
   activated: number;
   deactivated: number;
+  /** Present only when products were deleted. */
+  deleted?: number;
   failed: { productId: string; error: string }[];
 }
 
 interface ApplyDeps {
   client: Pick<
     import("@/lib/play-billing/google-api").PlayCatalogClient,
-    "packageName" | "convertRegionPrices" | "upsertOneTimeProducts" | "setPurchaseOptionStates"
+    "packageName" | "convertRegionPrices" | "upsertOneTimeProducts" | "setPurchaseOptionStates" | "deleteOneTimeProducts"
   >;
   existing: ReadonlyMap<string, PlayOneTimeProduct>;
   log?: (line: string) => void;
@@ -238,6 +259,26 @@ export async function applyPlaySync(plan: PlaySyncPlan, deps: ApplyDeps): Promis
   const report: PlaySyncReport = { created: 0, updated: 0, activated: 0, deactivated: 0, failed: [] };
   const conversions = new Map<number, PlayPriceConversion>();
   const toActivate: PlayPurchaseOptionRef[] = [...plan.activate];
+
+  // Deletions first: they free catalogue slots for the products created below.
+  for (const batch of chunk(plan.delete ?? [], 100)) {
+    try {
+      const remove = deps.client.deleteOneTimeProducts;
+      if (!remove) throw new Error("This Play client cannot delete products");
+      // Deactivate first, then delete. Deactivating an inactive option is harmless.
+      await withRetry("deactivate before delete", () => deps.client.setPurchaseOptionStates(batch, "inactive"), deps).catch(() => undefined);
+      await withRetry("delete products", () => remove.call(deps.client, batch.map((ref) => ref.productId)), deps);
+      report.deleted = (report.deleted ?? 0) + batch.length;
+      log(`Deleted ${batch.length} products (${report.deleted} so far).`);
+    } catch (error) {
+      for (const ref of batch) report.failed.push({ productId: ref.productId, error: error instanceof Error ? error.message : String(error) });
+    }
+    await pause();
+  }
+  if ((plan.delete?.length ?? 0) > 0 && report.failed.length > 0) {
+    log("Some deletions failed: nothing is created, so the catalogue never goes over the limit. Fix and run again.");
+    return report;
+  }
 
   for (const batch of chunk(plan.upserts, 100)) {
     // Google's regions version must be the same for the whole batch: group by it.
