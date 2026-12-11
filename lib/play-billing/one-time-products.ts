@@ -1,4 +1,4 @@
-import { expectedPlayPriceMicros, playDescription, playTitle, type CatalogPlan, type PlayCatalogProduct } from "@/lib/play-billing/catalog";
+import { playDescription, playPriceMicrosForPlan, playTitle, type CatalogPlan, type CostPricing, type PlayCatalogProduct } from "@/lib/play-billing/catalog";
 import type {
   PlayMoney,
   PlayOneTimeProduct,
@@ -114,10 +114,14 @@ export interface PlaySyncPlan {
   unchanged: number;
   /** Plan slugs that cannot become a Play product ID. */
   skipped: string[];
+  /** With cost pricing: plan slugs left out because they have no supplier cost. */
+  missingCost?: string[];
 }
 
 export interface PlaySyncOptions {
   markupPercent?: number;
+  /** Price from the supplier cost so each sale nets at least the minimum after Google's fee. */
+  costPricing?: CostPricing;
   /** Also deactivate products for archived or removed plans. Default false. */
   deactivateUnlisted?: boolean;
 }
@@ -140,7 +144,12 @@ export function planPlaySync(
     }
     if (forSale.has(productId)) continue;
     forSale.add(productId);
-    const usdCents = expectedPlayPriceMicros(plan.priceMinor, { markupPercent: options.markupPercent }) / 10_000;
+    const micros = playPriceMicrosForPlan(plan, { markupPercent: options.markupPercent, costPricing: options.costPricing });
+    if (micros === null) {
+      (result.missingCost ??= []).push(plan.slug);
+      continue;
+    }
+    const usdCents = micros / 10_000;
     const existing = byId.get(productId);
     if (!existing) {
       result.upserts.push({ plan, productId, usdCents, reason: "missing" });

@@ -2,6 +2,7 @@
  * Google Play products for the Android app.
  *
  *   npm run play:sync  -- [--apply] [--markup 15] [--limit 20] [--only esim_fr_3_30,...] [--deactivate-unlisted]
+ *                         [--pricing cost --fee 0.30 --min-net 1.00]
  *   npm run play:check -- [--markup 15]
  *   npm run play:csv   -- --out play-products.csv [--markup 15] [--fx 1]   (legacy import format)
  *
@@ -21,6 +22,12 @@
  * with the service account in GOOGLE_PLAY_SERVICE_ACCOUNT_JSON (read-only list).
  *
  * --markup  percentage added to the site price for Play (default 0)
+ * --pricing cost   price from the supplier cost instead of the site price:
+ *           (cost + min-net) / (1 - fee), rounded up to .49 or .99.
+ *           --fee     Google's service fee, 0.15 (default; needs the reduced-fee
+ *                     programme enrolment) or 0.30. "15" / "30" also work.
+ *           --min-net minimum profit per sale after the fee, in USD (default 1.00).
+ *           Taxes (VAT/GST) and withholding taxes are not included.
  * --fx      multiplier from the site currency (USD) to the Play default currency (default 1)
  *
  * `check` exits with code 1 when anything differs, so it can run in a schedule.
@@ -67,7 +74,7 @@ async function loadPlans(args: Args): Promise<CatalogPlan[]> {
   const handle = await createDatabase({ connectionString: url });
   try {
     return await handle.db
-      .select({ slug: plans.slug, name: plans.name, priceMinor: plans.priceMinor, currency: plans.currency, status: plans.status })
+      .select({ slug: plans.slug, name: plans.name, priceMinor: plans.priceMinor, currency: plans.currency, status: plans.status, costMinor: plans.costMinor })
       .from(plans)
       .where(eq(plans.isDemo, false));
   } finally {
@@ -78,7 +85,17 @@ async function loadPlans(args: Args): Promise<CatalogPlan[]> {
 async function main(): Promise<void> {
   const { command, args } = parseArgs(process.argv.slice(2));
   const { buildPlayProductsCsv, comparePlayCatalog } = await import("@/lib/play-billing/catalog");
-  const options = { markupPercent: numberArg(args, "markup", 0), exchangeRate: numberArg(args, "fx", 1) };
+  const { DEFAULT_PLAY_FEE_RATE, DEFAULT_PLAY_MIN_NET_MINOR, costBasedPriceCents, netAfterPlayFeeCents } = await import("@/lib/play-billing/catalog");
+  const pricing = typeof args.pricing === "string" ? args.pricing : "site";
+  if (pricing !== "site" && pricing !== "cost") throw new Error("--pricing must be site or cost.");
+  const feeArg = numberArg(args, "fee", DEFAULT_PLAY_FEE_RATE);
+  const feeRate = feeArg > 1 ? feeArg / 100 : feeArg;
+  const costPricing =
+    pricing === "cost"
+      ? { feeRate, minNetMinor: Math.round(numberArg(args, "min-net", DEFAULT_PLAY_MIN_NET_MINOR / 100) * 100) }
+      : undefined;
+  if (costPricing) costBasedPriceCents(0, costPricing); // validates the fee before anything runs
+  const options = { markupPercent: numberArg(args, "markup", 0), exchangeRate: numberArg(args, "fx", 1), costPricing };
 
   if (command === "csv") {
     const out = typeof args.out === "string" ? args.out : "play-products.csv";
@@ -98,6 +115,7 @@ async function main(): Promise<void> {
     const existing = await client.listOneTimeProducts();
     const plan = planPlaySync(plans, existing, {
       markupPercent: options.markupPercent,
+      costPricing,
       deactivateUnlisted: args["deactivate-unlisted"] === true,
     });
     if (typeof args.only === "string") {
@@ -125,15 +143,30 @@ async function main(): Promise<void> {
           toDeactivate: plan.deactivate.length,
           alreadyCorrect: plan.unchanged,
           skippedNoValidId: plan.skipped.length,
+          ...(costPricing
+            ? {
+                pricing: `cost: (cost + ${(costPricing.minNetMinor / 100).toFixed(2)}) / (1 - ${costPricing.feeRate}), rounded up to .49/.99; taxes not included`,
+                skippedNoCost: plan.missingCost?.length ?? 0,
+              }
+            : {}),
         },
         null,
         2,
       ),
     );
-    for (const item of plan.upserts.slice(0, 20)) {
-      console.log([item.reason, item.productId, "USD " + (item.usdCents / 100).toFixed(2), item.plan.name].join("\t"));
+    const examples = numberArg(args, "examples", 20);
+    const usd = (cents: number) => "USD " + (cents / 100).toFixed(2);
+    if (costPricing) console.log(["reason", "productId", "cost", "website", "play", "net after fee", "name"].join("\t"));
+    for (const item of plan.upserts.slice(0, examples)) {
+      const cost = item.plan.costMinor;
+      console.log(
+        (costPricing && typeof cost === "number"
+          ? [item.reason, item.productId, usd(cost), usd(item.plan.priceMinor), usd(item.usdCents), usd(netAfterPlayFeeCents(item.usdCents, cost, costPricing.feeRate)), item.plan.name]
+          : [item.reason, item.productId, usd(item.usdCents), item.plan.name]
+        ).join("\t"),
+      );
     }
-    if (plan.upserts.length > 20) console.log(`... and ${plan.upserts.length - 20} more.`);
+    if (plan.upserts.length > examples) console.log(`... and ${plan.upserts.length - examples} more.`);
     if (args.apply !== true) {
       console.log("Dry run: nothing was changed in Google Play. Add --apply to make these changes.");
       return;
