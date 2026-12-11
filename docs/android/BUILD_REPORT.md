@@ -4,6 +4,60 @@ Status labels: **completed and verified**, **completed but unverified**, **block
 Nothing was pushed, merged or deployed. No production, Netlify, DNS, database or secret was
 touched; no `.env` file was read; no real payment, supplier or email call was made.
 
+# Update 2026-12-11: version 1.0.1 (versionCode 2): splash, icons, app wording
+
+Same package `esimprove.app`, same upload key. Nothing merged, deployed or uploaded to Play.
+
+## Android: splash screen and icons — completed; on-device look unverified
+
+Cause of the old "light square on a dark background": the app theme was
+`Theme.Translucent.NoTitleBar` with no `windowSplashScreen*` attributes, so Android 12+ drew its
+default system splash (dark in dark mode) with the adaptive launcher icon, whose white layer showed
+as a light square/circle, before Chrome's own white splash appeared.
+
+- `AndroidManifest.xml`: application theme is now `@style/LauncherTheme`.
+- `res/values/styles.xml` (new): `LauncherTheme`, same parent as before (no change below Android 12).
+- `res/values-v31/styles.xml` (new): splash background `@color/backgroundColor` (#FFFFFF), splash
+  icon `@drawable/splash_icon`, white status and navigation bars with dark icons.
+- `drawable-*/splash_icon.png` (new): transparent logo for the Android 12+ splash (288dp canvas,
+  logo inside the 192dp circle).
+- `drawable-*/splash.png`: regenerated transparent and centred (was an opaque white 1200px square);
+  Chrome's TWA splash draws it on the white `backgroundColor`.
+- Adaptive icon (`mipmap-anydpi-v26/ic_launcher.xml`): white `ic_launcher_background` colour + new
+  transparent `ic_launcher_foreground` (logo inside the 66dp safe zone) + monochrome layer for
+  themed icons. The unused `ic_maskable.png` files were removed. Legacy `ic_launcher.png`
+  (Android 7.x only) unchanged.
+- Theme, status bar, navigation bar, TWA `themeColor`/`navigationColor`/`backgroundColor`: all #FFFFFF.
+- Version: `build.gradle` versionCode 2 / versionName 1.0.1; `twa-manifest.json` updated to match and
+  `manifest-checksum.txt` recomputed (SHA-1 of the LF manifest) so Bubblewrap stays consistent.
+- Before/after picture: `docs/android/images/splash-before-after-1.0.1.png`. It is a **simulation
+  rendered from the old and new image files**, not a screenshot from a phone.
+
+Build: `gradlew bundleRelease assembleDebug` with JDK 17 — BUILD SUCCESSFUL. bundletool on the
+bundle: package `esimprove.app`, versionCode 2, versionName 1.0.1, `LauncherTheme` with the v31
+splash values present. Signing: by the owner in their own terminal with `jarsigner` (passwords typed
+by the owner, never seen or stored). Output kept outside the repo in `E:\android-dev\release\1.0.1-vc2\`.
+
+Unverified: how the splash and icon look on a real device (needs 1.0.1 installed from the testing
+track); Play acceptance of the release.
+
+## Website, app mode only — completed and verified by tests
+
+- Home page in the app: the "Your eSIMs" hub is removed; the page starts with the normal hero.
+  Browser visitors: no change (the hub never rendered for them).
+- Neutral wording in the app (`components/app-text.tsx` + rules in `app/android-app.css` scoped to
+  `html[data-app-purchase="website_only"]`). Both texts are in the HTML; browsers show the original,
+  the app shows the neutral variant, swapped by CSS before first paint. JSON-LD keeps the originals.
+  Strings in en/es/fr/ar (`appText.*` in the android dictionaries).
+- Lines hidden in the app (`data-app-purchase-ui`): "guest checkout" on the register page, the
+  "Simple, transparent checkout" card on the about page, "How do I buy an eSIM?" in the legal FAQ.
+- Compatibility disclaimer box: one column on phone width with more padding, in both modes.
+
+Tests: two checks in `tests/android-app-purchase-mode.test.tsx` updated because the hub was removed
+(key-count threshold 17 → 6; the non-hiding CSS rule must now be app-scoped instead of `.app-hub`).
+New `tests/android-app-wording.test.tsx`. Full suite 698 passed / 21 skipped; one file
+(`phase4-analytics`) timed out under load and passed 21/21 when rerun alone. `tsc` and `eslint` clean.
+
 # Update 2026-12-09: consumption-only app, store materials
 
 ## A. What changed and why

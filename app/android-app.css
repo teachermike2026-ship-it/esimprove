@@ -25,51 +25,15 @@ html[data-app-purchase="whop_only"] [data-app-purchase-guard] {
   display: none !important;
 }
 
-/* After-purchase shortcuts on the home page (rendered only inside the app). */
-.app-hub {
-  /* The home page's <main> has no side padding on phones (full-bleed hero). */
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--container);
-  margin: 0 auto 1.5rem;
-  padding: 1.25rem 1rem 0;
+/*
+ * Neutral wording inside the app (components/app-text.tsx): hide the website
+ * text and show the app variant. Outside the app the app variant keeps its
+ * `hidden` attribute and the website text shows as before.
+ */
+html[data-app-purchase="website_only"] [data-app-web-text] {
+  display: none !important;
 }
 
-.app-hub h2 {
-  font-size: 1.15rem;
-  margin: 0 0 0.75rem;
-}
-
-.app-hub-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 0.75rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.app-hub-link {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-height: 48px;
-  height: 100%;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--ink);
-  text-decoration: none;
-  box-shadow: var(--shadow-sm);
-}
-
-.app-hub-link span {
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-}
-
-.app-hub-link:focus-visible {
-  outline: 3px solid var(--teal-500);
-  outline-offset: 2px;
+html[data-app-purchase="website_only"] [data-app-text][hidden] {
+  display: inline !important;
 }

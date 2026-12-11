@@ -18,6 +18,7 @@ import { capturePostHogEvent, setPostHogConsent } from "@/lib/observability/post
 import { minimizedReferrer, attributionReferrer } from "@/lib/referrer";
 import { splitLocalePath } from "@/lib/i18n/config";
 import { useI18n } from "@/components/i18n-provider";
+import { AppText } from "@/components/app-text";
 
 const CONSENT_ACTIONS = new Set<ConsentAction>([
   "accept_all",
@@ -494,7 +495,9 @@ function ConsentPreferencesDialog({
         <div className="consent-category">
           <div>
             <h3>{t("consent.necessary")}</h3>
-            <p className="small muted">{t("consent.necessaryBody")}</p>
+            <p className="small muted">
+              <AppText web={t("consent.necessaryBody")} app={t("appText.consent.necessaryBody")} />
+            </p>
           </div>
           <label className="consent-switch">
             <input

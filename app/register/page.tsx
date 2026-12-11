@@ -41,7 +41,7 @@ export default async function RegisterPage({
           <li>
             <UserIcon className="inline-icon" /> {t("auth.verifyEmail")}
           </li>
-          <li>
+          <li data-app-purchase-ui="">
             <UserIcon className="inline-icon" /> {t("auth.guestCheckout")}
           </li>
         </ul>

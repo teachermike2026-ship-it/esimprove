@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    App theme. Same translucent base as Bubblewrap's default (so the launcher activity hands
+    over to Chrome without drawing its own window); values-v31 adds the Android 12+ system
+    splash settings so that splash matches the white Trusted Web Activity splash.
+-->
+<resources>
+    <style name="LauncherTheme" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>

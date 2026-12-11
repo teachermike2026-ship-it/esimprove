@@ -30,6 +30,7 @@ import {
   ShieldIcon,
   SignalIcon,
 } from "@/components/icons";
+import { AppText } from "@/components/app-text";
 
 export async function generateMetadata({
   params,
@@ -100,9 +101,18 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
     "QR or manual activation": t("catalog.featureQr"),
     "Install before travel": t("catalog.featureInstall"),
   };
-  const features = demo
-    ? [t("demo.featureLocal"), t("demo.featureNoSupplier"), t("demo.featureNoPayment")]
-    : [...plan.features.map((f) => knownFeatureKeys[f] ?? f), t("catalog.installIncluded")];
+  // `app`: neutral variant shown inside the Android app (the supplier writes
+  // "Activate within N days of purchase"; the app says "of the order date").
+  const activateWithinApp = (feature: string) => {
+    const match = /^Activate within (\d+) days of purchase$/.exec(feature);
+    return match ? t("appText.catalog.activateWithin", { days: Number(match[1]) }) : null;
+  };
+  const features: Array<{ web: string; app: string | null }> = demo
+    ? [t("demo.featureLocal"), t("demo.featureNoSupplier"), t("demo.featureNoPayment")].map((web) => ({ web, app: null }))
+    : [
+        ...plan.features.map((f) => ({ web: knownFeatureKeys[f] ?? f, app: activateWithinApp(f) })),
+        { web: t("catalog.installIncluded"), app: t("appText.catalog.installIncluded") },
+      ];
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -130,7 +140,8 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
   };
 
   // Plan FAQs built from verifiable plan data only — no fabricated claims.
-  const planFaqs: Array<{ question: string; answer: string }> = [];
+  // `appQuestion` / `appAnswer`: neutral variants shown inside the Android app (the JSON-LD keeps the originals).
+  const planFaqs: Array<{ question: string; answer: string; appQuestion?: string; appAnswer?: string }> = [];
   if (!demo) {
     // Data FAQ
     const unlimitedFeature = plan.features.find((f) => f.startsWith("Unlimited data"));
@@ -160,8 +171,16 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
     let validityAnswer = `This plan is valid for ${plan.validityDays} days`;
     if (activationStartFeature) validityAnswer += `. ${activationStartFeature}.`;
     else validityAnswer += ".";
+    const validityBase = validityAnswer;
     if (activationWindowFeature) validityAnswer += ` ${activationWindowFeature}.`;
-    planFaqs.push({ question: t("plan.faqValidityQ"), answer: validityAnswer });
+    planFaqs.push({
+      question: t("plan.faqValidityQ"),
+      answer: validityAnswer,
+      appAnswer:
+        activationWindowFeature && /days of purchase/.test(activationWindowFeature)
+          ? `${validityBase} ${activationWindowFeature.replace("days of purchase", "days of the order date")}.`
+          : undefined,
+    });
 
     // Coverage FAQ
     if (plan.coverageSummary) {
@@ -172,7 +191,12 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
     }
 
     // Activation FAQ
-    planFaqs.push({ question: t("plan.faqActivationQ"), answer: t("plan.faqActivationA") });
+    planFaqs.push({
+      question: t("plan.faqActivationQ"),
+      answer: t("plan.faqActivationA"),
+      appQuestion: t("appText.plan.faqActivationQ"),
+      appAnswer: t("appText.plan.faqActivationA"),
+    });
   }
 
   // Offer availability mirrors checkout: "InStock" only when the supplier can
@@ -327,7 +351,9 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             ) : (
               <div className="callout">
                 <ShieldIcon className="inline-icon" />
-                <p>{t("catalog.coverageNote")}</p>
+                <p>
+                  <AppText web={t("catalog.coverageNote")} app={t("appText.catalog.coverageNote")} />
+                </p>
               </div>
             )}
           </section>
@@ -336,8 +362,9 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             <h2 id="plan-included">{t("catalog.includesTitle")}</h2>
             <ul className="check-list">
               {features.map((feature) => (
-                <li key={feature}>
-                  <CheckIcon className="inline-icon" /> {feature}
+                <li key={feature.web}>
+                  <CheckIcon className="inline-icon" />{" "}
+                  {feature.app ? <AppText web={feature.web} app={feature.app} /> : feature.web}
                 </li>
               ))}
             </ul>
@@ -382,10 +409,10 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             <section className="card form" aria-labelledby="plan-faqs">
               <h2 id="plan-faqs">{t("plan.faqTitle")}</h2>
               <dl className="faq-list">
-                {planFaqs.map(({ question, answer }) => (
+                {planFaqs.map(({ question, answer, appQuestion, appAnswer }) => (
                   <div key={question}>
-                    <dt className="faq-question">{question}</dt>
-                    <dd className="faq-answer muted small">{answer}</dd>
+                    <dt className="faq-question">{appQuestion ? <AppText web={question} app={appQuestion} /> : question}</dt>
+                    <dd className="faq-answer muted small">{appAnswer ? <AppText web={answer} app={appAnswer} /> : answer}</dd>
                   </div>
                 ))}
               </dl>

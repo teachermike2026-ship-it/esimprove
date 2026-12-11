@@ -13,7 +13,8 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-const items = [
+// `appHidden`: not shown inside the Android app, where nothing can be bought.
+const items: Array<{ question: string; answer: string; appHidden?: boolean }> = [
   {
     question: "Are the legal documents current?",
     answer:
@@ -26,6 +27,7 @@ const items = [
   },
   {
     question: "How do I buy an eSIM?",
+    appHidden: true,
     answer:
       "Browse the catalogue, choose a plan for your destination, and complete checkout. Your installation details become available in your account and by the contact email used for the order once the order is fulfilled.",
   },
@@ -63,7 +65,11 @@ export default async function LegalFaqPage() {
 
       <article className="card form prose legal-body">
         {items.map((item) => (
-          <section key={item.question} aria-labelledby={item.question.replace(/\W+/g, "-")}>
+          <section
+            key={item.question}
+            aria-labelledby={item.question.replace(/\W+/g, "-")}
+            data-app-purchase-ui={item.appHidden ? "" : undefined}
+          >
             <h2 id={item.question.replace(/\W+/g, "-")}>{item.question}</h2>
             <p>{item.answer}</p>
           </section>

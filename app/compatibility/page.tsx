@@ -4,6 +4,7 @@ import { CompatibilityChecker } from "@/components/compatibility-checker";
 import { ArrowRight, QrIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { AppText } from "@/components/app-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -26,9 +27,11 @@ export default async function CompatibilityPage() {
         </div>
       </div>
       <CompatibilityChecker />
-      <div className="callout callout-warning" style={{ marginTop: "1rem" }}>
-        <p className="small">{t("compatibility.illustrativeNote")}</p>
-        <p className="small muted" style={{ marginTop: "0.5rem" }}>{t("compatibility.lastChecked")}</p>
+      <div className="callout callout-warning compat-disclaimer">
+        <p className="small">
+          <AppText web={t("compatibility.illustrativeNote")} app={t("appText.compatibility.illustrativeNote")} />
+        </p>
+        <p className="small muted">{t("compatibility.lastChecked")}</p>
       </div>
       <section className="section" aria-labelledby="compat-more">
         <div className="section-heading">
@@ -46,7 +49,9 @@ export default async function CompatibilityPage() {
           </article>
           <article className="card form">
             <h3>{t("compatibility.unlockedTitle")}</h3>
-            <p className="muted small">{t("compatibility.unlockedBody")}</p>
+            <p className="muted small">
+              <AppText web={t("compatibility.unlockedBody")} app={t("appText.compatibility.unlockedBody")} />
+            </p>
           </article>
           <article className="card form">
             <h3>{t("compatibility.guideTitle")}</h3>

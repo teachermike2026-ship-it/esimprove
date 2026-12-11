@@ -244,7 +244,8 @@ describe("neutral notice in every language", () => {
   it("has every new string translated in all four languages", () => {
     const en = getDictionary("en");
     const keys = Object.keys(en).filter((k) => k.startsWith("appPurchase.") || k.startsWith("appHub."));
-    expect(keys.length).toBeGreaterThanOrEqual(17);
+    // 5 appPurchase strings + appHub.findOrder (the hub itself was removed; the notice keeps that label).
+    expect(keys.length).toBeGreaterThanOrEqual(6);
     for (const { locale } of LOCALES.slice(1)) {
       const dict = getDictionary(locale);
       for (const key of keys) {
@@ -267,7 +268,8 @@ describe("app-only CSS", () => {
         if (/display:\s*none/.test(body)) {
           expect(selector, selector).toMatch(/^html\[data-app-purchase="(?:website_only|whop_only)"\] /);
         } else {
-          expect(selector, selector).toMatch(/^\.app-hub/);
+          // Non-hiding rules (the app wording swap) must be scoped to the app attribute too.
+          expect(selector, selector).toMatch(/^html\[data-app-purchase="website_only"\] /);
         }
       }
     }

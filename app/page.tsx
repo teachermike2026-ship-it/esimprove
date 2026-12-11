@@ -38,6 +38,7 @@ import {
   PlaneIcon,
   HeadsetIcon,
 } from "@/components/icons";
+import { AppText } from "@/components/app-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -216,9 +217,12 @@ export default async function HomePage() {
     ]),
   );
 
+  // Answers 3, 5, 6 and 10 mention buying or paying; inside the Android app they show a neutral variant.
+  const faqAppAnswers = new Set([3, 5, 6, 10]);
   const faqItems = Array.from({ length: 10 }, (_, index) => ({
     question: t(`faq.q${index + 1}`),
     answer: t(`faq.a${index + 1}`),
+    appAnswer: faqAppAnswers.has(index + 1) ? t(`appText.faq.a${index + 1}`) : null,
   }));
 
   return (
@@ -527,7 +531,7 @@ export default async function HomePage() {
                   <span>{item.question}</span>
                   <span className="es-faq-plus" aria-hidden="true" />
                 </summary>
-                <p>{item.answer}</p>
+                <p>{item.appAnswer ? <AppText web={item.answer} app={item.appAnswer} /> : item.answer}</p>
               </details>
             ))}
           </div>

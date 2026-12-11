@@ -7,6 +7,7 @@ import {
 } from "@/lib/compatibility";
 import { AlertIcon, CheckIcon, QrIcon } from "@/components/icons";
 import { useI18n } from "@/components/i18n-provider";
+import { AppText } from "@/components/app-text";
 
 export function CompatibilityChecker() {
   const { t } = useI18n();
@@ -96,7 +97,9 @@ export function CompatibilityChecker() {
             <p>{result.note}</p>
             <div className="callout callout-warning">
               <AlertIcon className="inline-icon" />
-              <p>{t("compatibility.verifyTitle")}</p>
+              <p>
+                <AppText web={t("compatibility.verifyTitle")} app={t("appText.compatibility.verifyTitle")} />
+              </p>
             </div>
           </>
         ) : (
