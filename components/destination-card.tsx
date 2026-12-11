@@ -37,7 +37,7 @@ export async function DestinationCard({ destination }: { destination: Destinatio
           <div className="destination-card-footer">
             <span>{t("catalog.destinationPlanCount", { count: destination.planCount })}</span>
             {destination.fromPriceMinor !== null ? (
-              <span dir="ltr">
+              <span dir="ltr" data-app-price="">
                 {t("catalog.fromPrice", {
                   price: formatMoney(destination.fromPriceMinor, "USD"),
                 })}

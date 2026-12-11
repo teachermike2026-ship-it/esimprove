@@ -219,7 +219,7 @@ export async function EditorialArticlePage({ article }: { article: EditorialArti
                     {t("blog.shopCta", { country: shop.country })}
                   </Link>
                   {shop.facts ? (
-                    <span className="blog-answer-shop-meta">
+                    <span className="blog-answer-shop-meta" data-app-price="">
                       {t("blog.shopFrom", {
                         count: shop.facts.planCount,
                         price: formatMoney(shop.facts.fromPriceMinor, shop.facts.currency),

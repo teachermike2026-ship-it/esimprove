@@ -246,10 +246,13 @@ export default async function HomePage() {
               </span>
             </h1>
             <p className="es-hero-lead">
-              {t("home.hero.lead", {
-                destinations: destinationCount,
-                regions: regionCount,
-              })}
+              <AppText
+                web={t("home.hero.lead", {
+                  destinations: destinationCount,
+                  regions: regionCount,
+                })}
+                app={t("appCatalogue.home.lead")}
+              />
             </p>
             <ul className="es-hero-checks">
               <li>
@@ -258,13 +261,13 @@ export default async function HomePage() {
                 </span>
                 {t("home.hero.benefitInstant")}
               </li>
-              <li>
+              <li data-app-price="">
                 <span className="es-check-mark">
                   <CheckIcon />
                 </span>
                 {t("home.explorer.destinationsCount", { count: destinationCount })}
               </li>
-              <li>
+              <li data-app-price="">
                 <span className="es-check-mark">
                   <CheckIcon />
                 </span>
@@ -274,7 +277,7 @@ export default async function HomePage() {
             <DestinationSearch id="hero-search" suggestions={searchSuggestions} />
           </div>
 
-          <div className="es-hero-visual">
+          <div className="es-hero-visual" data-app-price="">
             <PhoneShowcase
               destinations={phoneDestinations}
               regions={phoneRegions}
@@ -321,7 +324,7 @@ export default async function HomePage() {
                 <small>{t("home.trust.setupText")}</small>
               </span>
             </li>
-            <li>
+            <li data-app-price="">
               <GlobeIcon />
               <span>
                 <strong>{t("home.explorer.destinationsCount", { count: destinationCount })}</strong>
@@ -335,7 +338,7 @@ export default async function HomePage() {
                 <small>{t("home.trust.paymentText")}</small>
               </span>
             </li>
-            <li>
+            <li data-app-price="">
               <SignalIcon />
               <span>
                 <strong>{t("home.explorer.planOptions", { count: planCount })}</strong>
@@ -371,10 +374,13 @@ export default async function HomePage() {
             <article className="es-feature-card">
               <h3>{t("home.features.globalTitle")}</h3>
               <p>
-                {t("home.features.globalBody", {
-                  destinations: destinationCount,
-                  regions: regionCount,
-                })}
+                <AppText
+                  web={t("home.features.globalBody", {
+                    destinations: destinationCount,
+                    regions: regionCount,
+                  })}
+                  app={t("appCatalogue.home.globalBody")}
+                />
               </p>
               <div className="es-flag-cloud" aria-hidden="true">
                 {flagDestinations.map((destination) => (
@@ -407,7 +413,7 @@ export default async function HomePage() {
                       </strong>
                       <small>{plan.destinationName}</small>
                     </span>
-                    <strong className="es-plan-option-price" dir="ltr">
+                    <strong className="es-plan-option-price" dir="ltr" data-app-price="">
                       {formatMoney(plan.priceMinor, plan.currency)}
                     </strong>
                   </Link>

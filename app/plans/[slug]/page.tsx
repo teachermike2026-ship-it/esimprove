@@ -439,7 +439,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 <span className="badge badge-demo">{t("demo.badge")}</span>
               </p>
             ) : null}
-            <div className="price-block" style={{ marginTop: "0.7rem" }}>
+            <div className="price-block" style={{ marginTop: "0.7rem" }} data-app-price="">
               <span className="price" dir="ltr">
                 {formatMoney(plan.priceMinor, plan.currency)}
               </span>
@@ -538,7 +538,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                   </div>
                 </div>
                 <div className="plan-card-bottom">
-                  <span className="price" dir="ltr">
+                  <span className="price" dir="ltr" data-app-price="">
                     {formatMoney(item.priceMinor, item.currency)}
                   </span>
                   <Link className="button button-ghost button-small" href={href(`/plans/${item.slug}`)}>

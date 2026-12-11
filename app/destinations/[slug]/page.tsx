@@ -99,7 +99,8 @@ export default async function DestinationPage({
 
   // Answers are generated only from catalog facts shown on this page.
   // `appA`: neutral variant shown inside the Android app instead of `a` (the JSON-LD keeps `a`).
-  const faq: Array<{ q: string; a: string; appA?: string; device?: boolean }> = [];
+  // `price`: the answer states prices, so the app hides the whole item (data-app-price).
+  const faq: Array<{ q: string; a: string; appA?: string; device?: boolean; price?: boolean }> = [];
   if (facts) {
     faq.push({
       q: t("dest.faqPriceQ", { country }),
@@ -115,6 +116,7 @@ export default async function DestinationPage({
         price: money(facts.fromPriceMinor),
         cheapest: planLabel(facts.cheapest),
       }),
+      price: true,
     });
     faq.push({
       q: t("dest.faqNetworkQ", { country }),
@@ -293,7 +295,7 @@ export default async function DestinationPage({
               {t("catalog.plansBadge", { count: plans.length })}
             </span>
             {fromPrice !== null ? (
-              <span className="badge badge-neutral" dir="ltr">
+              <span className="badge badge-neutral" dir="ltr" data-app-price="">
                 {t("catalog.fromPrice", { price: formatMoney(fromPrice, "USD") })}
               </span>
             ) : null}
@@ -314,7 +316,7 @@ export default async function DestinationPage({
           <div className="card form">
             <h2 id="destination-facts">{t("dest.factsTitle", { country })}</h2>
             <dl className="meta-list">
-              <div>
+              <div data-app-price="">
                 <dt>{t("dest.factPrice")}</dt>
                 <dd>
                   {t("dest.factPriceValue", {
@@ -373,9 +375,18 @@ export default async function DestinationPage({
                   <li key={label}>
                     <span className="muted">{label}:</span>{" "}
                     <Link href={href(`/plans/${plan.slug}`)}>
-                      {planLabel(plan)} — <span dir="ltr">{money(plan.priceMinor)}</span>
+                      {planLabel(plan)}
+                      <span data-app-price="">
+                        {" "}
+                        — <span dir="ltr">{money(plan.priceMinor)}</span>
+                      </span>
                     </Link>
-                    {extra ? <span className="muted"> ({extra})</span> : null}
+                    {extra ? (
+                      <span className="muted" data-app-price="">
+                        {" "}
+                        ({extra})
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -420,7 +431,10 @@ export default async function DestinationPage({
               <li key={group.destinationSlug}>
                 <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
                   {group.destinationName} ·{" "}
-                  {t("dest.regionalLine", { count: group.planCount, price: money(group.fromPriceMinor) })}
+                  <AppText
+                    web={t("dest.regionalLine", { count: group.planCount, price: money(group.fromPriceMinor) })}
+                    app={t("appCatalogue.dest.regionalLine", { count: group.planCount })}
+                  />
                 </Link>
               </li>
             ))}
@@ -433,7 +447,7 @@ export default async function DestinationPage({
           <h2 id="destination-faq">{t("dest.faqTitle", { country })}</h2>
           <div className="stack">
             {faq.map((item) => (
-              <details key={item.q} className="card dest-faq">
+              <details key={item.q} className="card dest-faq" data-app-price={item.price ? "" : undefined}>
                 <summary>
                   <h3>{item.q}</h3>
                 </summary>
