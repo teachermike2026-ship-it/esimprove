@@ -95,6 +95,7 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "playBilling.buy": "الشراء عبر Google Play",
   "playBilling.loading": "جارٍ تحميل سعر Google Play…",
   "playBilling.unavailable": "لا يمكن شراء هذه الخطة في التطبيق على هذا الجهاز حاليًا.",
+  "appCatalogue.notInApp": "هذه الخطة غير متاحة في التطبيق بعد.",
   "playBilling.working": "جارٍ تأكيد عملية الشراء مع Google Play…",
   "playBilling.pending": "دفعتك قيد الانتظار. يتم تسليم eSIM بمجرد أن يؤكدها Google Play.",
   "playBilling.cancelled": "لم تكتمل عملية الشراء. لم يتم خصم أي مبلغ منك.",

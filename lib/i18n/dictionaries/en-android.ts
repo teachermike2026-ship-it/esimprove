@@ -102,6 +102,7 @@ export const enAndroid = {
   "playBilling.buy": "Buy with Google Play",
   "playBilling.loading": "Loading the Google Play price…",
   "playBilling.unavailable": "This plan can’t be bought in the app on this device right now.",
+  "appCatalogue.notInApp": "This plan isn’t available in the app yet.",
   "playBilling.working": "Confirming your purchase with Google Play…",
   "playBilling.pending": "Your payment is pending. Your eSIM is delivered as soon as Google Play confirms it.",
   "playBilling.cancelled": "The purchase was not completed. You were not charged.",
