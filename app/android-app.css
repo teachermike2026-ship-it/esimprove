@@ -18,6 +18,15 @@ html[data-app-purchase="website_only"] [data-app-purchase-guard] {
   display: none !important;
 }
 
+/*
+ * No website prices or catalogue counts in the app ([data-app-price]): the app
+ * charges through Google Play, and a plan page shows Google's own price. Also
+ * applies in play_billing mode, which keeps data-app-purchase="website_only".
+ */
+html[data-app-purchase="website_only"] [data-app-price] {
+  display: none !important;
+}
+
 /* whop_only (prepared, not enabled): card / Apple Pay / Google Pay stay, USDT goes. */
 html[data-app-purchase="whop_only"] [data-app-usdt-ui],
 html[data-app-purchase="whop_only"] a[href*="/checkout/crypto"],

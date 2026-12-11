@@ -174,6 +174,26 @@ export function PlayBillingBuy({ productId }: { productId: string }) {
 }
 
 /**
+ * Inside the Android app (play_billing mode only): a plan that has no Google
+ * Play product shows this neutral note instead of a price or buy button. No
+ * link to, or mention of, the website. Renders nothing in a normal browser.
+ */
+export function PlayBillingNotInApp() {
+  const { t } = useI18n();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setShow(isAndroidAppSession() && document.documentElement.getAttribute(PLAY_BILLING_ATTRIBUTE) === "play");
+  }, []);
+  if (!show) return null;
+  return (
+    <p className="form-note" style={{ marginTop: "1rem" }} data-play-billing-not-in-app="">
+      {t("appCatalogue.notInApp")}
+    </p>
+  );
+}
+
+/**
  * App-wide recovery, mounted once in the root layout in play_billing mode.
  * Finds purchases Google charged but the server never confirmed (app closed,
  * network lost, crash) and sends them for verification. The server consumes

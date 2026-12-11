@@ -97,7 +97,7 @@ export function DestinationExplorer({
                 </span>
               </span>
               <span className="es-destination-rule" aria-hidden="true" />
-              <span className="es-destination-price">
+              <span className="es-destination-price" data-app-price="">
                 <span className="es-destination-price-copy">
                   <small>{t("home.explorer.priceFrom")}</small>
                   <span className="es-price-line" dir="ltr">
@@ -138,7 +138,7 @@ export function DestinationExplorer({
               </span>
               <span className="es-region-description">{region.description}</span>
               <span className="es-destination-rule" aria-hidden="true" />
-              <span className="es-destination-price">
+              <span className="es-destination-price" data-app-price="">
                 <span className="es-destination-price-copy">
                   <small>{t("home.explorer.priceFrom")}</small>
                   <span className="es-price-line" dir="ltr">

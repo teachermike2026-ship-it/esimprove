@@ -54,15 +54,20 @@ never see any of it: the Play button and purchase recovery only run in a tab the
 
 ## Products in Play Console
 
-- `docs/android/play-billing/play-products-snapshot-2026-12-11.csv`: bulk-import file for **every plan
-  listed on the live site today** (3,435 products), built from the public destination and region pages
-  with the same code as `npm run play:csv`, at the website price in USD with no markup.
-- For the real import, regenerate it from the database (authoritative, includes any plan not linked
-  from a destination or region page): see step 4 below.
-- Google keeps a service fee on each sale; use `--markup` if Play prices should cover it.
-- The CSV uses Play Console's in-app products import format (price in micros of the default currency,
-  "auto fill prices" on). If your Play merchant account's default currency is not USD, pass
-  `--fx <rate>` (for example the USD to MAD rate) so prices are in that currency.
+**Checked on 2026-12-11:** Play Console has replaced "In-app products" with **One-time products**, and
+the new page has **no CSV import**. Products are therefore created with `npm run play:sync`, which uses
+the Play Developer API (`monetization.onetimeproducts`) with the same service account:
+
+- one product per plan for sale, product ID from the plan slug (`esim-fr-3-30` -> `esim_fr_3_30`);
+- one purchase option `buy`, **legacy compatible** (needed by the app's billing library and by the
+  purchase check on the server), available in every country;
+- price: the website price in USD (plus `--markup`), converted by Google for each country with its
+  own price converter, the same as "Set prices" in Play Console;
+- activated after it is saved. Safe to run again: only missing, re-priced or renamed products are sent.
+
+Google keeps a service fee on each sale; use `--markup` if Play prices should cover it.
+`docs/android/play-billing/play-products-snapshot-2026-12-11.csv` (3,435 plans on the live site that
+day, old import format) is kept as a reference list only.
 
 ## Setup steps for the owner
 
@@ -75,35 +80,38 @@ never see any of it: the Play button and purchase recovery only run in a tab the
    it in the repository. In Play Console > Users and permissions > Invite new users: enter the service
    account's email, add the app esimprove.app, grant "View app information", "View financial data"
    and "Manage orders and subscriptions", and send the invite (can take up to 24 hours to work).
-4. **Generate the CSV** on your computer, in the project folder, in PowerShell:
-   `$env:DATABASE_URL = '<your production database URL>'` then
-   `npm run play:csv -- --out play-products.csv` (add `--markup 15` or `--fx <rate>` if needed).
-   It only reads plans; it changes nothing in the database. Close the window afterwards so the URL
-   does not stay in the session.
-5. **Import the products.** Play Console > esimprove.app > Monetize with Play > Products > In-app
-   products > Import, choose `play-products.csv`. Check a few products, then make sure they are
-   **Active**.
-6. **Check for differences.** In the same PowerShell window also set
-   `$env:GOOGLE_PLAY_SERVICE_ACCOUNT_JSON = Get-Content -Raw '<path to the JSON key>'` and run
-   `npm run play:check -- --currency USD` (same `--markup` / `--fx` as step 4). It lists missing,
-   inactive, wrongly priced and no-longer-for-sale products. `--missing-csv missing.csv` writes an
-   import file for the missing ones. Run it again whenever prices or the catalogue change.
-7. **Netlify environment variables** (Site configuration > Environment variables), set by you:
+4. **Open PowerShell in the project folder** and set, for this window only:
+   `$env:DATABASE_URL = '<your production database URL>'` and
+   `$env:GOOGLE_PLAY_SERVICE_ACCOUNT_JSON = Get-Content -Raw '<path to the JSON key>'`.
+   The scripts only read plans (no database change) and read the key from the variable; nothing is
+   saved or printed. Close the window when finished.
+5. **See what would change (dry run, changes nothing):** `npm run play:sync`
+   It prints how many products it would create, re-price, activate, and the first 20.
+6. **Try a small batch:** `npm run play:sync -- --apply --limit 20`, then look at a few of them in
+   Play Console > Monetise with Play > One-time products.
+7. **Create the rest:** `npm run play:sync -- --apply` (add `--markup 15` if Play prices should cover
+   Google's fee). It works in batches of 100 with pauses and retries; if anything fails it lists the
+   product IDs, and running the same command again finishes them.
+8. **Check for differences** at any time: `npm run play:check` (exit code 1 when something differs).
+   To also switch off products whose plan is no longer for sale:
+   `npm run play:sync -- --apply --deactivate-unlisted`. Run sync again whenever prices or the
+   catalogue change.
+9. **Netlify environment variables** (Site configuration > Environment variables), set by you:
    - `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`: the whole content of the JSON key file (mark it secret).
    - `PLAY_BILLING_ALLOW_TEST_PURCHASES`: `true` only while testers test; remove it afterwards.
    - `ANDROID_APP_PURCHASE_MODE`: change from `website_only` to `play_billing` only when ready to sell.
-8. **License testers.** Play Console > Settings > License testing: add the testers' Google accounts.
-9. **Sign 1.1.0.** In PowerShell run `& 'E:\android-dev\release\1.1.0-vc3\sign-1.1.0.ps1'` and type
+10. **License testers.** Play Console > Settings > License testing: add the testers' Google accounts.
+11. **Sign 1.1.0.** In PowerShell run `& 'E:\android-dev\release\1.1.0-vc3\sign-1.1.0.ps1'` and type
    the two passwords when jarsigner asks. Upload `esimprove-1.1.0-vc3-signed.aab` to the Closed testing
    (Alpha) track and send the release for review.
-10. **Merge and deploy** this pull request yourself (it already contains PR #8), then set the variables
-    from step 7. The scheduled `/api/jobs/run` must keep running (it acknowledges, re-checks pending
+12. **Merge and deploy** this pull request yourself (it already contains PR #8), then set the variables
+    from step 9. The scheduled `/api/jobs/run` must keep running (it acknowledges, re-checks pending
     purchases, warns about late deliveries and records refunds).
-11. **Test** with a license tester on 1.1.0: open a plan, check Google's price shows, buy, land on the
+13. **Test** with a license tester on 1.1.0: open a plan, check Google's price shows, buy, land on the
     order page with the eSIM; buy the same plan again; buy while logged out; close the app during a
     purchase and reopen it. In admin the order shows "Google Play purchase verified" and then
     "acknowledged and consumed".
-12. When testing is done, remove `PLAY_BILLING_ALLOW_TEST_PURCHASES`.
+14. When testing is done, remove `PLAY_BILLING_ALLOW_TEST_PURCHASES`.
 
 ## Verified / not verified
 
@@ -116,6 +124,10 @@ never see any of it: the Play button and purchase recovery only run in a tab the
   in four languages, Android manifest and Gradle changes. Gradle build of 1.1.0: BUILD SUCCESSFUL;
   bundletool shows `esimprove.app`, versionCode 3, versionName 1.1.0, BILLING permission,
   PaymentActivity, PaymentService and an enabled DelegationService.
+- `play:sync` (2026-12-11): request shapes follow Google's published reference for
+  `monetization.onetimeproducts` (batchUpdate, list, purchaseOptions:batchUpdateStates,
+  pricing:convertRegionPrices) and are covered by tests with a fake Google; **not yet run against
+  Google**. Run the dry run and `--limit 20` first.
 - **Not verified**: a real purchase on a device; Google's real API answers with your service account;
   that Play Console's import still accepts this CSV format for your account (Google is moving in-app
   products to "one-time products"); the Play limit on the number of products; that `play:check` reads

@@ -54,7 +54,7 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
         </p>
       ) : null}
       <div className="plan-card-bottom">
-        <div className="price-block">
+        <div className="price-block" data-app-price="">
           <span className="price" dir="ltr">
             {formatMoney(plan.priceMinor, plan.currency)}
           </span>

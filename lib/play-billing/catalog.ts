@@ -13,6 +13,8 @@ export interface CatalogPlan {
   currency: string;
   /** "published" plans are for sale; anything else is not. */
   status: string;
+  /** Supplier (wholesale) cost in minor units of `currency`. Needed only for cost pricing. */
+  costMinor?: number;
 }
 
 export interface PlayCatalogProduct {
@@ -32,6 +34,63 @@ export interface PriceOptions {
    * the Play merchant account's default currency is the site currency, USD).
    */
   exchangeRate?: number;
+  /**
+   * Price from the supplier cost instead of the site price, so every sale
+   * leaves at least `minNetMinor` after Google's service fee. When set,
+   * markupPercent and exchangeRate are ignored (cost and price are both in
+   * the plan's currency, USD).
+   */
+  costPricing?: CostPricing;
+}
+
+export interface CostPricing {
+  /** Google's service fee as a fraction of the price: 0.15 (reduced-fee programme) or 0.30. Default 0.15. */
+  feeRate?: number;
+  /** Minimum profit per sale after the fee, in minor units. Default 100 (US$1.00). */
+  minNetMinor?: number;
+}
+
+export const DEFAULT_PLAY_FEE_RATE = 0.15;
+export const DEFAULT_PLAY_MIN_NET_MINOR = 100;
+
+function feeRateOf(pricing: CostPricing): number {
+  const fee = pricing.feeRate ?? DEFAULT_PLAY_FEE_RATE;
+  if (!Number.isFinite(fee) || fee < 0 || fee >= 1) throw new Error("The Play fee must be a fraction from 0 to below 1 (for example 0.15 or 0.30).");
+  return fee;
+}
+
+/**
+ * Play price in cents from the supplier cost:
+ * (cost + minimum net) / (1 - fee), rounded UP to the next price ending in
+ * .49 or .99. Taxes (VAT/GST) and withholding taxes are not included.
+ */
+export function costBasedPriceCents(costMinor: number, pricing: CostPricing = {}): number {
+  if (!Number.isInteger(costMinor) || costMinor < 0) throw new Error(`Invalid supplier cost: ${costMinor}`);
+  const minNet = pricing.minNetMinor ?? DEFAULT_PLAY_MIN_NET_MINOR;
+  const raw = (costMinor + minNet) / (1 - feeRateOf(pricing));
+  const atLeast = Math.ceil(raw - 1e-9); // whole cents; the epsilon absorbs floating-point noise
+  const dollars = Math.floor(atLeast / 100);
+  for (const cents of [dollars * 100 + 49, dollars * 100 + 99, (dollars + 1) * 100 + 49]) {
+    if (cents >= atLeast) return cents;
+  }
+  return (dollars + 1) * 100 + 49; // not reached
+}
+
+/** What is left of a Play sale after Google's fee and the supplier cost, in cents (before taxes). */
+export function netAfterPlayFeeCents(priceCents: number, costMinor: number, feeRate: number = DEFAULT_PLAY_FEE_RATE): number {
+  return Math.round(priceCents * (1 - feeRate) - costMinor);
+}
+
+/**
+ * The Play price (micros of the Play default currency) for a plan under the
+ * chosen rule, or null when cost pricing is on and the plan has no cost.
+ */
+export function playPriceMicrosForPlan(plan: CatalogPlan, options: PriceOptions = {}): number | null {
+  if (options.costPricing) {
+    if (typeof plan.costMinor !== "number") return null;
+    return costBasedPriceCents(plan.costMinor, options.costPricing) * 10_000;
+  }
+  return expectedPlayPriceMicros(plan.priceMinor, options);
 }
 
 /** The Play price (in micros of the Play default currency) the site price maps to. */
@@ -118,7 +177,8 @@ export type CatalogDifferenceKind =
   | "active_but_not_for_sale" // product active in Play, plan archived or gone on the site
   | "price_differs" // Play default price differs from the expected price
   | "currency_differs" // Play default currency is not the one prices were computed for
-  | "not_mappable"; // published plan whose slug cannot form a Play product ID
+  | "not_mappable" // published plan whose slug cannot form a Play product ID
+  | "missing_cost"; // cost pricing is on but the plan has no supplier cost
 
 export interface CatalogDifference {
   kind: CatalogDifferenceKind;
@@ -160,7 +220,11 @@ export function comparePlayCatalog(
       out.push({ kind: "currency_differs", productId, planSlug: plan.slug, detail: `Play default currency is ${product.currency}, prices were computed for ${playCurrency}.` });
       continue;
     }
-    const expected = expectedPlayPriceMicros(plan.priceMinor, options);
+    const expected = playPriceMicrosForPlan(plan, options);
+    if (expected === null) {
+      out.push({ kind: "missing_cost", productId, planSlug: plan.slug, detail: "No supplier cost for this plan, so its Play price cannot be checked." });
+      continue;
+    }
     if (product.priceMicros !== null && product.priceMicros !== expected) {
       out.push({
         kind: "price_differs",

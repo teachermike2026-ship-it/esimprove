@@ -64,7 +64,7 @@ function PickRow({ label, pick, href }: { label: string; pick: PlanPick | null; 
       <Link href={href(`/plans/${pick.slug}`)} data-track="blog_plan_clicked">
         {formatData(pick.dataMb)} · {pick.validityDays} {pick.validityDays === 1 ? "day" : "days"}
       </Link>
-      <strong dir="ltr">{formatMoney(pick.priceMinor, "USD")}</strong>
+      <strong dir="ltr" data-app-price="">{formatMoney(pick.priceMinor, "USD")}</strong>
     </li>
   );
 }
@@ -84,7 +84,7 @@ async function CatalogBox({ db, slug, t, href }: { db: Database; slug: string; t
           <dt>{t("blog.catalogPlans")}</dt>
           <dd>{facts.planCount}</dd>
         </div>
-        <div>
+        <div data-app-price="">
           <dt>{t("blog.catalogPrice")}</dt>
           <dd dir="ltr">
             {formatMoney(facts.fromPriceMinor, facts.currency)}–{formatMoney(facts.toPriceMinor, facts.currency)}
@@ -162,9 +162,11 @@ async function CatalogGroup({
             </Link>
             <span className="blog-live-note">
               {t("blog.catalogPlansCount", { count: destination.planCount })}
-              {destination.fromPriceMinor !== null
-                ? ` · ${t("blog.catalogFrom", { price: formatMoney(destination.fromPriceMinor, "USD") })}`
-                : ""}
+              {destination.fromPriceMinor !== null ? (
+                <span data-app-price="">
+                  {` · ${t("blog.catalogFrom", { price: formatMoney(destination.fromPriceMinor, "USD") })}`}
+                </span>
+              ) : null}
             </span>
           </li>
         ))}

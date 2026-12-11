@@ -31,8 +31,9 @@ import {
   SignalIcon,
 } from "@/components/icons";
 import { AppText } from "@/components/app-text";
-import { PlayBillingBuy } from "@/components/play-billing-buy";
+import { PlayBillingBuy, PlayBillingNotInApp } from "@/components/play-billing-buy";
 import { androidPurchaseMode } from "@/lib/android-app";
+import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
 import { playProductIdForSlug } from "@/lib/play-billing/products";
 
 export async function generateMetadata({
@@ -205,7 +206,12 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
   // Offer availability mirrors checkout: "InStock" only when the supplier can
   // fulfil the order right now (live ordering on and enough supplier balance).
   // Google Play purchase inside the Android app (ANDROID_APP_PURCHASE_MODE=play_billing).
-  const playProductId = !demo && androidPurchaseMode() === "play_billing" ? playProductIdForSlug(plan.slug) : null;
+  // Only plans in the Play catalogue (lib/play-billing/play-catalogue.json) have a Play product;
+  // the others show a neutral note in the app instead of a buy button.
+  const playMode = !demo && androidPurchaseMode() === "play_billing";
+  const playId = !demo && androidPurchaseMode() === "play_billing" ? playProductIdForSlug(plan.slug) : null;
+  const playProductId = playId && isInPlayCatalogue(playId) ? playId : null;
+  const playNotInApp = playMode && !playProductId;
 
   const purchasable = demo
     ? false
@@ -433,7 +439,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 <span className="badge badge-demo">{t("demo.badge")}</span>
               </p>
             ) : null}
-            <div className="price-block" style={{ marginTop: "0.7rem" }}>
+            <div className="price-block" style={{ marginTop: "0.7rem" }} data-app-price="">
               <span className="price" dir="ltr">
                 {formatMoney(plan.priceMinor, plan.currency)}
               </span>
@@ -489,6 +495,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
               </div>
             )}
             {playProductId ? <PlayBillingBuy productId={playProductId} /> : null}
+            {playNotInApp ? <PlayBillingNotInApp /> : null}
             <p className="form-note" data-app-purchase-ui="">
               <ClockIcon className="inline-icon" />{" "}
               {demo ? t("demo.priceNote") : t("catalog.chargeNote")}
@@ -531,7 +538,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                   </div>
                 </div>
                 <div className="plan-card-bottom">
-                  <span className="price" dir="ltr">
+                  <span className="price" dir="ltr" data-app-price="">
                     {formatMoney(item.priceMinor, item.currency)}
                   </span>
                   <Link className="button button-ghost button-small" href={href(`/plans/${item.slug}`)}>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDb } from "@/lib/db/client";
 import { getRegions } from "@/lib/catalog";
 import { formatMoney } from "@/lib/money";
+import { AppText } from "@/components/app-text";
 import { ArrowRight, GlobeIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
@@ -34,11 +35,14 @@ export default async function RegionsPage() {
           {t("regions.title")} <span className="es-green">{t("regions.titleGreen")}</span>
         </h1>
         <p className="es-page-lead">
-          {t("regions.lead", {
-            regions: regions.length,
-            destinations: destinationCount,
-            plans: planCount,
-          })}
+          <AppText
+            web={t("regions.lead", {
+              regions: regions.length,
+              destinations: destinationCount,
+              plans: planCount,
+            })}
+            app={t("appCatalogue.regions.lead")}
+          />
         </p>
         <div className="es-page-actions">
           <Link className="es-button es-button-primary" href={href("/destinations")}>
@@ -78,11 +82,16 @@ export default async function RegionsPage() {
               </span>
               <span className="es-region-tile-footer">
                 <span dir="ltr">
-                  {region.fromPriceMinor !== null
-                    ? t("regions.fromPrice", {
+                  {region.fromPriceMinor !== null ? (
+                    <AppText
+                      web={t("regions.fromPrice", {
                         price: formatMoney(region.fromPriceMinor, "USD"),
-                      })
-                    : t("regions.seePlans")}
+                      })}
+                      app={t("regions.seePlans")}
+                    />
+                  ) : (
+                    t("regions.seePlans")
+                  )}
                 </span>
                 <ArrowRight />
               </span>

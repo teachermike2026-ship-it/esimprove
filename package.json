@@ -25,6 +25,8 @@
     "catalog:sync": "tsx scripts/catalog-sync.ts",
     "play:csv": "tsx scripts/play-billing-products.ts csv",
     "play:check": "tsx scripts/play-billing-products.ts check",
+    "play:sync": "tsx scripts/play-billing-products.ts sync",
+    "play:select": "tsx scripts/play-billing-products.ts select",
     "totp": "tsx scripts/totp.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },
