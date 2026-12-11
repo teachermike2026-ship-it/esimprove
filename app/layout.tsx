@@ -5,12 +5,13 @@ import { cache } from "react";
 import "./globals.css";
 import "./touch.css";
 import "./android-app.css";
+import "./android-app-check.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
-import { androidAppBootScript, androidPurchaseMode } from "@/lib/android-app";
+import { androidAppBootScript, androidPurchaseMode, playCheckoutCheckScript } from "@/lib/android-app";
 import {
   AnalyticsTracker,
   ConsentManager,
@@ -192,6 +193,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             app-only CSS can hide purchase UI. A no-op in normal browsers. */}
         {androidMode !== "in_app" ? (
           <script nonce={nonce} dangerouslySetInnerHTML={{ __html: androidAppBootScript(androidMode) }} />
+        ) : null}
+        {/* Second app signal: Google Play checkout. Restores app mode if the tab
+            flag was lost. Returns at once in browsers without the Digital
+            Goods API. */}
+        {androidMode !== "in_app" ? (
+          <script nonce={nonce} dangerouslySetInnerHTML={{ __html: playCheckoutCheckScript(androidMode) }} />
         ) : null}
         <I18nProvider
           locale={i18n.locale}

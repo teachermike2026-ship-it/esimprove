@@ -207,3 +207,94 @@ export function androidAppBootScript(mode: AndroidPurchaseMode): string {
     `}catch(e){}})()`
   );
 }
+
+/*
+ * Second app signal, independent of the per-tab flag: Google Play checkout.
+ * Only the Android app installed from Google Play (with Play Billing, 1.1.0+)
+ * gets a working Digital Goods service; a normal browser tab has none. If the
+ * flag was lost (new tab, Android restart, a redirect that dropped it), this
+ * check sets app mode again. No cookie and nothing sent to the server.
+ */
+
+/** Payment method id of Google Play checkout (Digital Goods API / Payment Request). */
+export const GOOGLE_PLAY_CHECKOUT_METHOD = "https://play.google.com/billing";
+
+/** <html> attribute present while the Google Play checkout check runs. */
+export const APP_CHECK_ATTRIBUTE = "data-app-check";
+
+/** <html> attribute set when Google Play checkout answered as available. */
+export const APP_PLAY_CHECKOUT_ATTRIBUTE = "data-app-play-checkout";
+
+/** Window event fired when the check has answered (either way). */
+export const APP_CHECK_EVENT = "esimprove:app-check";
+
+/** Longest wait for an answer; after it the page behaves as the website. */
+export const APP_CHECK_TIMEOUT_MS = 5000;
+
+/** Checkout form fields that tell the server the request came from the app. */
+export const APP_CONTEXT_FIELDS = {
+  /** "1" when Google Play checkout answered as available in this tab. */
+  playCheckout: "appPlayCheckout",
+  /** "1" when the tab carries the app flag. */
+  appSession: "appSession",
+} as const;
+
+function appModeAttributes(mode: AndroidPurchaseMode): string {
+  if (mode === "in_app") return "";
+  return mode === "play_billing"
+    ? `d.setAttribute("data-app-purchase","website_only");d.setAttribute(${JSON.stringify(PLAY_BILLING_ATTRIBUTE)},"play");`
+    : `d.setAttribute("data-app-purchase",${JSON.stringify(mode)});`;
+}
+
+/**
+ * Inline script placed right after androidAppBootScript (same nonce). In a
+ * browser without the Digital Goods API (every desktop browser, Safari,
+ * Firefox, ...) it returns at once and changes nothing. Where the API exists it
+ * asks for Google Play checkout:
+ * - until it answers, a tab not yet known as the app gets
+ *   data-app-check="pending", and app/android-app-check.css hides the cart,
+ *   checkout, card and crypto UI;
+ * - available: the tab is marked as the app (same flag and attributes as the
+ *   boot script) plus data-app-play-checkout="1";
+ * - not available, an error, or no answer within APP_CHECK_TIMEOUT_MS: the
+ *   attribute is removed and the page is the normal website.
+ */
+export function playCheckoutCheckScript(mode: AndroidPurchaseMode): string {
+  if (mode === "in_app") return "";
+  return (
+    `(function(){var d=document.documentElement;try{var w=window,s=w.sessionStorage,k=${JSON.stringify(ANDROID_APP_STORAGE_KEY)};` +
+    `if(typeof w.getDigitalGoodsService!=="function")return;` +
+    `if(s.getItem(k)!=="1")d.setAttribute(${JSON.stringify(APP_CHECK_ATTRIBUTE)},"pending");` +
+    `var done=false;var finish=function(ok){if(done)return;done=true;` +
+    `if(ok){try{s.setItem(k,"1")}catch(e){}d.setAttribute("data-android-app","1");${appModeAttributes(mode)}d.setAttribute(${JSON.stringify(APP_PLAY_CHECKOUT_ATTRIBUTE)},"1");}` +
+    `d.removeAttribute(${JSON.stringify(APP_CHECK_ATTRIBUTE)});try{w.dispatchEvent(new Event(${JSON.stringify(APP_CHECK_EVENT)}))}catch(e){}};` +
+    `setTimeout(function(){finish(false)},${APP_CHECK_TIMEOUT_MS});` +
+    `Promise.resolve(w.getDigitalGoodsService(${JSON.stringify(GOOGLE_PLAY_CHECKOUT_METHOD)})).then(function(x){finish(!!x)},function(){finish(false)});` +
+    `}catch(e){d.removeAttribute(${JSON.stringify(APP_CHECK_ATTRIBUTE)})}})()`
+  );
+}
+
+/**
+ * Website payment methods the app never offers in `mode`: none in "in_app",
+ * crypto in "whop_only", card (Whop) and crypto in "website_only" and
+ * "play_billing".
+ */
+export function appBlocksPaymentMethod(mode: AndroidPurchaseMode, method: string): boolean {
+  if (mode === "in_app") return false;
+  if (mode === "whop_only") return method === "crypto";
+  return method === "card" || method === "crypto";
+}
+
+/**
+ * Server-side refusal (defence in depth): true when a checkout request says it
+ * came from the app (Google Play checkout available, or the app flag) and
+ * `method` is one the app never offers. A normal browser sends neither signal,
+ * so the website checkout is unaffected.
+ */
+export function appPaymentRefused(
+  mode: AndroidPurchaseMode,
+  method: string,
+  signals: { playCheckout: boolean; appSession: boolean },
+): boolean {
+  return (signals.playCheckout || signals.appSession) && appBlocksPaymentMethod(mode, method);
+}

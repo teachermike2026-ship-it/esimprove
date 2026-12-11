@@ -1,0 +1,19 @@
+/*
+ * While the Google Play checkout check runs (html[data-app-check="pending"],
+ * set by playCheckoutCheckScript() in lib/android-app.ts), the cart, checkout,
+ * card and crypto UI stay hidden, so they never show in the app before the
+ * check restores app mode. The attribute is only ever set in a browser that
+ * offers the Digital Goods API, in a tab not yet known as the app, and it is
+ * removed as soon as the check answers (or after 5 seconds). Other browsers
+ * never get it, so none of these rules applies to them.
+ */
+html[data-app-check="pending"] .es-cart,
+html[data-app-check="pending"] a[href$="/cart"],
+html[data-app-check="pending"] a[href*="/cart?"],
+html[data-app-check="pending"] a[href*="/checkout"]:not([href*="/checkout/success"]),
+html[data-app-check="pending"] form[data-analytics-cart-add],
+html[data-app-check="pending"] [data-app-purchase-ui],
+html[data-app-check="pending"] [data-app-usdt-ui],
+html[data-app-check="pending"] [data-app-purchase-guard] {
+  display: none !important;
+}

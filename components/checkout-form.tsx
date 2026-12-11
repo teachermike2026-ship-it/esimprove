@@ -11,6 +11,7 @@ import {
   LockIcon,
 } from "@/components/icons";
 import { useI18n } from "@/components/i18n-provider";
+import { AppPaymentContextFields } from "@/components/android-app-context";
 import { CardDetailsFields } from "@/components/card-details-fields";
 import {
   CHECKOUT_CARD_NETWORKS,
@@ -63,6 +64,7 @@ export function CheckoutForm({
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="termsVersion" value={LEGAL_DOCUMENT_VERSION} />
       <input type="hidden" name="paymentMethod" value={method} />
+      <AppPaymentContextFields />
 
       <fieldset className="payment-method-fieldset">
         <legend className="payment-method-legend">{t("checkout.choosePaymentTitle")}</legend>
