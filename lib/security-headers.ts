@@ -142,6 +142,9 @@ export const CHECKOUT_PAYMENT_PERMISSIONS_POLICY =
  * under `payment=()`, so these pages allow the Payment Request API for our
  * own origin only (no third party, unlike the checkout funnel above).
  */
+/** Origin of the Google Play Billing payment method, allowed in connect-src. */
+export const PLAY_BILLING_CONNECT_SRC = "https://play.google.com";
+
 export const PLAY_CHECKOUT_PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(self)";
 
 /**
@@ -220,6 +223,10 @@ export function buildContentSecurityPolicy(
     scriptSources.push(...whop.script, ...WHOP_FIRST_PARTY_ORIGINS);
     connectSources.push(...whop.connect, ...WHOP_FIRST_PARTY_ORIGINS);
   }
+  // The Android app's Google Play checkout: Chrome checks the payment method
+  // identifier https://play.google.com/billing against connect-src before it
+  // creates the PaymentRequest. Exact origin only, no wildcard.
+  connectSources.push(PLAY_BILLING_CONNECT_SRC);
 
   const imageSources = ["'self'", "data:", "blob:"];
   imageSources.push(...(options.imageHosts ?? configuredCspHosts("CSP_IMAGE_HOSTS")));
