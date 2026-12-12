@@ -355,6 +355,13 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 <span>{t("catalog.coverageLabel")}</span>
               </div>
             </div>
+            {/*
+              Android app (play_billing) only: the Google Play price and buy button, or the
+              "not available in the app yet" note, right under the Data / Validity / Coverage
+              cards. Rendered once; both components render nothing in a normal browser.
+            */}
+            {playProductId ? <PlayBillingBuy productId={playProductId} /> : null}
+            {playNotInApp ? <PlayBillingNotInApp /> : null}
             {demo ? (
               <div className="callout callout-warning">
                 <AlertIcon className="inline-icon" />
@@ -494,8 +501,6 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 </form>
               </div>
             )}
-            {playProductId ? <PlayBillingBuy productId={playProductId} /> : null}
-            {playNotInApp ? <PlayBillingNotInApp /> : null}
             <p className="form-note" data-app-purchase-ui="">
               <ClockIcon className="inline-icon" />{" "}
               {demo ? t("demo.priceNote") : t("catalog.chargeNote")}
