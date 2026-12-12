@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { LegalBlock, LegalDoc, LegalProfileText } from "@/lib/legal-content/types";
 
 /** Renders `[label](href)`, `**bold**` and `{email}` inside legal text. */
@@ -47,8 +47,11 @@ export function renderInline(text: string, email: string, href: (path: string) =
   return out;
 }
 
-/** App wording by "<section id>:<block>" or "<section id>:<block>.<item>"; null hides the passage in the app. */
-type AppVariants = Record<string, string | null>;
+/**
+ * App wording by "<section id>:<block>", "<section id>:<block>.<item>" or
+ * "<section id>:<block>r<row>" (one string per cell); null hides it in the app.
+ */
+type AppVariants = Record<string, string | readonly string[] | null>;
 
 /**
  * One paragraph or list item. Without an app variant it renders exactly as
@@ -94,7 +97,11 @@ function Block({
   appVariants?: AppVariants;
 }) {
   const inline = (text: string) => renderInline(text, email, href);
-  const variant = (key: string) => (variantKey && appVariants && key in appVariants ? appVariants[key] : undefined);
+  const lookup = (key: string) => (variantKey && appVariants && key in appVariants ? appVariants[key] : undefined);
+  const variant = (key: string) => {
+    const value = lookup(key);
+    return typeof value === "string" || value === null ? value : undefined;
+  };
   if (typeof block === "string") return <Passage as="p" text={block} variant={variant(`${variantKey}`)} inline={inline} />;
   if ("h3" in block) return <h3>{inline(block.h3)}</h3>;
   if ("ul" in block) {
@@ -136,13 +143,22 @@ function Block({
           </tr>
         </thead>
         <tbody>
-          {block.table.rows.map((row, r) => (
-            <tr key={r}>
-              {row.map((cell, c) => (
-                <td key={c}>{inline(cell)}</td>
-              ))}
-            </tr>
-          ))}
+          {block.table.rows.map((row, r) => {
+            const cells = (values: readonly string[]) => values.map((cell, c) => <td key={c}>{inline(cell)}</td>);
+            const rowVariant = lookup(`${variantKey}r${r}`);
+            if (rowVariant === undefined || typeof rowVariant === "string") return <tr key={r}>{cells(row)}</tr>;
+            // Same rule as Passage: website row marked, app row hidden unless the app shows it.
+            return (
+              <Fragment key={r}>
+                <tr data-app-legal-web="">{cells(row)}</tr>
+                {rowVariant === null ? null : (
+                  <tr data-app-legal-app="" hidden>
+                    {cells(rowVariant)}
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -202,21 +218,36 @@ export function LegalProfile({
   profile,
   email,
   href,
+  appVariants,
 }: {
   profile: LegalProfileText;
   email: string;
   href: (path: string) => string;
+  /** Android app wording for some rows, by row index (lib/legal-content/app-variants.ts). */
+  appVariants?: Record<number, string>;
 }) {
   return (
     <section className="card form legal-business" aria-labelledby="business-details-title">
       <h2 id="business-details-title">{profile.heading}</h2>
       <dl className="meta-list">
-        {profile.rows.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{renderInline(value, email, href)}</dd>
-          </div>
-        ))}
+        {profile.rows.map(([label, value], i) => {
+          const appValue = appVariants?.[i];
+          return (
+            <div key={label}>
+              <dt>{label}</dt>
+              {appValue === undefined ? (
+                <dd>{renderInline(value, email, href)}</dd>
+              ) : (
+                <>
+                  <dd data-app-legal-web="">{renderInline(value, email, href)}</dd>
+                  <dd data-app-legal-app="" hidden>
+                    {renderInline(appValue, email, href)}
+                  </dd>
+                </>
+              )}
+            </div>
+          );
+        })}
       </dl>
       <p className="small muted">{renderInline(profile.note, email, href)}</p>
     </section>

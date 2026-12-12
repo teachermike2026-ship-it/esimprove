@@ -1,5 +1,6 @@
 /*
- * Android app only: the Terms and Refund policy passages about the website's
+ * Android app only: the passages of the Terms, Refund, Privacy and eSIM
+ * service documents (and the seller information line) about the website's
  * payment methods (card, Apple Pay, Google Pay, Whop, USDT/crypto). See
  * lib/legal-content/app-variants.ts and components/legal-content.tsx.
  *
@@ -20,4 +21,12 @@ html[data-app-billing="play"] p[data-app-legal-app][hidden] {
 
 html[data-app-billing="play"] li[data-app-legal-app][hidden] {
   display: list-item !important;
+}
+
+html[data-app-billing="play"] tr[data-app-legal-app][hidden] {
+  display: table-row !important;
+}
+
+html[data-app-billing="play"] dd[data-app-legal-app][hidden] {
+  display: block !important;
 }
