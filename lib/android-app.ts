@@ -298,3 +298,30 @@ export function appPaymentRefused(
 ): boolean {
   return (signals.playCheckout || signals.appSession) && appBlocksPaymentMethod(mode, method);
 }
+
+/** Session storage key: the page that was reloaded once for Google Play checkout in this tab. */
+export const PLAY_CHECKOUT_RELOAD_KEY = "esimprove_play_reload";
+
+/**
+ * Inside the app, plan pages are usually opened by a client-side navigation,
+ * which keeps the Permissions-Policy of the page the visitor started on
+ * (`payment=()`), so Chrome refuses Google Play checkout with NotAllowedError.
+ * Returns true (and remembers the page) when the plan page should be reloaded
+ * once as a full document, which gets the plan page's `payment=(self)`. Never
+ * twice for the same page in a row, so it cannot loop; any other error, or
+ * storage that cannot be used, returns false.
+ */
+export function shouldReloadForPlayCheckout(
+  error: unknown,
+  storage: Pick<Storage, "getItem" | "setItem">,
+  path: string,
+): boolean {
+  if (typeof error !== "object" || error === null || (error as { name?: unknown }).name !== "NotAllowedError") return false;
+  try {
+    if (storage.getItem(PLAY_CHECKOUT_RELOAD_KEY) === path) return false;
+    storage.setItem(PLAY_CHECKOUT_RELOAD_KEY, path);
+    return true;
+  } catch {
+    return false;
+  }
+}
