@@ -9,6 +9,7 @@ import {
   type PrivacyRequestFormState,
 } from "@/app/privacy/request/actions";
 import { AlertIcon, CheckIcon, LockIcon } from "@/components/icons";
+import { useAppAttributeText } from "@/components/app-placeholder";
 import { useI18n } from "@/components/i18n-provider";
 import { statusLabel } from "@/lib/i18n/status";
 
@@ -42,6 +43,7 @@ export function PrivacyRequestForm({
   defaultRequestType?: PrivacyRequestTypeValue;
 }) {
   const { t, href } = useI18n();
+  const messagePlaceholder = useAppAttributeText(t("privacyRequest.detailsPlaceholder"), t("appPlayOnly.privacyRequest.detailsPlaceholder"));
   const [state, formAction, pending] = useActionState<PrivacyRequestFormState, FormData>(
     submitPrivacyRequestAction,
     {},
@@ -112,7 +114,7 @@ export function PrivacyRequestForm({
             name="details"
             rows={5}
             maxLength={4000}
-            placeholder={t("privacyRequest.detailsPlaceholder")}
+            placeholder={messagePlaceholder}
           />
         </div>
         <div className="honeypot" aria-hidden="true">

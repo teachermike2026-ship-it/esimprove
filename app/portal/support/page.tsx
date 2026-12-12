@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/money";
 import { StatusBadge } from "@/components/status-badge";
 import { CreateSupportTicketForm } from "@/components/support-forms";
 import { ArrowRight } from "@/components/icons";
+import { AppText } from "@/components/app-text";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { supportCategoryLabel } from "@/lib/i18n/labels";
@@ -45,7 +46,9 @@ export default async function PortalSupportPage({
         <div>
           <p className="eyebrow">{t("support.customerSupport")}</p>
           <h1>{t("support.yourConversations")}</h1>
-          <p className="muted">{t("support.lead")}</p>
+          <p className="muted">
+            <AppText web={t("support.lead")} app={t("appPlayOnly.support.lead")} />
+          </p>
         </div>
       </div>
 

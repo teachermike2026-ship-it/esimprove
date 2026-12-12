@@ -124,6 +124,17 @@ export const APP_LEGAL_VARIANTS: Partial<Record<LegalDocKey, Record<string, AppL
 };
 
 /**
+ * The website's payment terms page describes only card and USDT payments. In
+ * the Android app the whole document is replaced by this note.
+ */
+export const APP_PAYMENTS_PAGE_NOTE: Record<Locale, string> = {
+  en: "In the Android app you buy plans with Google Play. Google Play takes the payment, shows the price and any tax before you confirm, and sends you the receipt. Refunds for app purchases go through Google Play; see the [refund policy](/legal/refunds).",
+  fr: "Dans l'application Android, vous achetez les forfaits avec Google Play. Google Play encaisse le paiement, affiche le prix et les éventuelles taxes avant que vous confirmiez, et vous envoie le reçu. Les remboursements des achats effectués dans l'application passent par Google Play ; voir la [politique de remboursement](/legal/refunds).",
+  es: "En la app de Android compra los planes con Google Play. Google Play cobra el pago, muestra el precio y los impuestos antes de que confirme y le envía el recibo. Los reembolsos de las compras hechas en la app se tramitan a través de Google Play; consulte la [política de reembolso](/legal/refunds).",
+  ar: "في تطبيق أندرويد تشتري الباقات عبر Google Play، الذي يتولى الدفع ويعرض السعر وأي ضريبة قبل أن تؤكد ويرسل إليك الإيصال. أما استرداد مشتريات التطبيق فيتم عبر Google Play؛ راجع [سياسة الاسترداد](/legal/refunds).",
+};
+
+/**
  * App wording for rows of the "Seller information" table shown on every legal
  * page, by row index (the rows are in the same order in every language). Row 2
  * is the operator's legal name; the app drops "…before card payments are

@@ -12,6 +12,7 @@ import {
   LEGAL_PHYSICAL_OFFICE,
 } from "@/lib/legal-profile";
 import { CheckIcon, MailIcon } from "@/components/icons";
+import { AppText } from "@/components/app-text";
 import { getI18n } from "@/lib/i18n/server";
 
 export async function LegalDocumentHeader({
@@ -109,7 +110,8 @@ export async function PrivacyContact() {
         </Link>
       </p>
       <p className="small muted">
-        <MailIcon className="inline-icon" /> {t("legal.privacyContactNote")}
+        <MailIcon className="inline-icon" />{" "}
+        <AppText web={t("legal.privacyContactNote")} app={t("appPlayOnly.legal.privacyContactNote")} />
       </p>
     </section>
   );

@@ -107,4 +107,14 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "playBilling.error": "لم نتمكن من تأكيد عملية الشراء بعد. إذا تم خصم المبلغ، ستحصل على eSIM أو سيردّ Google Play المبلغ تلقائيًا خلال 3 أيام. تواصل مع الدعم برقم طلب Google Play إذا احتجت إلى مساعدة.",
   "playBilling.recoveredReady": "وجدنا عملية شراء عبر Google Play لم تكتمل، وقد تم تأكيدها الآن.",
   "playBilling.recoveredOpen": "افتح طلبك",
+  // Android app: no card or USDT wording (safety notes, form hints, delivery FAQ).
+  "appPlayOnly.dest.faqDeliveryA": "بعد أن يؤكد Google Play عملية الشراء، تكون الـeSIM جاهزة عادةً في صفحة طلبك خلال دقائق، مع رمز QR وبيانات التثبيت اليدوي.",
+  "appPlayOnly.contact.formBody": "أخبرنا ما حدث وأدرج مرجع الطلب عندما يكون ذا صلة. نسعى للرد في أقرب وقت ممكن دون وعد بوقت محدد. لا تُدرج كلمات المرور أو رموز الاستخدام لمرة واحدة.",
+  "appPlayOnly.contact.securityNote": "لا تشارك كلمات المرور أو رموز الاستخدام لمرة واحدة. لن نطلبها منك أبدًا.",
+  "appPlayOnly.legal.privacyContactNote": "لا ترسل كلمات المرور أو رموز المصادقة في طلب الخصوصية.",
+  "appPlayOnly.privacyRequest.notIncludeBody": "لا تُدرج في طلبك كلمات مرور أو رموز مصادقة لمرة واحدة أو صور وثائق هوية. إذا احتجنا يومًا إلى وثائق تحقق، فسنخبرك بما هو مقبول ولماذا.",
+  "appPlayOnly.support.lead": "افتح تذكرة أو تابع محادثة موجودة. لا تُدرج كلمات المرور أو رموز الاستخدام لمرة واحدة.",
+  "appPlayOnly.contact.messagePlaceholder": "صف المشكلة والصفحة أو الطلب المعني وما جربته. لا تُدرج كلمات المرور أو رموز الاستخدام لمرة واحدة.",
+  "appPlayOnly.privacyRequest.detailsPlaceholder": "أخبرنا بما تحتاجه. لا تُدرج كلمات المرور أو رموز الاستخدام لمرة واحدة.",
+  "appPlayOnly.support.messagePlaceholder": "صف المشكلة وما جربته بالفعل. لا تُدرج كلمات المرور أو رموز الاستخدام لمرة واحدة.",
 };

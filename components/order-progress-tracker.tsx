@@ -162,7 +162,8 @@ export function OrderProgressTracker({
         {status}
       </p>
       {stage === "awaiting_payment" && canVerifyCard ? (
-        <div className="order-progress-actions">
+        // Card payment check (website checkout only): hidden in the Android app.
+        <div className="order-progress-actions" data-app-purchase-ui="">
           <button className="button" type="button" onClick={onVerify} disabled={verifying}>
             {verifying ? t("progress.verifyingButton") : t("progress.verifyButton")}
           </button>

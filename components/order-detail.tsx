@@ -112,7 +112,8 @@ export async function OrderDetail({
       ) : null}
 
       {view.cryptoPayment ? (
-        <section className="card form" aria-labelledby="order-crypto-title">
+        // Website USDT payment details: never shown in the Android app.
+        <section className="card form" aria-labelledby="order-crypto-title" data-app-purchase-ui="">
           <h2 id="order-crypto-title">{t("order.cryptoPaymentTitle")}</h2>
           <dl className="crypto-order-facts">
             <div>

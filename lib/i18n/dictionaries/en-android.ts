@@ -114,4 +114,14 @@ export const enAndroid = {
   "playBilling.error": "We couldn’t confirm the purchase yet. If you were charged, you get the eSIM or Google Play refunds you automatically within 3 days. Contact support with your Google Play order number if you need help.",
   "playBilling.recoveredReady": "We found a Google Play purchase that wasn’t finished, and it is now confirmed.",
   "playBilling.recoveredOpen": "Open your order",
+  // Android app: no card or USDT wording (safety notes, form hints, delivery FAQ).
+  "appPlayOnly.dest.faqDeliveryA": "Once Google Play confirms your purchase, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details.",
+  "appPlayOnly.contact.formBody": "Tell us what happened and include your order reference where relevant. We aim to respond as soon as reasonably possible; no specific response time is promised. Do not include passwords or one-time codes.",
+  "appPlayOnly.contact.securityNote": "Never share passwords or one-time codes. We will never ask for them.",
+  "appPlayOnly.legal.privacyContactNote": "Do not send passwords or authentication codes in a privacy request.",
+  "appPlayOnly.privacyRequest.notIncludeBody": "Do not include passwords, one-time authentication codes, or identity-document images in your request. If verification documents are ever needed, we will tell you what is acceptable and why.",
+  "appPlayOnly.support.lead": "Open a ticket or continue an existing conversation. Do not include passwords or one-time codes.",
+  "appPlayOnly.contact.messagePlaceholder": "Describe the issue, the page or order involved, and what you have already tried. Do not include passwords or one-time codes.",
+  "appPlayOnly.privacyRequest.detailsPlaceholder": "Tell us what you need. Do not include passwords or one-time codes.",
+  "appPlayOnly.support.messagePlaceholder": "Describe the issue and what you already tried. Do not include passwords or one-time codes.",
 } as const;
