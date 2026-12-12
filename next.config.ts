@@ -3,6 +3,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 import { SUPERSEDED_GUIDES } from "./lib/editorial/index";
 import {
   CHECKOUT_PAYMENT_PERMISSIONS_POLICY,
+  APP_HOME_PAGE_SOURCES,
   PLAY_CHECKOUT_PAGE_SOURCES,
   PLAY_CHECKOUT_PERMISSIONS_POLICY,
 } from "./lib/security-headers";
@@ -84,6 +85,17 @@ const nextConfig: NextConfig = {
       // Chrome refuses the Digital Goods and Payment Request APIs under
       // `payment=()`. Our own origin only; see PLAY_CHECKOUT_PAGE_SOURCES.
       ...PLAY_CHECKOUT_PAGE_SOURCES.map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value: PLAY_CHECKOUT_PERMISSIONS_POLICY,
+          },
+        ],
+      })),
+      // The app home reads Google Play prices for "Popular destinations"
+      // (getDetails), which Chrome also refuses under `payment=()`.
+      ...APP_HOME_PAGE_SOURCES.map((source) => ({
         source,
         headers: [
           {

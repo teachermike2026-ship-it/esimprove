@@ -67,10 +67,6 @@ describe("Permissions-Policy: payment=(self) only where Google Play checkout run
   );
 
   it.each([
-    "/",
-    "/fr",
-    "/es",
-    "/ar",
     "/plans",
     "/fr/plans",
     "/plans/esim-fr-1-7/extra",
