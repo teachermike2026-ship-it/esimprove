@@ -117,4 +117,11 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appPlayOnly.contact.messagePlaceholder": "Décrivez le problème, la page ou la commande concernée, et ce que vous avez déjà essayé. N'incluez pas de mots de passe ni de codes à usage unique.",
   "appPlayOnly.privacyRequest.detailsPlaceholder": "Dites-nous ce dont vous avez besoin. N'incluez pas de mots de passe ni de codes à usage unique.",
   "appPlayOnly.support.messagePlaceholder": "Décrivez le problème et ce que vous avez déjà essayé. N'incluez pas de mots de passe ni de codes à usage unique.",
+  // Android app home "Popular destinations" and the search dropdown (website and app).
+  "appHome.popularTitle": "Destinations populaires",
+  "appHome.fromPrice": "dès {price}",
+  "appHome.viewAll": "Voir toutes les destinations",
+  "destinationSearch.listLabel": "Destinations correspondantes",
+  "destinationSearch.count": "{count} destinations trouvées. Utilisez les flèches haut et bas pour choisir, puis Entrée.",
+  "destinationSearch.none": "Aucune destination correspondante",
 };

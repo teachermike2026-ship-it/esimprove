@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { CloseMenusOnNavigate } from "@/components/close-menus-on-navigate";
 import { AndroidAppDetector } from "@/components/android-app-context";
+import { AppHomeFullLoad } from "@/components/app-home-full-load";
 
 /** True for the back office, which renders its own full-screen shell. */
 export function isAdminPath(pathname: string | null): boolean {
@@ -29,6 +30,7 @@ export function SiteChrome({ header, footer, children }: { header: ReactNode; fo
     <>
       <CloseMenusOnNavigate />
       <AndroidAppDetector />
+      <AppHomeFullLoad />
       {header}
       <main id="main" className="container page-main">
         {children}

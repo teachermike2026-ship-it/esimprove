@@ -7,6 +7,8 @@ import "./touch.css";
 import "./android-app.css";
 import "./android-app-check.css";
 import "./android-app-legal.css";
+import "./android-app-home.css";
+import "./destination-search.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
