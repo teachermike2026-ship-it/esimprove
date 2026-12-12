@@ -13,6 +13,7 @@ import {
   SupportChannelNotice,
 } from "@/components/legal-document";
 import { ClockIcon, LockIcon } from "@/components/icons";
+import { AppText } from "@/components/app-text";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
@@ -110,7 +111,9 @@ export default async function PrivacyRequestPage({
 
           <section className="card form" aria-labelledby="privacy-request-format-title">
             <h2 id="privacy-request-format-title">{t("privacyRequest.notIncludeTitle")}</h2>
-            <p>{t("privacyRequest.notIncludeBody")}</p>
+            <p>
+              <AppText web={t("privacyRequest.notIncludeBody")} app={t("appPlayOnly.privacyRequest.notIncludeBody")} />
+            </p>
           </section>
         </aside>
       </div>

@@ -50,7 +50,12 @@ export default async function LegalIndexPage() {
 
       <div className="legal-doc-grid">
         {documents.map((document) => (
-          <article className="card legal-doc-card" key={document.path}>
+          <article
+            className="card legal-doc-card"
+            key={document.path}
+            // Payment terms (card and USDT): the website only, no card in the Android app.
+            {...(document.path === LEGAL_DOC_PATHS.payments ? { "data-app-purchase-ui": "" } : {})}
+          >
             <div className="legal-doc-card-head">
               <h2>{document.title}</h2>
             </div>

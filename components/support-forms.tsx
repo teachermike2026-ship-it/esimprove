@@ -9,6 +9,7 @@ import {
 } from "@/app/portal/support/actions";
 import { SUPPORT_CATEGORIES } from "@/lib/support-constants";
 import { AlertIcon, CheckIcon, MailIcon } from "@/components/icons";
+import { useAppAttributeText } from "@/components/app-placeholder";
 import { useI18n } from "@/components/i18n-provider";
 import { supportCategoryLabel } from "@/lib/i18n/labels";
 
@@ -48,6 +49,7 @@ export function CreateSupportTicketForm({
   defaultOrderNumber?: string;
 }) {
   const { t } = useI18n();
+  const messagePlaceholder = useAppAttributeText(t("support.messagePlaceholder"), t("appPlayOnly.support.messagePlaceholder"));
   const [state, formAction, pending] = useActionState<SupportFormState, FormData>(
     createSupportTicketAction,
     {},
@@ -96,7 +98,7 @@ export function CreateSupportTicketForm({
           minLength={10}
           maxLength={4000}
           rows={6}
-          placeholder={t("support.messagePlaceholder")}
+          placeholder={messagePlaceholder}
         />
       </div>
       <button className="button" type="submit" disabled={pending}>

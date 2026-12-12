@@ -124,13 +124,18 @@ function csvField(value: string): string {
   return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
+/** Plan names from the supplier say "1 days" (or "1Days"); Google Play shows them as "1 day". */
+function singularDays(text: string): string {
+  return text.replace(/\b1 ?days\b/gi, (match) => match.slice(0, -1));
+}
+
 export function playTitle(plan: CatalogPlan): string {
-  return clean(`${plan.name} eSIM`, TITLE_MAX);
+  return clean(`${singularDays(plan.name)} eSIM`, TITLE_MAX);
 }
 
 export function playDescription(plan: CatalogPlan): string {
   return clean(
-    `Data-only eSIM: ${plan.name}. Delivered in the app with a QR code and manual activation code after purchase.`,
+    `Data-only eSIM: ${singularDays(plan.name)}. Delivered in the app with a QR code and manual activation code after purchase.`,
     DESCRIPTION_MAX,
   );
 }

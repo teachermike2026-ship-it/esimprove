@@ -90,7 +90,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             {minutes ? t("guides.readingTime", { minutes }) : guide.readingTime}
           </p>
           <h1>{titleFor(guide.slug, guide.title, t)}</h1>
-          <p className="lead">{guide.summary}</p>
+          {/* Guide text is English in every locale: mark it so right-to-left pages (ar)
+              keep its full stops and word order in place. */}
+          <p className="lead" lang="en" dir="ltr">
+            {guide.summary}
+          </p>
           <p className="muted small">{t("guides.contentNotice")}</p>
           {fuller ? (
             <EditorialGuideCard
@@ -102,7 +106,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             />
           ) : null}
           {guide.sections.map((section) => (
-            <section key={section.heading}>
+            <section key={section.heading} lang="en" dir="ltr">
               <h2>{section.heading}</h2>
               {section.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>

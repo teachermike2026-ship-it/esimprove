@@ -5,6 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import {
+  APP_CHECK_ATTRIBUTE,
+  APP_CHECK_EVENT,
+  APP_CONTEXT_FIELDS,
+  APP_PLAY_CHECKOUT_ATTRIBUTE,
   ANDROID_APP_SOURCE_PARAM,
   ANDROID_APP_SOURCE_VALUE,
   ANDROID_APP_STORAGE_KEY,
@@ -27,6 +31,30 @@ export function isAndroidAppSession(): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * The app flag once the Google Play checkout check (playCheckoutCheckScript)
+ * has answered; null while it is still running.
+ */
+export function readAppSessionAfterCheck(): boolean | null {
+  try {
+    if (document.documentElement.hasAttribute(APP_CHECK_ATTRIBUTE)) return null;
+  } catch {
+    // No document: behave as the website.
+  }
+  return isAndroidAppSession();
+}
+
+/** What a checkout request tells the server about the app (see AppPaymentContextFields). */
+export function readAppPaymentContext(): { playCheckout: boolean; appSession: boolean } {
+  let playCheckout = false;
+  try {
+    playCheckout = document.documentElement.getAttribute(APP_PLAY_CHECKOUT_ATTRIBUTE) === "1";
+  } catch {
+    playCheckout = false;
+  }
+  return { playCheckout, appSession: isAndroidAppSession() };
 }
 
 /**
@@ -66,8 +94,15 @@ export function AppPurchaseGate({ mode, children }: { mode: AndroidPurchaseMode;
 
   useEffect(() => {
     // Read after mount: sessionStorage is not available during server rendering.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setInApp(isAndroidAppSession());
+    // While the Google Play checkout check runs (playCheckoutCheckScript), stay
+    // "guarded" (hidden): the answer may turn this tab into the app.
+    const read = () => {
+      const value = readAppSessionAfterCheck();
+      if (value !== null) setInApp(value);
+    };
+    read();
+    window.addEventListener(APP_CHECK_EVENT, read);
+    return () => window.removeEventListener(APP_CHECK_EVENT, read);
   }, []);
 
   const view = appGateView(mode, pathname, inApp);
@@ -80,6 +115,29 @@ export function AppPurchaseGate({ mode, children }: { mode: AndroidPurchaseMode;
     );
   }
   return <>{children}</>;
+}
+
+/**
+ * Hidden checkout form fields telling the server the request came from the app
+ * (defence in depth: createCheckoutAction refuses card and crypto then). In a
+ * normal browser both stay empty, so the website checkout is unchanged.
+ */
+export function AppPaymentContextFields() {
+  const [context, setContext] = useState({ playCheckout: false, appSession: false });
+
+  useEffect(() => {
+    const read = () => setContext(readAppPaymentContext());
+    read();
+    window.addEventListener(APP_CHECK_EVENT, read);
+    return () => window.removeEventListener(APP_CHECK_EVENT, read);
+  }, []);
+
+  return (
+    <>
+      <input type="hidden" name={APP_CONTEXT_FIELDS.playCheckout} value={context.playCheckout ? "1" : ""} />
+      <input type="hidden" name={APP_CONTEXT_FIELDS.appSession} value={context.appSession ? "1" : ""} />
+    </>
+  );
 }
 
 /**

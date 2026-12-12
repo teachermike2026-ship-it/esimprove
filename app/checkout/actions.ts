@@ -14,6 +14,7 @@ import { isCheckoutPaymentMethod } from "@/lib/checkout-payment";
 import { onlineCheckoutAvailable, paymentProviderKey } from "@/lib/config";
 import { checkRequestRateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
+import { APP_CONTEXT_FIELDS, androidPurchaseMode, appPaymentRefused } from "@/lib/android-app";
 
 type CheckoutState = { error?: string };
 
@@ -45,6 +46,21 @@ export async function createCheckoutAction(
       error:
         "This is a local checkout UI preview. No order was created, no payment provider was contacted, and no database record was written.",
     };
+  }
+
+  // Defence in depth for the Android app: a request that says Google Play
+  // checkout was available (or carries the app flag) never starts a payment
+  // method the app does not offer (Whop card and crypto in website_only and
+  // play_billing, crypto in whop_only). Checked before anything is created.
+  // Normal browsers send neither signal.
+  const requestedForApp = formString(formData, "paymentMethod");
+  if (
+    appPaymentRefused(androidPurchaseMode(), isCheckoutPaymentMethod(requestedForApp) ? requestedForApp : "card", {
+      playCheckout: formString(formData, APP_CONTEXT_FIELDS.playCheckout) === "1",
+      appSession: formString(formData, APP_CONTEXT_FIELDS.appSession) === "1",
+    })
+  ) {
+    return { error: "This payment method is not available here. No order was created and no payment was taken." };
   }
 
   const db = await getDb();

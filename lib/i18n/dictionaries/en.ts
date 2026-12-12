@@ -148,9 +148,9 @@ export const en = {
   "footer.contactLabel": "Contact:",
   "footer.footerNav": "Footer navigation",
 
-  "home.metaTitle": "Travel eSIM plans for 244+ destinations · Esimprove",
+  "home.metaTitle": "Travel eSIM plans for your next trip · Esimprove",
   "home.metaDescription":
-    "Buy prepaid travel eSIM data plans for 244+ destinations worldwide. Compare data, validity and price — no plastic SIM, instant QR delivery.",
+    "Buy prepaid travel eSIM data plans for destinations worldwide. Compare data, validity and price — no plastic SIM, instant QR delivery.",
   "home.hero.title3Accent": "eSIM",
   "home.hero.badge": "Travel connected, anywhere",
   "home.hero.benefitInstant": "Instant activation",

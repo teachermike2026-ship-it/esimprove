@@ -103,7 +103,8 @@ export default async function DeleteAccountPage() {
             <li>{t("deleteAccount.kept1")}</li>
             <li>{t("deleteAccount.kept2")}</li>
             <li>{t("deleteAccount.kept3")}</li>
-            <li>{t("deleteAccount.kept4")}</li>
+            {/* USDT (website only): not shown in the Android app. */}
+            <li data-app-purchase-ui="">{t("deleteAccount.kept4")}</li>
           </ul>
         </section>
       </div>

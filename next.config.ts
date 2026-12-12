@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { SUPERSEDED_GUIDES } from "./lib/editorial/index";
-import { CHECKOUT_PAYMENT_PERMISSIONS_POLICY } from "./lib/security-headers";
+import {
+  CHECKOUT_PAYMENT_PERMISSIONS_POLICY,
+  PLAY_CHECKOUT_PAGE_SOURCES,
+  PLAY_CHECKOUT_PERMISSIONS_POLICY,
+} from "./lib/security-headers";
 
 // HSTS is emitted only for a production build; preview and local HTTP must not
 // pin HSTS in a browser.
@@ -76,6 +80,18 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },
         ],
       },
+      // Google Play checkout in the Android app (plan pages and the cart):
+      // Chrome refuses the Digital Goods and Payment Request APIs under
+      // `payment=()`. Our own origin only; see PLAY_CHECKOUT_PAGE_SOURCES.
+      ...PLAY_CHECKOUT_PAGE_SOURCES.map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value: PLAY_CHECKOUT_PERMISSIONS_POLICY,
+          },
+        ],
+      })),
       // The card payment step embeds Whop's form, which initializes through the
       // browser Payment Request API (Apple Pay / Google Pay). The payment page is
       // reached from /checkout by `redirect()` inside a server action, which is a

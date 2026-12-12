@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import { isAndroidAppSession } from "@/components/android-app-context";
-import { PLAY_BILLING_ATTRIBUTE } from "@/lib/android-app";
+import { PLAY_BILLING_ATTRIBUTE, PLAY_CHECKOUT_RELOAD_KEY, shouldReloadForPlayCheckout } from "@/lib/android-app";
 
 /** Payment method identifier of Google Play Billing for the Digital Goods and Payment Request APIs. */
 export const PLAY_BILLING_METHOD = "https://play.google.com/billing";
@@ -103,6 +103,11 @@ export function PlayBillingBuy({ productId }: { productId: string }) {
     void (async () => {
       try {
         const service = await w.getDigitalGoodsService!(PLAY_BILLING_METHOD);
+        try {
+          window.sessionStorage.removeItem(PLAY_CHECKOUT_RELOAD_KEY);
+        } catch {
+          // Storage unavailable: the reload guard simply stays as it is.
+        }
         const [details] = await service.getDetails([productId]);
         if (cancelled) return;
         if (!details) {
@@ -111,8 +116,21 @@ export function PlayBillingBuy({ productId }: { productId: string }) {
         }
         setPrice(formatPlayPrice(details.price, locale));
         setView("ready");
-      } catch {
-        if (!cancelled) setView("unavailable");
+      } catch (error) {
+        if (cancelled) return;
+        // Opened by a client-side navigation from a page with `payment=()`:
+        // load this plan page once as a full document, which allows Play.
+        let reload = false;
+        try {
+          reload = shouldReloadForPlayCheckout(error, window.sessionStorage, window.location.pathname);
+        } catch {
+          // No session storage: never reload, so it cannot loop.
+        }
+        if (reload) {
+          window.location.reload();
+          return;
+        }
+        setView("unavailable");
       }
     })();
     return () => {

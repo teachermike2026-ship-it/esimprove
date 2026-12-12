@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { submitContactAction, type ContactFormState } from "@/app/contact/actions";
 import { AlertIcon, CheckIcon, MailIcon } from "@/components/icons";
+import { useAppAttributeText } from "@/components/app-placeholder";
 import { useI18n } from "@/components/i18n-provider";
 
 function ErrorMessage({ error }: { error?: string }) {
@@ -22,6 +23,7 @@ export function ContactForm({ defaultEmail = "", defaultName = "", defaultSubjec
   defaultSubject?: string;
 }) {
   const { t, href } = useI18n();
+  const messagePlaceholder = useAppAttributeText(t("contact.messagePlaceholder"), t("appPlayOnly.contact.messagePlaceholder"));
   const [state, formAction, pending] = useActionState<ContactFormState, FormData>(
     submitContactAction,
     {},
@@ -91,7 +93,7 @@ export function ContactForm({ defaultEmail = "", defaultName = "", defaultSubjec
             minLength={10}
             maxLength={4000}
             rows={6}
-            placeholder={t("contact.messagePlaceholder")}
+            placeholder={messagePlaceholder}
           />
         </div>
         <div className="honeypot" aria-hidden="true">

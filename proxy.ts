@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getConfigurationProblems, sessionCookieName } from "@/lib/config";
 import { buildContentSecurityPolicy, createSecurityNonce } from "@/lib/security-headers";
+import { ANDROID_APP_SOURCE_HEADER, hasAndroidAppSource } from "@/lib/android-app";
 import {
   LOCALE_COOKIE,
   LOCALE_COOKIE_MAX_AGE,
@@ -110,8 +111,10 @@ export async function proxy(request: NextRequest) {
   // Redirect the bare root to the visitor's saved locale so returning visitors
   // land on their preferred language. Every other path stays in English when
   // accessed without a locale prefix — /destinations/japan is always English.
+  // The query string is kept: the Android app starts at /?source=android-app,
+  // and dropping it here would open the app without app mode.
   if (unlocalizedPath === "/" && !prefixLocale && isLocale(cookieLocale) && cookieLocale !== defaultLocale) {
-    const redirectUrl = new URL(`/${cookieLocale}`, request.url);
+    const redirectUrl = new URL(`/${cookieLocale}${search}`, request.url);
     const response = withCsp(NextResponse.redirect(redirectUrl, 307), csp);
     response.headers.set("Cache-Control", "no-store");
     return response;
@@ -136,6 +139,9 @@ export async function proxy(request: NextRequest) {
         "next",
         prefixLocale === defaultLocale ? unlocalizedPath + search : pathname + search,
       );
+      // An app shortcut (e.g. /portal?source=android-app) must open the login
+      // page in app mode too.
+      if (hasAndroidAppSource(search)) redirectUrl.searchParams.set("source", "android-app");
       const response = withCsp(NextResponse.redirect(redirectUrl, 307), csp);
       response.headers.set("Cache-Control", "no-store");
       response.headers.append("Set-Cookie", persistedLocaleCookie(activeLocale));
@@ -144,6 +150,8 @@ export async function proxy(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete(ANDROID_APP_SOURCE_HEADER);
+  if (hasAndroidAppSource(search)) requestHeaders.set(ANDROID_APP_SOURCE_HEADER, "1");
   requestHeaders.set("x-pathname", unlocalizedPath);
   requestHeaders.set(LOCALE_HEADER, activeLocale);
 

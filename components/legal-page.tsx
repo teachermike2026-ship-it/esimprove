@@ -12,6 +12,7 @@ import {
   type LegalContext,
   type LegalDocKey,
 } from "@/lib/legal-content";
+import { APP_PAYMENTS_PAGE_NOTE, appLegalVariants, appProfileVariants } from "@/lib/legal-content/app-variants";
 import {
   LEGAL_CONTACT_EMAIL,
   LEGAL_DOCUMENT_VERSION,
@@ -56,6 +57,7 @@ export async function LegalPage({ docKey, children }: { docKey: LegalDocKey; chi
   const ctx = await legalContext(docKey);
   const doc = legalDoc(locale, docKey, ctx);
   const profile = legalProfile(locale, ctx);
+  const appOnlyNote = docKey === "payments" ? APP_PAYMENTS_PAGE_NOTE[locale] : null;
   const effective = new Intl.DateTimeFormat(localeDescriptors[locale].intlLocale, {
     dateStyle: "long",
     timeZone: "UTC",
@@ -66,7 +68,15 @@ export async function LegalPage({ docKey, children }: { docKey: LegalDocKey; chi
       <header className="legal-header">
         <p className="eyebrow">{t("legal.eyebrow")}</p>
         <h1>{doc.title}</h1>
-        <p className="lead">{renderInline(doc.intro, ctx.email, href)}</p>
+        {/* The payment terms (card and USDT) are replaced by one Google Play note in the Android app. */}
+        <p className="lead" {...(appOnlyNote ? { "data-app-legal-web": "" } : {})}>
+          {renderInline(doc.intro, ctx.email, href)}
+        </p>
+        {appOnlyNote ? (
+          <p className="lead" data-app-legal-app="" hidden>
+            {renderInline(appOnlyNote, ctx.email, href)}
+          </p>
+        ) : null}
         <dl className="legal-meta">
           <div>
             <dt>{t("legal.documentVersion")}</dt>
@@ -80,9 +90,21 @@ export async function LegalPage({ docKey, children }: { docKey: LegalDocKey; chi
         <p className="small muted">{profile.translationNote}</p>
       </header>
 
-      <LegalBody doc={doc} email={ctx.email} href={href} contentsLabel={t("legal.contents")} />
+      {appOnlyNote ? (
+        <div data-app-legal-web="">
+          <LegalBody doc={doc} email={ctx.email} href={href} contentsLabel={t("legal.contents")} />
+        </div>
+      ) : (
+        <LegalBody
+          doc={doc}
+          email={ctx.email}
+          href={href}
+          contentsLabel={t("legal.contents")}
+          appVariants={appLegalVariants(docKey, locale)}
+        />
+      )}
       {children}
-      <LegalProfile profile={profile} email={ctx.email} href={href} />
+      <LegalProfile profile={profile} email={ctx.email} href={href} appVariants={appProfileVariants(locale)} />
     </div>
   );
 }

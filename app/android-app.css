@@ -27,6 +27,16 @@ html[data-app-purchase="website_only"] [data-app-price] {
   display: none !important;
 }
 
+/*
+ * The payment terms describe the website's card and USDT payments. Inside the
+ * app (website_only and play_billing) no link leads there: not the footer, nor
+ * the links inside the terms and refund pages. The page itself is unchanged
+ * for the website.
+ */
+html[data-app-purchase="website_only"] a[href*="/legal/payments"] {
+  display: none !important;
+}
+
 /* whop_only (prepared, not enabled): card / Apple Pay / Google Pay stay, USDT goes. */
 html[data-app-purchase="whop_only"] [data-app-usdt-ui],
 html[data-app-purchase="whop_only"] a[href*="/checkout/crypto"],

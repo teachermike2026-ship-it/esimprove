@@ -136,6 +136,31 @@ export const WHOP_FIRST_PARTY_ORIGINS = ["https://whop.com", "https://*.whop.com
 export const CHECKOUT_PAYMENT_PERMISSIONS_POLICY =
   'camera=(), microphone=(), geolocation=(), payment=(self "https://cdn.whop.com")';
 
+/**
+ * Permissions-Policy for the pages where the Android app uses Google Play
+ * checkout. Chrome refuses `getDigitalGoodsService()` and `PaymentRequest`
+ * under `payment=()`, so these pages allow the Payment Request API for our
+ * own origin only (no third party, unlike the checkout funnel above).
+ */
+/** Origin of the Google Play Billing payment method, allowed in connect-src. */
+export const PLAY_BILLING_CONNECT_SRC = "https://play.google.com";
+
+export const PLAY_CHECKOUT_PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(self)";
+
+/**
+ * The pages that get PLAY_CHECKOUT_PERMISSIONS_POLICY: a plan page (where the
+ * app shows the Google Play buy button and its price) and the cart (where the
+ * Google Play checkout check hides the website checkout from the app). The
+ * checkout funnel already allows `self` through CHECKOUT_PAYMENT_PERMISSIONS_POLICY.
+ * Every other page keeps `payment=()`.
+ */
+export const PLAY_CHECKOUT_PAGE_SOURCES = [
+  "/plans/:slug",
+  "/:locale(fr|es|ar)/plans/:slug",
+  "/cart",
+  "/:locale(fr|es|ar)/cart",
+] as const;
+
 export const GA4_SCRIPT_SRC = "https://www.googletagmanager.com";
 export const GA4_COLLECT_SRC = [
   "https://www.google-analytics.com",
@@ -198,6 +223,10 @@ export function buildContentSecurityPolicy(
     scriptSources.push(...whop.script, ...WHOP_FIRST_PARTY_ORIGINS);
     connectSources.push(...whop.connect, ...WHOP_FIRST_PARTY_ORIGINS);
   }
+  // The Android app's Google Play checkout: Chrome checks the payment method
+  // identifier https://play.google.com/billing against connect-src before it
+  // creates the PaymentRequest. Exact origin only, no wildcard.
+  connectSources.push(PLAY_BILLING_CONNECT_SRC);
 
   const imageSources = ["'self'", "data:", "blob:"];
   imageSources.push(...(options.imageHosts ?? configuredCspHosts("CSP_IMAGE_HOSTS")));

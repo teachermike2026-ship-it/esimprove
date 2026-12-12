@@ -107,4 +107,14 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "playBilling.error": "Nous n’avons pas encore pu confirmer l’achat. Si vous avez été débité, vous recevrez l’eSIM ou Google Play vous remboursera automatiquement sous 3 jours. Contactez l’assistance avec votre numéro de commande Google Play si besoin.",
   "playBilling.recoveredReady": "Nous avons trouvé un achat Google Play qui n’était pas terminé ; il est maintenant confirmé.",
   "playBilling.recoveredOpen": "Ouvrir votre commande",
+  // Android app: no card or USDT wording (safety notes, form hints, delivery FAQ).
+  "appPlayOnly.dest.faqDeliveryA": "Une fois votre achat confirmé par Google Play, l'eSIM est généralement prête sur votre page de commande en quelques minutes, avec un code QR et les informations d'installation manuelle.",
+  "appPlayOnly.contact.formBody": "Dites-nous ce qui s'est passé et incluez votre référence de commande si pertinente. Nous visons à répondre dès que raisonnablement possible ; aucun délai de réponse spécifique n'est promis. N'incluez pas de mots de passe ni de codes à usage unique.",
+  "appPlayOnly.contact.securityNote": "Ne partagez jamais de mots de passe ni de codes à usage unique. Nous ne vous les demanderons jamais.",
+  "appPlayOnly.legal.privacyContactNote": "N'envoyez pas de mots de passe ni de codes d'authentification dans une demande de confidentialité.",
+  "appPlayOnly.privacyRequest.notIncludeBody": "N’incluez pas de mots de passe, de codes d’authentification à usage unique ni d’images de pièces d’identité dans votre demande. Si des documents de vérification s’avèrent nécessaires, nous vous indiquerons ce qui est acceptable et pourquoi.",
+  "appPlayOnly.support.lead": "Ouvrez un ticket ou poursuivez une conversation existante. N'incluez pas de mots de passe ni de codes à usage unique.",
+  "appPlayOnly.contact.messagePlaceholder": "Décrivez le problème, la page ou la commande concernée, et ce que vous avez déjà essayé. N'incluez pas de mots de passe ni de codes à usage unique.",
+  "appPlayOnly.privacyRequest.detailsPlaceholder": "Dites-nous ce dont vous avez besoin. N'incluez pas de mots de passe ni de codes à usage unique.",
+  "appPlayOnly.support.messagePlaceholder": "Décrivez le problème et ce que vous avez déjà essayé. N'incluez pas de mots de passe ni de codes à usage unique.",
 };

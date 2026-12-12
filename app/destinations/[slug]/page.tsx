@@ -145,7 +145,7 @@ export default async function DestinationPage({
         ? `${validity} ${t("appText.dest.faqActivationWindow", { days: facts.activationWindowDays })}`
         : undefined,
     });
-    faq.push({ q: t("dest.faqDeliveryQ", { country }), a: t("dest.faqDeliveryA") });
+    faq.push({ q: t("dest.faqDeliveryQ", { country }), a: t("dest.faqDeliveryA"), appA: t("appPlayOnly.dest.faqDeliveryA") });
     faq.push({ q: t("dest.faqDeviceQ", { country }), a: t("dest.faqDeviceA"), appA: t("appText.dest.faqDeviceA"), device: true });
   }
   const pickCandidates: Array<[string, PlanPick | null, string | null]> = facts

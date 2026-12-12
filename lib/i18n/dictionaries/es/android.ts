@@ -107,4 +107,14 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "playBilling.error": "Aún no pudimos confirmar la compra. Si se te cobró, recibirás la eSIM o Google Play te reembolsará automáticamente en 3 días. Contacta con soporte con tu número de pedido de Google Play si necesitas ayuda.",
   "playBilling.recoveredReady": "Encontramos una compra de Google Play que no había terminado y ya está confirmada.",
   "playBilling.recoveredOpen": "Abrir tu pedido",
+  // Android app: no card or USDT wording (safety notes, form hints, delivery FAQ).
+  "appPlayOnly.dest.faqDeliveryA": "Una vez que Google Play confirma su compra, la eSIM suele estar lista en la página de su pedido en pocos minutos, con un código QR y los datos de instalación manual.",
+  "appPlayOnly.contact.formBody": "Cuéntanos qué pasó e incluye tu referencia de pedido cuando sea relevante. Pretendemos responder tan pronto como sea razonablemente posible; no se promete ningún tiempo de respuesta específico. No incluyas contraseñas ni códigos de un solo uso.",
+  "appPlayOnly.contact.securityNote": "Nunca compartas contraseñas ni códigos de un solo uso. Nunca te los pediremos.",
+  "appPlayOnly.legal.privacyContactNote": "No envíes contraseñas ni códigos de autenticación en una solicitud de privacidad.",
+  "appPlayOnly.privacyRequest.notIncludeBody": "No incluyas contraseñas, códigos de autenticación de un solo uso ni imágenes de documentos de identidad en tu solicitud. Si alguna vez se necesitan documentos de verificación, te indicaremos qué es aceptable y por qué.",
+  "appPlayOnly.support.lead": "Abre un ticket o continúa una conversación existente. No incluyas contraseñas ni códigos de un solo uso.",
+  "appPlayOnly.contact.messagePlaceholder": "Describe el problema, la página o el pedido involucrado, y qué has intentado ya. No incluyas contraseñas ni códigos de un solo uso.",
+  "appPlayOnly.privacyRequest.detailsPlaceholder": "Dinos qué necesitas. No incluyas contraseñas ni códigos de un solo uso.",
+  "appPlayOnly.support.messagePlaceholder": "Describe el problema y qué has intentado ya. No incluyas contraseñas ni códigos de un solo uso.",
 };

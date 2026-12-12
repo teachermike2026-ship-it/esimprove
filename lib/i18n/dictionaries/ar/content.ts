@@ -287,7 +287,7 @@ export const content = {
   "compatibility.metaTitle": "مدقق التوافق",
   "compatibility.metaDescription": "دليل توافق الأجهزة مع eSIM. تحقق من الدعم مع الشركة المصنّعة قبل الشراء.",
   "compatibility.eyebrow": "فحص الجهاز",
-  "compatibility.title": "هل هاتفك جاهز لـ eSIM؟",
+  "compatibility.title": "هل يدعم هاتفك eSIM؟",
   "compatibility.lead": "استخدم هذا المدقق كنقطة بداية. الإجابة الموثوقة تأتي من الجهاز نفسه ومن وثائق الشركة المصنّعة.",
   "compatibility.nextEyebrow": "الخطوات التالية",
   "compatibility.nextTitle": "تحقق ثم ثبّت",

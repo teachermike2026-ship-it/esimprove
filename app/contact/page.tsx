@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppText } from "@/components/app-text";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth/session";
 import { ContactForm } from "@/components/contact-form";
@@ -79,7 +80,9 @@ export default async function ContactPage({
         <div className="es-page-section-head">
           <p className="es-eyebrow">{t("contact.formEyebrow")}</p>
           <h2 id="contact-form-title">{t("contact.formTitle")}</h2>
-          <p>{t("contact.formBody")}</p>
+          <p>
+            <AppText web={t("contact.formBody")} app={t("appPlayOnly.contact.formBody")} />
+          </p>
         </div>
         <ContactFormSection
           subject={reviewOrder ? t("contact.reviewSubject", { order: reviewOrder }) : ""}
@@ -145,7 +148,7 @@ export default async function ContactPage({
               <li>{t("contact.reach4")}</li>
             </ul>
             <p className="es-muted-note">
-              <LockIcon /> {t("contact.securityNote")}
+              <LockIcon /> <AppText web={t("contact.securityNote")} app={t("appPlayOnly.contact.securityNote")} />
             </p>
           </div>
         </div>
