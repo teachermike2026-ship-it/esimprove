@@ -1,0 +1,23 @@
+/*
+ * Android app only: the Terms and Refund policy passages about the website's
+ * payment methods (card, Apple Pay, Google Pay, Whop, USDT/crypto). See
+ * lib/legal-content/app-variants.ts and components/legal-content.tsx.
+ *
+ * - [data-app-legal-web]: the website text, hidden in app tabs.
+ * - [data-app-legal-app][hidden]: the app wording, shown only when the app
+ *   buys through Google Play (data-app-billing="play").
+ *
+ * Normal browsers never get these html attributes, so the website shows the
+ * documents exactly as before and the app wording stays hidden.
+ */
+html[data-app-purchase="website_only"] [data-app-legal-web] {
+  display: none !important;
+}
+
+html[data-app-billing="play"] p[data-app-legal-app][hidden] {
+  display: block !important;
+}
+
+html[data-app-billing="play"] li[data-app-legal-app][hidden] {
+  display: list-item !important;
+}

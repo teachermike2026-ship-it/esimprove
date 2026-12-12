@@ -47,23 +47,61 @@ export function renderInline(text: string, email: string, href: (path: string) =
   return out;
 }
 
+/** App wording by "<section id>:<block>" or "<section id>:<block>.<item>"; null hides the passage in the app. */
+type AppVariants = Record<string, string | null>;
+
+/**
+ * One paragraph or list item. Without an app variant it renders exactly as
+ * before. With one, the website text gets `data-app-legal-web` (hidden inside
+ * the app by app/android-app-legal.css) and the app wording follows it with
+ * `data-app-legal-app` and `hidden`, so normal browsers never show it.
+ */
+function Passage({
+  as: Tag,
+  text,
+  variant,
+  inline,
+}: {
+  as: "p" | "li";
+  text: string;
+  variant: string | null | undefined;
+  inline: (text: string) => ReactNode[];
+}) {
+  if (variant === undefined) return <Tag>{inline(text)}</Tag>;
+  return (
+    <>
+      <Tag data-app-legal-web="">{inline(text)}</Tag>
+      {variant === null ? null : (
+        <Tag data-app-legal-app="" hidden>
+          {inline(variant)}
+        </Tag>
+      )}
+    </>
+  );
+}
+
 function Block({
   block,
   email,
   href,
+  variantKey,
+  appVariants,
 }: {
   block: LegalBlock;
   email: string;
   href: (path: string) => string;
+  variantKey?: string;
+  appVariants?: AppVariants;
 }) {
   const inline = (text: string) => renderInline(text, email, href);
-  if (typeof block === "string") return <p>{inline(block)}</p>;
+  const variant = (key: string) => (variantKey && appVariants && key in appVariants ? appVariants[key] : undefined);
+  if (typeof block === "string") return <Passage as="p" text={block} variant={variant(`${variantKey}`)} inline={inline} />;
   if ("h3" in block) return <h3>{inline(block.h3)}</h3>;
   if ("ul" in block) {
     return (
       <ul>
         {block.ul.map((item, i) => (
-          <li key={i}>{inline(item)}</li>
+          <Passage key={i} as="li" text={item} variant={variant(`${variantKey}.${i}`)} inline={inline} />
         ))}
       </ul>
     );
@@ -72,7 +110,7 @@ function Block({
     return (
       <ol>
         {block.ol.map((item, i) => (
-          <li key={i}>{inline(item)}</li>
+          <Passage key={i} as="li" text={item} variant={variant(`${variantKey}.${i}`)} inline={inline} />
         ))}
       </ol>
     );
@@ -116,11 +154,14 @@ export function LegalBody({
   email,
   href,
   contentsLabel,
+  appVariants,
 }: {
   doc: LegalDoc;
   email: string;
   href: (path: string) => string;
   contentsLabel: string;
+  /** Android app wording for payment passages (lib/legal-content/app-variants.ts). */
+  appVariants?: AppVariants;
 }) {
   return (
     <>
@@ -141,7 +182,14 @@ export function LegalBody({
           <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`}>
             <h2 id={`${section.id}-title`}>{section.heading}</h2>
             {section.blocks.map((block, i) => (
-              <Block key={i} block={block} email={email} href={href} />
+              <Block
+                key={i}
+                block={block}
+                email={email}
+                href={href}
+                variantKey={`${section.id}:${i}`}
+                appVariants={appVariants}
+              />
             ))}
           </section>
         ))}
