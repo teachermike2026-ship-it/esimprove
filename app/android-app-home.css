@@ -6,10 +6,12 @@
   width: 100%;
   max-width: 520px;
   margin-top: 22px;
+  text-align: start;
 }
 
 .es-app-popular-title {
   margin: 0 0 10px;
+  text-align: center;
   color: var(--ink, #11182c);
   font-size: 1.15rem;
   font-weight: 800;

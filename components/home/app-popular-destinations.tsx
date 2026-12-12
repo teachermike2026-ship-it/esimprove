@@ -67,7 +67,8 @@ export function AppPopularDestinations({ destinations }: { destinations: AppPopu
               <span className="es-app-popular-name">{destination.name}</span>
               {prices[destination.code] ? (
                 <span className="es-app-popular-price">
-                  {t("appHome.fromPrice", { price: prices[destination.code] })}
+                  {/* The price is kept left to right inside the sentence (Arabic). */}
+                  {t("appHome.fromPrice", { price: `\u2066${prices[destination.code]}\u2069` })}
                 </span>
               ) : null}
               <ArrowRight className="es-app-popular-chevron" aria-hidden="true" />
