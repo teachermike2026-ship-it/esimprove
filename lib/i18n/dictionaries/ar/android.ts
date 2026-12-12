@@ -117,4 +117,11 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appPlayOnly.contact.messagePlaceholder": "صف المشكلة والصفحة أو الطلب المعني وما جربته. لا تُدرج كلمات المرور أو رموز الاستخدام لمرة واحدة.",
   "appPlayOnly.privacyRequest.detailsPlaceholder": "أخبرنا بما تحتاجه. لا تُدرج كلمات المرور أو رموز الاستخدام لمرة واحدة.",
   "appPlayOnly.support.messagePlaceholder": "صف المشكلة وما جربته بالفعل. لا تُدرج كلمات المرور أو رموز الاستخدام لمرة واحدة.",
+  // Android app home "Popular destinations" and the search dropdown (website and app).
+  "appHome.popularTitle": "الوجهات الأكثر شعبية",
+  "appHome.fromPrice": "ابتداءً من {price}",
+  "appHome.viewAll": "عرض كل الوجهات",
+  "destinationSearch.listLabel": "الوجهات المطابقة",
+  "destinationSearch.count": "عدد الوجهات المطابقة: {count}. استخدم السهمين لأعلى ولأسفل للاختيار ثم اضغط Enter.",
+  "destinationSearch.none": "لا توجد وجهة مطابقة",
 };

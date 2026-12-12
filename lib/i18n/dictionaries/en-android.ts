@@ -124,4 +124,11 @@ export const enAndroid = {
   "appPlayOnly.contact.messagePlaceholder": "Describe the issue, the page or order involved, and what you have already tried. Do not include passwords or one-time codes.",
   "appPlayOnly.privacyRequest.detailsPlaceholder": "Tell us what you need. Do not include passwords or one-time codes.",
   "appPlayOnly.support.messagePlaceholder": "Describe the issue and what you already tried. Do not include passwords or one-time codes.",
+  // Android app home "Popular destinations" and the search dropdown (website and app).
+  "appHome.popularTitle": "Popular destinations",
+  "appHome.fromPrice": "from {price}",
+  "appHome.viewAll": "View all destinations",
+  "destinationSearch.listLabel": "Matching destinations",
+  "destinationSearch.count": "{count} destinations found. Use the up and down arrows to choose, then Enter.",
+  "destinationSearch.none": "No matching destination",
 } as const;
