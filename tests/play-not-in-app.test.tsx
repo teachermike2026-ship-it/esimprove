@@ -23,13 +23,13 @@ const render = (node: React.ReactNode, locale: (typeof LOCALES)[number] = "en") 
   );
 
 describe("Play catalogue list", () => {
-  it("holds the 1,000 product IDs written by play:select", () => {
-    expect(playCatalogueProductIds().size).toBe(1000);
+  it("holds the 869 product IDs written by play:select", () => {
+    expect(playCatalogueProductIds().size).toBe(869);
   });
 
   it("contains top-ranked plans and leaves out the others", () => {
-    expect(isInPlayCatalogue(playProductIdForSlug("esim-fr-3-30")!)).toBe(true);
-    expect(isInPlayCatalogue(playProductIdForSlug("esim-es-1-7")!)).toBe(true);
+    expect(isInPlayCatalogue(playProductIdForSlug("esim-fr-3-15")!)).toBe(true);
+    expect(isInPlayCatalogue(playProductIdForSlug("esim-es-5-30")!)).toBe(true);
     expect(isInPlayCatalogue(playProductIdForSlug("esim-ad-1-7")!)).toBe(false);
     expect(isInPlayCatalogue(playProductIdForSlug("esim-eu-30-1-7")!)).toBe(false);
   });

@@ -47,13 +47,18 @@ const LIST = ["FR", "ES", "US", "GB", "TR", "MA", "AE", "DE", "NL", "AT", "IT", 
 const codes = (typed: string, options?: { appOnly?: boolean }) => suggestDestinations(LIST, typed, options).map((d) => d.code);
 
 describe("countries sold in the app", () => {
-  it("are the Play list's countries, in the tourist ranking", () => {
+  it("are the Play list's countries: the tourist ranking first, then the rest alphabetically", () => {
     const countries = playCountries();
     expect(countries.slice(0, 6).map((c) => c.code)).toEqual(["FR", "ES", "US", "CN", "TR", "IT"]);
     const ranking = PLAY_COUNTRY_RANKING.map((code) => code.toUpperCase());
     const positions = countries.map((c) => ranking.indexOf(c.code));
-    expect(positions.every((p) => p >= 0)).toBe(true);
-    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    const ranked = positions.filter((p) => p >= 0);
+    expect(positions.slice(0, ranked.length)).toEqual(ranked);
+    expect([...ranked].sort((a, b) => a - b)).toEqual(ranked);
+    const rest = countries.slice(ranked.length).map((c) => c.code);
+    expect(rest.length).toBeGreaterThan(0);
+    expect(rest.every((code) => !ranking.includes(code))).toBe(true);
+    expect([...rest].sort()).toEqual(rest);
   });
 
   it("carry exactly their own Play product IDs", () => {
