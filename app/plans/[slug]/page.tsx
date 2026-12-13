@@ -31,7 +31,7 @@ import {
   SignalIcon,
 } from "@/components/icons";
 import { AppText } from "@/components/app-text";
-import { appPlanKind, appPlanLine } from "@/lib/app-plan-line";
+import { appDataLabel, appPlanKind, appPlanLine } from "@/lib/app-plan-line";
 import { PlayBillingBuy, PlayBillingNotInApp } from "@/components/play-billing-buy";
 import { androidPurchaseMode } from "@/lib/android-app";
 import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
@@ -96,7 +96,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
   const dataLabel = isUnlimitedData(plan.dataMb) ? t("common.unlimited") : formatData(plan.dataMb);
   // Android app only: the plan in plain words, e.g. "1000 MB of internet in Morocco for 7 days".
   const appPlanSentence = appPlanLine(t, {
-    data: formatData(plan.dataMb),
+    data: appDataLabel(plan.dataMb),
     country: countryName,
     days: plan.validityDays,
     kind: appPlanKind({ unlimited: isUnlimitedData(plan.dataMb), features: plan.features }),

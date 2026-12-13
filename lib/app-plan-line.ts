@@ -6,6 +6,17 @@ export type AppPlanTranslate = (key: string, vars?: Record<string, string | numb
 
 export type AppPlanKind = "data" | "daily" | "unlimited";
 
+/**
+ * The data amount for the app's plan line: GB from 1000 MB up ("1 GB", not
+ * "1000 MB"), MB below. Plans store either decimal sizes (1000, 3000) or binary
+ * ones (1024, 3072), so a multiple of 1024 is divided by 1024, anything else by 1000.
+ */
+export function appDataLabel(dataMb: number): string {
+  if (dataMb < 1000) return `${dataMb} MB`;
+  const gb = dataMb % 1024 === 0 ? dataMb / 1024 : dataMb / 1000;
+  return `${Number(gb.toFixed(1))} GB`;
+}
+
 /** "1 day", "2 days", "7 days" in the page's language (Arabic: يوم واحد، يومين، 7 أيام، 30 يومًا). */
 export function appDaysPhrase(t: AppPlanTranslate, days: number): string {
   if (days === 1) return t("appSimple.day1");
