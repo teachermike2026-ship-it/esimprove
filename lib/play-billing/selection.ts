@@ -81,3 +81,140 @@ export function selectPlayCatalogue(
   }
   return { slugs: chosen.sort(), countries, regional, stoppedAt };
 }
+
+/** Data allowances wanted per destination, in GB: one plan near each. */
+export const PLAY_TARGET_GB: readonly number[] = [5, 10, 15, 20];
+
+/** Validity wanted: 15 days, else 14, else 30, else the nearest to 15. */
+export const PLAY_VALIDITY_PREFERENCE: readonly number[] = [15, 14, 30];
+export const PLAY_TARGET_DAYS = 15;
+
+/** A plan as the per-destination selection reads it. */
+export interface SelectablePlan {
+  slug: string;
+  status: string;
+  name?: string;
+  costMinor?: number;
+  /** From the database; plan exports without it fall back to the name ("France 5 GB · 30 days"). */
+  dataMb?: number;
+  validityDays?: number;
+}
+
+/** Data (GB) and validity (days) of a plan, or null for daily, unlimited or unreadable plans. */
+export function planShape(plan: SelectablePlan): { gb: number; days: number } | null {
+  const parts = plan.slug.toLowerCase().split("-");
+  if (parts.includes("daily") || parts.includes("unl") || /unlimited/i.test(plan.name ?? "")) return null;
+  let gb: number | null = null;
+  let days: number | null = null;
+  if (typeof plan.dataMb === "number" && typeof plan.validityDays === "number") {
+    gb = plan.dataMb / 1000;
+    days = plan.validityDays;
+  } else {
+    const match = /(\d+(?:\.\d+)?)\s*(GB|MB)\s*·\s*(\d+)\s*days?\s*$/i.exec(plan.name ?? "");
+    if (match) {
+      gb = Number(match[1]) / (match[2].toUpperCase() === "MB" ? 1000 : 1);
+      days = Number(match[3]);
+    }
+  }
+  if (gb === null || days === null || !(gb > 0) || days <= 1) return null;
+  return { gb, days };
+}
+
+/** A standard plan: nothing after the area code but numbers (no "-premium", "-nonhkip"...). */
+export function isStandardPlanSlug(slug: string): boolean {
+  return slug.split("-").slice(2).every((part) => /^\d+$/.test(part));
+}
+
+function validityKey(days: number): [number, number, number] {
+  const preferred = PLAY_VALIDITY_PREFERENCE.indexOf(days);
+  return [preferred === -1 ? PLAY_VALIDITY_PREFERENCE.length : preferred, Math.abs(days - PLAY_TARGET_DAYS), -days];
+}
+
+function compareKeys(a: readonly (number | string)[], b: readonly (number | string)[]): number {
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] < b[i]) return -1;
+    if (a[i] > b[i]) return 1;
+  }
+  return 0;
+}
+
+export interface DestinationPick {
+  code: string;
+  /** One per target GB, at most 4: slug, target and what was taken. */
+  plans: { slug: string; targetGb: number; gb: number; days: number }[];
+}
+
+export interface PerDestinationSelection {
+  slugs: string[];
+  destinations: DestinationPick[];
+  /** Destinations with fewer than PLAY_TARGET_GB.length plans (0 when only daily plans exist). */
+  fewer: { code: string; plans: number }[];
+  /** First destination that no longer fitted within the limit, if any. */
+  stoppedAt: string | null;
+}
+
+/**
+ * Every destination, up to 4 plans each: for each target (about 5, 10, 15
+ * and 20 GB) the nearest data allowance not already taken for that
+ * destination (the larger one on a tie), then the validity closest to 15
+ * days (15, else 14, else 30, else the nearest). No daily or unlimited plans.
+ * A standard plan wins over network variants, then the lower supplier cost.
+ * Destinations are taken in tourist-ranking order, then regions, then the
+ * rest alphabetically, while they fit within the limit.
+ */
+export function selectPlayCataloguePerDestination(
+  plans: readonly SelectablePlan[],
+  options: { limit?: number; targets?: readonly number[]; ranking?: readonly string[]; regional?: readonly string[] } = {},
+): PerDestinationSelection {
+  const limit = options.limit ?? PLAY_CATALOGUE_LIMIT;
+  const targets = options.targets ?? PLAY_TARGET_GB;
+  const ranking = options.ranking ?? PLAY_COUNTRY_RANKING;
+  const regional = options.regional ?? PLAY_REGIONAL_CODES;
+  const areas = new Set<string>();
+  const pool = new Map<string, { slug: string; gb: number; days: number; cost: number; standard: boolean }[]>();
+  for (const plan of plans) {
+    if (plan.status !== "published") continue;
+    const code = planAreaCode(plan.slug);
+    if (!code) continue;
+    areas.add(code);
+    const shape = planShape(plan);
+    if (!shape) continue;
+    const list = pool.get(code) ?? [];
+    list.push({ slug: plan.slug, ...shape, cost: plan.costMinor ?? Number.MAX_SAFE_INTEGER, standard: isStandardPlanSlug(plan.slug) });
+    pool.set(code, list);
+  }
+  const order = [
+    ...ranking.filter((code) => areas.has(code)),
+    ...regional.filter((code) => areas.has(code) && !ranking.includes(code)),
+    ...[...areas].filter((code) => !ranking.includes(code) && !regional.includes(code)).sort(),
+  ];
+  const chosen: string[] = [];
+  const destinations: DestinationPick[] = [];
+  const fewer: PerDestinationSelection["fewer"] = [];
+  let stoppedAt: string | null = null;
+  for (const code of order) {
+    const candidates = pool.get(code) ?? [];
+    const picks: DestinationPick["plans"] = [];
+    for (const target of targets) {
+      const taken = new Set(picks.map((pick) => pick.gb));
+      const sizes = [...new Set(candidates.map((c) => c.gb))]
+        .filter((gb) => !taken.has(gb))
+        .sort((a, b) => compareKeys([Math.abs(a - target), -a], [Math.abs(b - target), -b]));
+      if (sizes.length === 0) break;
+      const best = candidates
+        .filter((c) => c.gb === sizes[0])
+        .sort((a, b) =>
+          compareKeys([...validityKey(a.days), a.standard ? 0 : 1, a.cost, a.slug], [...validityKey(b.days), b.standard ? 0 : 1, b.cost, b.slug]),
+        )[0];
+      picks.push({ slug: best.slug, targetGb: target, gb: best.gb, days: best.days });
+    }
+    if (chosen.length + picks.length > limit) {
+      stoppedAt = code;
+      break;
+    }
+    chosen.push(...picks.map((pick) => pick.slug));
+    destinations.push({ code, plans: picks });
+    if (picks.length < targets.length) fewer.push({ code, plans: picks.length });
+  }
+  return { slugs: chosen.sort(), destinations, fewer, stoppedAt };
+}

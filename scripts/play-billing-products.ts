@@ -24,7 +24,8 @@
  *        --delete-only     only delete: create, re-price or activate nothing
  *
  * select Chooses the plans for the Play catalogue (lib/play-billing/selection.ts:
- *        countries by tourist arrivals, all plans of each, up to --limit) and
+ *        every destination, up to 4 plans each: about 5, 10, 15 and 20 GB,
+ *        validity closest to 15 days, no daily or unlimited plans; up to --limit) and
  *        writes their product IDs to the catalogue file. Changes nothing in Play.
  *
  * Plans are read from the database in DATABASE_URL (read-only SELECT; no
@@ -86,7 +87,7 @@ async function loadPlans(args: Args): Promise<CatalogPlan[]> {
   const handle = await createDatabase({ connectionString: url });
   try {
     return await handle.db
-      .select({ slug: plans.slug, name: plans.name, priceMinor: plans.priceMinor, currency: plans.currency, status: plans.status, costMinor: plans.costMinor })
+      .select({ slug: plans.slug, name: plans.name, priceMinor: plans.priceMinor, currency: plans.currency, status: plans.status, costMinor: plans.costMinor, dataMb: plans.dataMb, validityDays: plans.validityDays })
       .from(plans)
       .where(eq(plans.isDemo, false));
   } finally {
@@ -111,10 +112,10 @@ async function main(): Promise<void> {
   const catalogueFile = typeof args.catalogue === "string" ? args.catalogue : "lib/play-billing/play-catalogue.json";
 
   if (command === "select") {
-    const { selectPlayCatalogue, PLAY_CATALOGUE_LIMIT } = await import("@/lib/play-billing/selection");
+    const { selectPlayCataloguePerDestination, PLAY_CATALOGUE_LIMIT } = await import("@/lib/play-billing/selection");
     const { playProductIdForSlug } = await import("@/lib/play-billing/products");
     const plans = await loadPlans(args);
-    const selection = selectPlayCatalogue(plans, { limit: numberArg(args, "limit", PLAY_CATALOGUE_LIMIT) });
+    const selection = selectPlayCataloguePerDestination(plans, { limit: numberArg(args, "limit", PLAY_CATALOGUE_LIMIT) });
     const productIds = selection.slugs.map((slug) => playProductIdForSlug(slug)).filter((id): id is string => id !== null);
     const out = typeof args.out === "string" ? args.out : catalogueFile;
     writeFileSync(
@@ -122,7 +123,7 @@ async function main(): Promise<void> {
       JSON.stringify({ note: "Written by npm run play:select. See lib/play-billing/selection.ts.", count: productIds.length, productIds }, null, 2) + "\n",
       "utf8",
     );
-    console.log(JSON.stringify({ selected: productIds.length, stoppedAt: selection.stoppedAt, countries: selection.countries, regional: selection.regional }, null, 2));
+    console.log(JSON.stringify({ selected: productIds.length, destinations: selection.destinations.length, stoppedAt: selection.stoppedAt, fewerThanFour: selection.fewer }, null, 2));
     console.log(`Wrote ${productIds.length} product IDs to ${out}.`);
     return;
   }

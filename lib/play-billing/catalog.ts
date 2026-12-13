@@ -15,6 +15,9 @@ export interface CatalogPlan {
   status: string;
   /** Supplier (wholesale) cost in minor units of `currency`. Needed only for cost pricing. */
   costMinor?: number;
+  /** Data allowance and validity, from the database (the per-destination selection reads them). */
+  dataMb?: number;
+  validityDays?: number;
 }
 
 export interface PlayCatalogProduct {

@@ -1,10 +1,13 @@
 /**
- * Countries sold inside the Android app: those with products in the Google
- * Play list (play-catalogue.json), in the tourist ranking used to choose that
- * list (PLAY_COUNTRY_RANKING: France, Spain, USA, China, Türkiye, Italy...).
+ * Countries sold inside the Android app: every country with products in the
+ * Google Play list (play-catalogue.json). Countries of the tourist ranking
+ * come first, in its order (PLAY_COUNTRY_RANKING: France, Spain, USA, China,
+ * Türkiye, Italy...), then the others alphabetically. Multi-country regions
+ * (PLAY_REGIONAL_CODES) are left out: they are not countries, and a code
+ * such as "as" (Asia) must not be read as American Samoa.
  */
 import { playCatalogueProductIds } from "@/lib/play-billing/play-catalogue";
-import { PLAY_COUNTRY_RANKING } from "@/lib/play-billing/selection";
+import { PLAY_COUNTRY_RANKING, PLAY_REGIONAL_CODES } from "@/lib/play-billing/selection";
 
 export interface PlayCountry {
   /** ISO 3166-1 alpha-2, upper case. */
@@ -20,18 +23,20 @@ export function productAreaCode(productId: string): string | null {
 
 let cached: PlayCountry[] | null = null;
 
-/** Every country with Play products, in tourist-ranking order. */
+/** Every country with Play products: ranked countries first, then the rest alphabetically. */
 export function playCountries(): PlayCountry[] {
   if (cached) return cached;
   const byArea = new Map<string, string[]>();
   for (const id of playCatalogueProductIds()) {
     const area = productAreaCode(id);
-    if (!area) continue;
+    if (!area || PLAY_REGIONAL_CODES.includes(area)) continue;
     const list = byArea.get(area) ?? [];
     list.push(id);
     byArea.set(area, list);
   }
-  cached = PLAY_COUNTRY_RANKING.filter((code) => byArea.has(code)).map((code) => ({
+  const ranked = PLAY_COUNTRY_RANKING.filter((code) => byArea.has(code));
+  const others = [...byArea.keys()].filter((code) => !PLAY_COUNTRY_RANKING.includes(code)).sort();
+  cached = [...ranked, ...others].map((code) => ({
     code: code.toUpperCase(),
     productIds: [...byArea.get(code)!].sort(),
   }));
