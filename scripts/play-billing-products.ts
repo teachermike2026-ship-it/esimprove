@@ -24,7 +24,7 @@
  *        --delete-only     only delete: create, re-price or activate nothing
  *
  * select Chooses the plans for the Play catalogue (lib/play-billing/selection.ts:
- *        every destination, up to 4 plans each: about 5, 10, 15 and 20 GB,
+ *        every destination (by destination name, as on the website), up to 4 plans each: about 5, 10, 15 and 20 GB,
  *        validity closest to 15 days, no daily or unlimited plans; up to --limit) and
  *        writes their product IDs to the catalogue file. Changes nothing in Play.
  *
@@ -112,10 +112,10 @@ async function main(): Promise<void> {
   const catalogueFile = typeof args.catalogue === "string" ? args.catalogue : "lib/play-billing/play-catalogue.json";
 
   if (command === "select") {
-    const { selectPlayCataloguePerDestination, PLAY_CATALOGUE_LIMIT } = await import("@/lib/play-billing/selection");
+    const { selectPlayCatalogueByDestinationName, PLAY_CATALOGUE_LIMIT } = await import("@/lib/play-billing/selection");
     const { playProductIdForSlug } = await import("@/lib/play-billing/products");
     const plans = await loadPlans(args);
-    const selection = selectPlayCataloguePerDestination(plans, { limit: numberArg(args, "limit", PLAY_CATALOGUE_LIMIT) });
+    const selection = selectPlayCatalogueByDestinationName(plans, { limit: numberArg(args, "limit", PLAY_CATALOGUE_LIMIT) });
     const productIds = selection.slugs.map((slug) => playProductIdForSlug(slug)).filter((id): id is string => id !== null);
     const out = typeof args.out === "string" ? args.out : catalogueFile;
     writeFileSync(

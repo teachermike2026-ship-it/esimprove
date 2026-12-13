@@ -23,8 +23,8 @@ const render = (node: React.ReactNode, locale: (typeof LOCALES)[number] = "en") 
   );
 
 describe("Play catalogue list", () => {
-  it("holds the 869 product IDs written by play:select", () => {
-    expect(playCatalogueProductIds().size).toBe(869);
+  it("holds the 958 product IDs written by play:select", () => {
+    expect(playCatalogueProductIds().size).toBe(958);
   });
 
   it("contains top-ranked plans and leaves out the others", () => {

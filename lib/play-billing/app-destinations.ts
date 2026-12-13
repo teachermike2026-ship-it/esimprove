@@ -7,7 +7,7 @@
  * such as "as" (Asia) must not be read as American Samoa.
  */
 import { playCatalogueProductIds } from "@/lib/play-billing/play-catalogue";
-import { PLAY_COUNTRY_RANKING, PLAY_REGIONAL_CODES } from "@/lib/play-billing/selection";
+import { isCountryPlanId, PLAY_COUNTRY_RANKING, PLAY_REGIONAL_CODES } from "@/lib/play-billing/selection";
 
 export interface PlayCountry {
   /** ISO 3166-1 alpha-2, upper case. */
@@ -29,7 +29,8 @@ export function playCountries(): PlayCountry[] {
   const byArea = new Map<string, string[]>();
   for (const id of playCatalogueProductIds()) {
     const area = productAreaCode(id);
-    if (!area || PLAY_REGIONAL_CODES.includes(area)) continue;
+    // Regional products ("esim_af_21_10_30": Africa (21 areas)) share some codes with countries.
+    if (!area || PLAY_REGIONAL_CODES.includes(area) || !isCountryPlanId(id)) continue;
     const list = byArea.get(area) ?? [];
     list.push(id);
     byArea.set(area, list);

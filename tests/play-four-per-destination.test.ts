@@ -12,6 +12,7 @@ import {
   PLAY_COUNTRY_RANKING,
   PLAY_REGIONAL_CODES,
   PLAY_TARGET_GB,
+  isCountryPlanId,
   isStandardPlanSlug,
   planShape,
   selectPlayCataloguePerDestination,
@@ -129,9 +130,9 @@ describe("the shipped Google Play list", () => {
   const byArea = new Map<string, string[]>();
   for (const id of ids) byArea.set(productAreaCode(id)!, [...(byArea.get(productAreaCode(id)!) ?? []), id]);
 
-  it("holds 869 valid, unique product IDs, within the 1,000 limit", () => {
-    expect(ids).toHaveLength(869);
-    expect((catalogue as { count: number }).count).toBe(869);
+  it("holds 958 valid, unique product IDs, within the 1,000 limit", () => {
+    expect(ids).toHaveLength(958);
+    expect((catalogue as { count: number }).count).toBe(958);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBeLessThanOrEqual(PLAY_CATALOGUE_LIMIT);
     for (const id of ids) expect(id).toMatch(PLAY_PRODUCT_ID_PATTERN);
@@ -139,7 +140,15 @@ describe("the shipped Google Play list", () => {
 
   it("has no daily or unlimited product, and at most 4 per destination", () => {
     expect(ids.filter((id) => /_daily|_unl_/.test(id))).toEqual([]);
-    for (const list of byArea.values()) expect(list.length).toBeLessThanOrEqual(4);
+    // One destination = a country code, or a region code plus its number of areas
+    // (esim_af_29_* is Africa, esim_af_* is Afghanistan).
+    const byDestination = new Map<string, number>();
+    for (const id of ids) {
+      const key = isCountryPlanId(id) ? productAreaCode(id)! : `${productAreaCode(id)}_${id.split("_")[2]}`;
+      byDestination.set(key, (byDestination.get(key) ?? 0) + 1);
+    }
+    for (const n of byDestination.values()) expect(n).toBeLessThanOrEqual(4);
+    expect(byDestination.size).toBe(241);
     expect(byArea.size).toBe(218);
   });
 
@@ -175,7 +184,7 @@ describe("app home and search use the new list", () => {
   it("leaves out multi-country regions, so Asia is not read as American Samoa", () => {
     const codes = playCountryCodes();
     for (const region of PLAY_REGIONAL_CODES) expect(codes.has(region.toUpperCase())).toBe(false);
-    expect(countries).toHaveLength(203);
+    expect(countries).toHaveLength(202);
   });
 
   it("gives each country its own products, at most 4", () => {
