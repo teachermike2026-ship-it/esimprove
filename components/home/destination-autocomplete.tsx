@@ -20,10 +20,13 @@ const noSubscription = () => () => {};
 export function DestinationAutocomplete({
   inputId,
   placeholder,
+  appPlaceholder,
   destinations,
 }: {
   inputId: string;
   placeholder: string;
+  /** Shown instead of `placeholder` inside the Android app (the simple app home). */
+  appPlaceholder?: string;
   destinations: SearchDestination[];
 }) {
   const { t, href, locale } = useI18n();
@@ -78,7 +81,7 @@ export function DestinationAutocomplete({
         id={inputId}
         name="q"
         type="search"
-        placeholder={placeholder}
+        placeholder={inApp && appPlaceholder ? appPlaceholder : placeholder}
         autoComplete="off"
         role="combobox"
         aria-autocomplete="list"

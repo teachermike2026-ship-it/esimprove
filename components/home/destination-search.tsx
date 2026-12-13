@@ -30,6 +30,7 @@ export async function DestinationSearch({
       <DestinationAutocomplete
         inputId={inputId}
         placeholder={t("home.hero.searchPlaceholder")}
+        appPlaceholder={size === "hero" ? t("appSimple.searchPlaceholder") : undefined}
         destinations={destinations}
       />
       <button className="es-search-button" type="submit" aria-label={t("home.hero.searchButton")}>

@@ -31,6 +31,7 @@ import {
   SignalIcon,
 } from "@/components/icons";
 import { AppText } from "@/components/app-text";
+import { appPlanKind, appPlanLine } from "@/lib/app-plan-line";
 import { PlayBillingBuy, PlayBillingNotInApp } from "@/components/play-billing-buy";
 import { androidPurchaseMode } from "@/lib/android-app";
 import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
@@ -93,6 +94,13 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
   if (!plan || plan.status !== "published") notFound();
   const countryName = localizedCountryName(plan.countryCode, locale, plan.destinationName);
   const dataLabel = isUnlimitedData(plan.dataMb) ? t("common.unlimited") : formatData(plan.dataMb);
+  // Android app only: the plan in plain words, e.g. "1000 MB of internet in Morocco for 7 days".
+  const appPlanSentence = appPlanLine(t, {
+    data: formatData(plan.dataMb),
+    country: countryName,
+    days: plan.validityDays,
+    kind: appPlanKind({ unlimited: isUnlimitedData(plan.dataMb), features: plan.features }),
+  });
   const planRegionName = t(`region.${plan.regionSlug}`);
   const nonce = demo ? undefined : ((await headers()).get("x-nonce") ?? undefined);
   const related = demo
@@ -332,14 +340,18 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             <div className="plan-detail-head">
               <div>
                 <h1>
-                  {demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}
+                  <span data-web-only="">{demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}</span>
+                  <span data-app-only="inline" hidden>
+                    {appPlanSentence}
+                  </span>
                 </h1>
-                <p className="lead">
+                <p className="lead" data-web-only="">
                   {demo ? t("demo.shortDescription") : t("catalog.planDescription", { country: countryName })}
                 </p>
               </div>
             </div>
-            <div className="plan-detail-stats">
+            {/* Hidden in the Android app: the plain sentence above already says data, country and days. */}
+            <div className="plan-detail-stats" data-web-only="">
               <div>
                 <strong dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</strong>
                 <span>{t("catalog.data")}</span>

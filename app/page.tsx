@@ -13,6 +13,7 @@ import { CountryFlag } from "@/components/country-flag";
 import { DestinationExplorer, type ExplorerDestination } from "@/components/home/destination-explorer";
 import { DestinationSearch } from "@/components/home/destination-search";
 import { AppPopularDestinations } from "@/components/home/app-popular-destinations";
+import { AppCompatibilityLink, AppSimpleIntro } from "@/components/home/app-simple-home";
 import { destinationSearchNames, type SearchDestination } from "@/lib/destination-search";
 import { playCountries, playCountryCodes, touristRank } from "@/lib/play-billing/app-destinations";
 import {
@@ -301,8 +302,11 @@ export default async function HomePage() {
                 {t("home.explorer.planOptions", { count: planCount })}
               </li>
             </ul>
+            {/* Android app only: one sentence, three steps and "Where are you going?" (hidden on the website). */}
+            <AppSimpleIntro />
             <DestinationSearch id="hero-search" destinations={searchDestinations} />
             <AppPopularDestinations destinations={appPopular} />
+            <AppCompatibilityLink />
           </div>
 
           <div className="es-hero-visual" data-app-price="">
