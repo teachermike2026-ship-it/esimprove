@@ -33,6 +33,7 @@ import {
 import { AppText } from "@/components/app-text";
 import { appDataLabel, appPlanKind, appPlanLine } from "@/lib/app-plan-line";
 import { PlayBillingBuy, PlayBillingNotInApp } from "@/components/play-billing-buy";
+import { PlanBuyLabel } from "@/components/plan-buy-label";
 import { androidPurchaseMode } from "@/lib/android-app";
 import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
 import { playProductIdForSlug } from "@/lib/play-billing/products";
@@ -559,7 +560,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                     {formatMoney(item.priceMinor, item.currency)}
                   </span>
                   <Link className="button button-ghost button-small" href={href(`/plans/${item.slug}`)}>
-                    {t("common.details")}
+                    <PlanBuyLabel slug={item.slug} buyNow={t("catalog.buyNow")} details={t("common.details")} />
                   </Link>
                 </div>
               </article>

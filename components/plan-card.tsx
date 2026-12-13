@@ -7,6 +7,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { localizedCountryName } from "@/lib/i18n/config";
 import { isLocalDemoPlan } from "@/lib/demo-plan";
 import { DestinationFlag } from "@/components/country-flag";
+import { PlanBuyLabel } from "@/components/plan-buy-label";
 
 export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; compact?: boolean }) {
   const { t, href, locale } = await getI18n();
@@ -68,7 +69,8 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
         </div>
         <div className="plan-card-actions">
           <Link className="button button-ghost button-small" href={href(`/plans/${plan.slug}`)}>
-            {t("common.details")} <ArrowRight className="inline-icon" />
+            <PlanBuyLabel slug={plan.slug} buyNow={t("catalog.buyNow")} details={t("common.details")} />{" "}
+            <ArrowRight className="inline-icon" />
           </Link>
           {demo ? (
             <Link className="button button-small" href={href("/checkout?demo=1")}>
