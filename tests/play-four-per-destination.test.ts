@@ -130,9 +130,9 @@ describe("the shipped Google Play list", () => {
   const byArea = new Map<string, string[]>();
   for (const id of ids) byArea.set(productAreaCode(id)!, [...(byArea.get(productAreaCode(id)!) ?? []), id]);
 
-  it("holds 958 valid, unique product IDs, within the 1,000 limit", () => {
-    expect(ids).toHaveLength(958);
-    expect((catalogue as { count: number }).count).toBe(958);
+  it("holds 954 valid, unique product IDs, within the 1,000 limit", () => {
+    expect(ids).toHaveLength(954);
+    expect((catalogue as { count: number }).count).toBe(954);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBeLessThanOrEqual(PLAY_CATALOGUE_LIMIT);
     for (const id of ids) expect(id).toMatch(PLAY_PRODUCT_ID_PATTERN);
@@ -148,8 +148,8 @@ describe("the shipped Google Play list", () => {
       byDestination.set(key, (byDestination.get(key) ?? 0) + 1);
     }
     for (const n of byDestination.values()) expect(n).toBeLessThanOrEqual(4);
-    expect(byDestination.size).toBe(241);
-    expect(byArea.size).toBe(218);
+    expect(byDestination.size).toBe(240);
+    expect(byArea.size).toBe(217);
   });
 
   it("sells France and Spain as 5, 10 and 20 GB for 30 days plus 3 GB for 15 days", () => {
@@ -184,7 +184,7 @@ describe("app home and search use the new list", () => {
   it("leaves out multi-country regions, so Asia is not read as American Samoa", () => {
     const codes = playCountryCodes();
     for (const region of PLAY_REGIONAL_CODES) expect(codes.has(region.toUpperCase())).toBe(false);
-    expect(countries).toHaveLength(202);
+    expect(countries).toHaveLength(201);
   });
 
   it("gives each country its own products, at most 4", () => {

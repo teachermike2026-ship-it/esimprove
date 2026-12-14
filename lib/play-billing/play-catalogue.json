@@ -1,6 +1,6 @@
 {
   "note": "Written by npm run play:select. See lib/play-billing/selection.ts.",
-  "count": 958,
+  "count": 954,
   "productIds": [
     "esim_ad_10_30",
     "esim_ad_20_30",
@@ -955,10 +955,6 @@
     "esim_zm_10_30",
     "esim_zm_20_30",
     "esim_zm_3_15",
-    "esim_zm_5_30",
-    "esim_zw_10_30",
-    "esim_zw_20_30",
-    "esim_zw_3_15",
-    "esim_zw_5_30"
+    "esim_zm_5_30"
   ]
 }
