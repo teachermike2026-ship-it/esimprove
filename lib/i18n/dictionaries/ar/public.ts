@@ -260,7 +260,7 @@ export const publicMessages = {
   "dest.installIphone2": "اضغط استخدام رمز QR وامسح الرمز، أو اضغط إدخال التفاصيل يدويًا واكتب عنوان SM-DP+ ورمز التفعيل.",
   "dest.installIphone3": "سمِّ الخط الجديد مثلًا «سفر» واحتفظ بخطك الأساسي للمكالمات والرسائل.",
   "dest.installAndroidTitle": "Android (سامسونج وGoogle Pixel وغيرها)",
-  "dest.installAndroid1": "افتح الإعدادات > الاتصالات (أو الشبكة والإنترنت) > مدير بطاقة SIM > إضافة eSIM.",
+  "dest.installAndroid1": "افتح الإعدادات > الاتصالات (أو الشبكة والإنترنت) > مدير SIM > إضافة eSIM.",
   "dest.installAndroid2": "امسح رمز QR، أو اختر إدخال رمز التفعيل يدويًا.",
   "dest.installAndroid3": "سمِّ الـeSIM الجديدة لتجدها بسهولة.",
   "dest.installArrive": "عند وصولك إلى {country}: فعّل الـeSIM واخترها للبيانات الخلوية وشغّل تجوال البيانات على هذا الخط.",

@@ -229,3 +229,13 @@ describe("catalogue reads", () => {
     expect(await getPlans(handle.db, { q: "Spain", appOnly: true, limit: 40 })).toHaveLength(0);
   });
 });
+
+describe("install steps in Arabic", () => {
+  it("name the SIM manager without the word for card (the app shows no payment-card wording)", () => {
+    const ar = getDictionary("ar");
+    for (const [key, value] of Object.entries(ar)) {
+      if (key.startsWith("dest.install")) expect(value, key).not.toMatch(/بطاق/);
+    }
+    expect(ar["dest.installAndroid1"]).toContain("مدير SIM");
+  });
+});
