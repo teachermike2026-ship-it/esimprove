@@ -23,7 +23,7 @@ import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { AppText } from "@/components/app-text";
 import { AppUnlistedRedirect, PlayCount } from "@/components/app-play-list";
-import { countAppPlans } from "@/lib/play-billing/app-listing";
+import { countAppPlans, isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 import { androidPurchaseMode } from "@/lib/android-app";
 
 export async function generateMetadata({
@@ -87,6 +87,8 @@ export default async function DestinationPage({
   const otherDestinations = regionDestinations.filter((item) => item.id !== row.destination.id);
   // Android app (play_billing): only plans in the Google Play list are shown and counted.
   const appPlanCount = countAppPlans(plans);
+  // Facts and picks from the app's plans only (shown in the app instead of the website's).
+  const appFacts = destinationFacts(plans.filter((plan) => isPlanSoldInApp(plan.slug)));
   const appOtherDestinations = otherDestinations.filter((item) => (item.appPlanCount ?? item.planCount) > 0);
   const fromPrice = plans.length > 0 ? Math.min(...plans.map((plan) => plan.priceMinor)) : null;
   const facts = destinationFacts(plans);
@@ -154,26 +156,39 @@ export default async function DestinationPage({
     faq.push({ q: t("dest.faqDeliveryQ", { country }), a: t("dest.faqDeliveryA"), appA: t("appPlayOnly.dest.faqDeliveryA") });
     faq.push({ q: t("dest.faqDeviceQ", { country }), a: t("dest.faqDeviceA"), appA: t("appText.dest.faqDeviceA"), device: true });
   }
-  const pickCandidates: Array<[string, PlanPick | null, string | null]> = facts
-    ? [
-        [t("dest.pickCheapest"), facts.cheapest, null],
-        [
-          t("dest.pickValue"),
-          facts.bestValuePerGb,
-          facts.bestValuePerGb ? t("dest.perGb", { price: money(facts.bestValuePerGb.centsPerGb) }) : null,
-        ],
-        [t("dest.pickWeek"), facts.forAWeek, null],
-        [t("dest.pickMonth"), facts.forAMonth, null],
-        [t("dest.pickMostData"), facts.mostData, null],
-      ]
-    : [];
-  const seenPicks = new Set<string>();
-  const picks: Array<[string, PlanPick, string | null]> = [];
-  for (const [label, plan, extra] of pickCandidates) {
-    if (!plan || seenPicks.has(plan.slug)) continue;
-    seenPicks.add(plan.slug);
-    picks.push([label, plan, extra]);
-  }
+  const picksFor = (from: typeof facts): Array<[string, PlanPick, string | null]> => {
+    const pickCandidates: Array<[string, PlanPick | null, string | null]> = from
+      ? [
+          [t("dest.pickCheapest"), from.cheapest, null],
+          [
+            t("dest.pickValue"),
+            from.bestValuePerGb,
+            from.bestValuePerGb ? t("dest.perGb", { price: money(from.bestValuePerGb.centsPerGb) }) : null,
+          ],
+          [t("dest.pickWeek"), from.forAWeek, null],
+          [t("dest.pickMonth"), from.forAMonth, null],
+          [t("dest.pickMostData"), from.mostData, null],
+        ]
+      : [];
+    const seenPicks = new Set<string>();
+    const list: Array<[string, PlanPick, string | null]> = [];
+    for (const [label, plan, extra] of pickCandidates) {
+      if (!plan || seenPicks.has(plan.slug)) continue;
+      seenPicks.add(plan.slug);
+      list.push([label, plan, extra]);
+    }
+    return list;
+  };
+  const picks = picksFor(facts);
+  const appPicks = picksFor(appFacts);
+  const dataRange = (from: NonNullable<typeof facts>) => (
+    <>
+      <span dir="ltr">
+        {formatData(from.minDataMb, t("common.unlimited"))} – {formatData(from.maxDataMb, t("common.unlimited"))}
+      </span>
+      {from.hasDailyPlans ? ` · ${t("dest.dailyNote")}` : ""}
+    </>
+  );
   const pageUrl = absoluteLocalizedUrl(`/destinations/${row.destination.slug}`, locale, siteUrl);
 
   const breadcrumbJsonLd = {
@@ -338,15 +353,21 @@ export default async function DestinationPage({
               <div>
                 <dt>{t("dest.factData")}</dt>
                 <dd>
-                  <span dir="ltr">
-                    {formatData(facts.minDataMb, t("common.unlimited"))} – {formatData(facts.maxDataMb, t("common.unlimited"))}
-                  </span>
-                  {facts.hasDailyPlans ? ` · ${t("dest.dailyNote")}` : ""}
+                  {appFacts ? <PlayCount web={dataRange(facts)} app={dataRange(appFacts)} /> : dataRange(facts)}
                 </dd>
               </div>
               <div>
                 <dt>{t("dest.factValidity")}</dt>
-                <dd>{days(facts.minValidityDays, facts.maxValidityDays)}</dd>
+                <dd>
+                  {appFacts ? (
+                    <PlayCount
+                      web={days(facts.minValidityDays, facts.maxValidityDays)}
+                      app={days(appFacts.minValidityDays, appFacts.maxValidityDays)}
+                    />
+                  ) : (
+                    days(facts.minValidityDays, facts.maxValidityDays)
+                  )}
+                </dd>
               </div>
               <div>
                 <dt>{t("dest.factNetworks")}</dt>
@@ -376,11 +397,16 @@ export default async function DestinationPage({
               ) : null}
             </dl>
           </div>
-          {picks.length ? (
-            <div className="card form">
+          {[
+            { list: picks, marks: { "data-play-web": "" } },
+            // Android app: picks among the app's plans only.
+            { list: appPicks, marks: { "data-play-only": "block", hidden: true } },
+          ].map(({ list, marks }, index) =>
+            list.length ? (
+            <div key={index} className="card form" {...marks}>
               <h2>{t("dest.picksTitle", { country })}</h2>
               <ul className="dest-picks">
-                {picks.map(([label, plan, extra]) => (
+                {list.map(([label, plan, extra]) => (
                   <li key={label}>
                     <span className="muted">{label}:</span>{" "}
                     <Link href={href(`/plans/${plan.slug}`)}>
@@ -400,7 +426,8 @@ export default async function DestinationPage({
                 ))}
               </ul>
             </div>
-          ) : null}
+            ) : null,
+          )}
           {facts.priceBySize.length ? (
             <div className="card form" data-app-price="" data-dest-sizes="">
               <h2 id="destination-sizes">{t("dest.sizesTitle", { country })}</h2>

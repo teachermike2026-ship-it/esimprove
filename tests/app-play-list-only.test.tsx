@@ -167,6 +167,10 @@ describe("pages", () => {
     expect(page).toContain('app={t("catalog.plansBadge", { count: appPlanCount })}');
     expect(page).toContain("appOtherDestinations.slice(0, 4)");
     expect(page).toContain('data-play-only="flex" hidden data-dest-regional-app=""');
+    // "At a glance" ranges and "Which eSIM should I choose?" picks come from the app's plans in the app.
+    expect(page).toContain("const appFacts = destinationFacts(plans.filter((plan) => isPlanSoldInApp(plan.slug)));");
+    expect(page).toContain("<PlayCount web={dataRange(facts)} app={dataRange(appFacts)} />");
+    expect(page).toContain('{ list: appPicks, marks: { "data-play-only": "block", hidden: true } }');
     expect(page).toContain("filter((group) => (group.appPlanCount ?? group.planCount) > 0)");
     expect(page).toContain('appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? <AppUnlistedRedirect target={href("/")} />');
   });
