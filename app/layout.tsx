@@ -30,6 +30,7 @@ import { getDb } from "@/lib/db/client";
 import { defaultLegalSettings, loadLegalSettings, type LegalSettingsRow } from "@/lib/legal";
 import {
   buildSiteJsonLd,
+  withOrganizationDefaults,
   loadSeoSettings,
   titleTemplateForNext,
   type SeoSettings,
@@ -173,7 +174,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     getI18n(),
   ]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const siteJsonLd = settings ? buildSiteJsonLd(settings) : null;
+  const siteJsonLd = settings ? buildSiteJsonLd(withOrganizationDefaults(settings)) : null;
   const ga4 = settings?.ga4MeasurementId;
   const ga4Enabled = Boolean(ga4 && /^G-[A-Z0-9]{6,}$/i.test(ga4) && !noIndex);
   const consentVersion = legalSettings.cookieConsentVersion;

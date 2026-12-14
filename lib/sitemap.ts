@@ -55,10 +55,35 @@ export function sitemapAlternates(path: string, base: string): { languages: Reco
   return { languages };
 }
 
-// Stable lastmod for pages whose content changes rarely (legal, about, etc.).
-// Avoid "right now" so Google doesn't learn to ignore the date.
-const STATIC_CONTENT_DATE = new Date("2026-01-01T00:00:00Z");
+/** Static paths whose content follows the catalogue (prices, plan counts). */
+const CATALOG_STATIC_PATHS: ReadonlySet<string> = new Set(["", "/destinations", "/regions", "/plans"]);
 
+/**
+ * One sitemap entry per language: Google asks for every language version to
+ * be listed as its own <url>, each with the same set of hreflang alternates.
+ * The English entry comes first; the others copy its alternates, date and
+ * priority. Entries without alternates (the English-only blog) stay as they are.
+ */
+export function withLanguageEntries(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
+  const out: MetadataRoute.Sitemap = [];
+  for (const entry of entries) {
+    out.push(entry);
+    const languages = entry.alternates?.languages as Record<string, string> | undefined;
+    if (!languages) continue;
+    for (const [code, url] of Object.entries(languages)) {
+      if (code === "x-default" || url === entry.url) continue;
+      out.push({ ...entry, url });
+    }
+  }
+  return out;
+}
+
+/**
+ * The sitemap: every indexable page in every language. lastmod is given only
+ * where it is real (catalogue sync, plan changes, article dates); legal pages
+ * and install guides have no reliable change date, so they have none rather
+ * than a made-up one.
+ */
 export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap> {
   const [regions, destinations, settings, catalogLastMod] = await Promise.all([
     getRegions(db),
@@ -148,16 +173,15 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
   const lastModOf = (date: Date | null | undefined) =>
     date ? { lastModified: date } : catalogLastMod ? { lastModified: catalogLastMod } : {};
 
-  return [
+  return withLanguageEntries([
     ...staticPaths.map((path) => ({
       url: `${base}${path}`,
       ...(isBlogPath(path) ? {} : { alternates: sitemapAlternates(path, base) }),
-      lastModified:
-        path === "/blog"
-          ? latestEditorialUpdate
-          : path === "" || path === "/destinations" || path === "/regions" || path === "/plans"
-            ? (catalogLastMod ?? STATIC_CONTENT_DATE)
-            : STATIC_CONTENT_DATE,
+      ...(path === "/blog"
+        ? { lastModified: latestEditorialUpdate }
+        : CATALOG_STATIC_PATHS.has(path) && catalogLastMod
+          ? { lastModified: catalogLastMod }
+          : {}),
       changeFrequency: "weekly" as const,
       priority: path === "" ? 1 : 0.7,
     })),
@@ -181,8 +205,6 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
     ...guides.map((guide) => ({
       url: `${base}/guides/${guide.slug}`,
       alternates: sitemapAlternates(`/guides/${guide.slug}`, base),
-      // Guides are static content; use a stable date rather than request time.
-      lastModified: new Date("2026-10-01T00:00:00Z"),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
@@ -226,5 +248,5 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
       changeFrequency: "weekly" as const,
       priority: 0.5,
     })),
-  ];
+  ]);
 }

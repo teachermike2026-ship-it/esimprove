@@ -1,7 +1,29 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "@/lib/db/client";
 import { seoSettings, blogArticles } from "@/lib/db/schema";
-import { siteUrl } from "@/lib/config";
+import { siteName as defaultSiteName, siteUrl } from "@/lib/config";
+import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
+
+/** Short description of the business, used in the Organization structured data. */
+export const ORGANIZATION_DESCRIPTION = "Travel eSIM store";
+/** Square brand mark (512 x 512 PNG) used as the Organization logo when no logo URL is set. */
+export const DEFAULT_LOGO_PATH = "/icons/icon-512.png";
+
+/**
+ * Settings for the site-wide structured data, with the Organization filled in
+ * when Admin > SEO leaves it empty: name = site name, url = canonical base,
+ * logo = the brand mark. Social links (sameAs) are never invented: they come
+ * only from Admin > SEO.
+ */
+export function withOrganizationDefaults(settings: SeoSettings): SeoSettings {
+  const base = (settings.canonicalBase || siteUrl).replace(/\/+$/, "");
+  return {
+    ...settings,
+    organizationName: settings.organizationName || settings.siteName || defaultSiteName,
+    organizationUrl: settings.organizationUrl || base,
+    logoUrl: settings.logoUrl || `${base}${DEFAULT_LOGO_PATH}`,
+  };
+}
 
 export type SeoSettings = {
   siteName: string;
@@ -274,6 +296,8 @@ export function buildSiteJsonLd(settings: SeoSettings): string {
       "@id": `${base}/#organization`,
       ...(settings.organizationName ? { name: settings.organizationName } : {}),
       ...(orgUrl ? { url: orgUrl } : {}),
+      description: ORGANIZATION_DESCRIPTION,
+      email: LEGAL_CONTACT_EMAIL,
       ...(sameAs.length ? { sameAs } : {}),
       ...(settings.logoUrl
         ? { logo: { "@type": "ImageObject", url: settings.logoUrl } }

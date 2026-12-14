@@ -392,6 +392,36 @@ export default async function DestinationPage({
               </ul>
             </div>
           ) : null}
+          {facts.priceBySize.length ? (
+            <div className="card form" data-app-price="" data-dest-sizes="">
+              <h2 id="destination-sizes">{t("dest.sizesTitle", { country })}</h2>
+              <div className="table-wrap">
+                <table className="data-table" aria-labelledby="destination-sizes">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("dest.sizesData")}</th>
+                      <th scope="col">{t("dest.sizesValidity")}</th>
+                      <th scope="col">{t("dest.sizesPrice")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {facts.priceBySize.map((plan) => (
+                      <tr key={plan.slug}>
+                        <th scope="row">
+                          <Link href={href(`/plans/${plan.slug}`)}>
+                            <span dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</span>
+                          </Link>
+                        </th>
+                        <td>{dayCount(plan.validityDays)}</td>
+                        <td dir="ltr">{money(plan.priceMinor)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="muted">{t("dest.sizesNote")}</p>
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -441,6 +471,35 @@ export default async function DestinationPage({
           </ul>
         </section>
       ) : null}
+
+      <section className="section dest-install" aria-labelledby="destination-install" data-dest-install="">
+        <h2 id="destination-install">{t("dest.installTitle", { country })}</h2>
+        <p className="lead">{t("dest.installLead")}</p>
+        <div className="grid grid-2">
+          <div className="card form">
+            <h3>{t("dest.installIphoneTitle")}</h3>
+            <ol>
+              <li>{t("dest.installIphone1")}</li>
+              <li>{t("dest.installIphone2")}</li>
+              <li>{t("dest.installIphone3")}</li>
+            </ol>
+          </div>
+          <div className="card form">
+            <h3>{t("dest.installAndroidTitle")}</h3>
+            <ol>
+              <li>{t("dest.installAndroid1")}</li>
+              <li>{t("dest.installAndroid2")}</li>
+              <li>{t("dest.installAndroid3")}</li>
+            </ol>
+          </div>
+        </div>
+        <p>{t("dest.installArrive", { country })}</p>
+        <p className="muted">
+          {t("dest.installGuides")} <Link href={href("/guides/install-ios")}>{t("dest.installGuideIos")}</Link>
+          {" · "}
+          <Link href={href("/guides/install-android")}>{t("dest.installGuideAndroid")}</Link>
+        </p>
+      </section>
 
       {faq.length ? (
         <section className="section" aria-labelledby="destination-faq">

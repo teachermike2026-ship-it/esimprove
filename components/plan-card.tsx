@@ -33,7 +33,7 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
           </p>
           <h3>
             <Link href={href(`/plans/${plan.slug}`)}>
-              {demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}
+              {demo ? plan.name : `${dataLabel} · ${plan.validityDays === 1 ? t("dest.oneDay") : `${plan.validityDays} ${t("common.days")}`}`}
             </Link>
           </h3>
         </div>
@@ -43,7 +43,7 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
           <strong dir="ltr">{dataLabel}</strong> {t("catalog.cardData")}
         </span>
         <span>
-          <strong dir="ltr">{plan.validityDays}</strong> {t("catalog.cardDays")}
+          <strong dir="ltr">{plan.validityDays}</strong> {plan.validityDays === 1 ? t("catalog.cardDay") : t("catalog.cardDays")}
         </span>
         <span>
           <QrIcon className="inline-icon" /> {t("catalog.cardQr")}
