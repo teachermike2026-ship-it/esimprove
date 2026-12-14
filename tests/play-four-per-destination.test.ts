@@ -130,9 +130,9 @@ describe("the shipped Google Play list", () => {
   const byArea = new Map<string, string[]>();
   for (const id of ids) byArea.set(productAreaCode(id)!, [...(byArea.get(productAreaCode(id)!) ?? []), id]);
 
-  it("holds 954 valid, unique product IDs, within the 1,000 limit", () => {
-    expect(ids).toHaveLength(954);
-    expect((catalogue as { count: number }).count).toBe(954);
+  it("holds 953 valid, unique product IDs, within the 1,000 limit", () => {
+    expect(ids).toHaveLength(953);
+    expect((catalogue as { count: number }).count).toBe(953);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBeLessThanOrEqual(PLAY_CATALOGUE_LIMIT);
     for (const id of ids) expect(id).toMatch(PLAY_PRODUCT_ID_PATTERN);

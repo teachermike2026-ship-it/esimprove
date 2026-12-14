@@ -94,7 +94,7 @@ describe("the shipped list and the app's country list", () => {
   const ids = (catalogue as { productIds: string[] }).productIds;
 
   it("sells Afghanistan, Africa and Ireland & UK separately", () => {
-    expect(ids.filter((id) => /^esim_af_\d+_\d+$/.test(id))).toHaveLength(4);
+    expect(ids.filter((id) => /^esim_af_\d+_\d+(_v2)?$/.test(id))).toHaveLength(4);
     expect(ids.some((id) => id.startsWith("esim_af_29_"))).toBe(true);
     expect(ids.some((id) => id.startsWith("esim_bi_2_"))).toBe(true);
   });
