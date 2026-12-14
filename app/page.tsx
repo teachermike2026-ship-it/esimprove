@@ -12,6 +12,10 @@ import { formatData, formatMoney } from "@/lib/money";
 import { CountryFlag } from "@/components/country-flag";
 import { DestinationExplorer, type ExplorerDestination } from "@/components/home/destination-explorer";
 import { DestinationSearch } from "@/components/home/destination-search";
+import { AppPopularDestinations } from "@/components/home/app-popular-destinations";
+import { AppCompatibilityLink, AppSimpleIntro } from "@/components/home/app-simple-home";
+import { destinationSearchNames, type SearchDestination } from "@/lib/destination-search";
+import { playCountries, playCountryCodes, touristRank } from "@/lib/play-billing/app-destinations";
 import {
   PhoneShowcase,
   type PhoneDestination,
@@ -206,16 +210,40 @@ export default async function HomePage() {
   const selectedPlanIndex = flexiblePlans.length > 1 ? 1 : 0;
   const flagDestinations = featuredDestinations.slice(0, 6);
   const ctaFlagDestinations = featuredDestinations.slice(0, 4);
-  const searchSuggestions = Array.from(
-    new Set([
-      ...featuredDestinations.map((destination) =>
-        localizedCountryName(destination.countryCode, locale, destination.name),
-      ),
-      ...regions.map((region) => t(`region.${region.slug}`)),
-      "5 GB",
-      "10 GB",
-    ]),
+  // Search dropdown: every single-country destination, named in four languages plus common names.
+  const appCodes = playCountryCodes();
+  const searchDestinations: SearchDestination[] = destinations
+    .filter((destination) => isCountryCode(destination.countryCode))
+    .map((destination) => {
+      const code = destination.countryCode.toUpperCase();
+      return {
+        slug: destination.slug,
+        code,
+        label: localizedCountryName(code, locale, destination.name),
+        names: destinationSearchNames(code, destination.name),
+        app: appCodes.has(code),
+        rank: touristRank(code),
+      };
+    });
+
+  // Android app home: the ten most visited countries sold in the app (Google Play prices load in the app).
+  const destinationByCode = new Map(
+    destinations
+      .filter((destination) => isCountryCode(destination.countryCode))
+      .map((destination) => [destination.countryCode.toUpperCase(), destination] as const),
   );
+  const appPopular = playCountries()
+    .filter((country) => destinationByCode.has(country.code))
+    .slice(0, 10)
+    .map((country) => {
+      const destination = destinationByCode.get(country.code)!;
+      return {
+        code: country.code,
+        slug: destination.slug,
+        name: localizedCountryName(country.code, locale, destination.name),
+        productIds: country.productIds,
+      };
+    });
 
   // Answers 3, 5, 6 and 10 mention buying or paying; inside the Android app they show a neutral variant.
   const faqAppAnswers = new Set([3, 5, 6, 10]);
@@ -274,7 +302,11 @@ export default async function HomePage() {
                 {t("home.explorer.planOptions", { count: planCount })}
               </li>
             </ul>
-            <DestinationSearch id="hero-search" suggestions={searchSuggestions} />
+            {/* Android app only: one sentence, three steps and "Where are you going?" (hidden on the website). */}
+            <AppSimpleIntro />
+            <DestinationSearch id="hero-search" destinations={searchDestinations} />
+            <AppPopularDestinations destinations={appPopular} />
+            <AppCompatibilityLink />
           </div>
 
           <div className="es-hero-visual" data-app-price="">
@@ -554,7 +586,7 @@ export default async function HomePage() {
                 <span className="es-green">{t("home.cta.titleGreen")}</span>
               </h2>
               <p>{t("home.cta.body")}</p>
-              <DestinationSearch id="cta-search" suggestions={searchSuggestions} size="cta" />
+              <DestinationSearch id="cta-search" destinations={searchDestinations} size="cta" />
               <div className="es-cta-actions">
                 <Link className="es-button es-button-primary" href={href("/destinations")}>
                   {t("home.cta.browseAll")} <ArrowRight />

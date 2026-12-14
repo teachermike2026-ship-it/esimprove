@@ -54,6 +54,7 @@ export async function LanguageSwitcher({ variant = "header" }: { variant?: "head
             key={descriptor.code}
             href={linkFor(descriptor.code)}
             hrefLang={descriptor.code}
+            data-keep-app-mode=""
             lang={descriptor.code}
             aria-current={descriptor.code === locale ? "true" : undefined}
             className={descriptor.code === locale ? "es-lang-selected" : undefined}

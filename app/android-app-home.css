@@ -1,0 +1,85 @@
+/*
+ * Android app home only: "Popular destinations" under the search box
+ * (components/home/app-popular-destinations.tsx renders it only in app tabs).
+ */
+.es-app-popular {
+  width: 100%;
+  max-width: 520px;
+  margin-top: 22px;
+  text-align: start;
+}
+
+.es-app-popular-title {
+  margin: 0 0 10px;
+  text-align: center;
+  color: var(--ink, #11182c);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.es-app-popular-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-app-popular-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 10px 14px;
+  border: 1px solid var(--es-card-border, #e3e9f2);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--es-card-shadow, 0 1px 2px rgba(13, 22, 49, 0.04));
+  color: var(--ink, #11182c);
+  text-decoration: none;
+}
+
+.es-app-popular-card:focus-visible {
+  outline: 3px solid var(--es-cta, #1d63ed);
+  outline-offset: 2px;
+}
+
+.es-app-popular-card .es-flag img {
+  width: 32px;
+  height: 24px;
+  border-radius: 4px;
+}
+
+.es-app-popular-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.es-app-popular-price {
+  flex: none;
+  color: var(--es-green-ink, #237e38);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.es-app-popular-chevron {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: #8a93a0;
+}
+
+/* Arrows mirror in Arabic through the site-wide [dir="rtl"] .icon-arrow rule. */
+
+.es-app-popular-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--es-cta, #1d63ed);
+  font-weight: 700;
+  text-decoration: none;
+}

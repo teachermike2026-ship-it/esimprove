@@ -298,6 +298,7 @@ export const publicMessages = {
   "catalog.sameDestination": "نفس الوجهة",
   "catalog.compareOther": "مقارنة خطط أخرى",
   "catalog.planDetails": "التفاصيل",
+  "catalog.buyNow": "اشترِ الآن",
   "catalog.planDays": "{data} لمدة {count} أيام",
   "catalog.filterPlans": "فرز الخطط",
   "catalog.filterSearch": "بحث",

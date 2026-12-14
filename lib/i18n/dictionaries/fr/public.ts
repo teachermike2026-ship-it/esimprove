@@ -298,6 +298,7 @@ export const publicMessages = {
   "catalog.sameDestination": "Même destination",
   "catalog.compareOther": "Comparer d’autres plans",
   "catalog.planDetails": "Détails",
+  "catalog.buyNow": "Acheter",
   "catalog.planDays": "{data} pendant {count} jours",
   "catalog.filterPlans": "Filtrer les plans",
   "catalog.filterSearch": "Rechercher",

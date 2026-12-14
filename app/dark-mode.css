@@ -1,0 +1,144 @@
+/*
+ * Dark mode for the website and the Android app (not the admin). Applied when
+ * <html data-theme="dark">: set before the first paint by themeBootScript()
+ * (lib/theme.ts) from the visitor's choice or, by default, the device setting.
+ *
+ * app/layout.tsx loads app/dark-mode.generated.css first (the colours the CSS
+ * sets directly, made by scripts/generate-dark-mode-css.mjs), then this file:
+ * the dark values of the variables and the hand-made fixes.
+ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8ecf4;
+  --ink-soft: #b9c1cf;
+  --ink-faint: #9aa3b3;
+  --paper: #0d1320;
+  --surface: #151d2d;
+  --surface-soft: #162033;
+  --line: #263044;
+  --line-strong: #344058;
+  /* The "teal" variables are the brand blue (see :root in globals.css): lighter
+     blues for text and links on dark backgrounds; solid buttons are fixed below. */
+  --teal-800: #a9c2ff;
+  --teal-700: #7ea6ff;
+  --teal-600: #6f9bff;
+  --teal-500: #22b45f;
+  --teal-100: #16203a;
+  --brand-blue-soft: #16203a;
+  --es-hero-blue: #0f1a30;
+  --coral: #f08a7d;
+  --coral-soft: #3a1d1a;
+  --gold: #f0c45a;
+  --gold-soft: #33290f;
+  --danger: #ff8a7f;
+  --danger-soft: #3b1a17;
+  --success: #6fd486;
+  --success-soft: #15261c;
+  --violet: #a996ff;
+  --violet-soft: #231d3d;
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.55);
+  --es-green-ink: #6fd486;
+  --es-green-soft: #15261c;
+  --es-cream: #1c1f1a;
+  --es-muted: #9aa3b3;
+  --es-line: #263044;
+  --es-soft: #1b2436;
+  --accent-soft: #15261c;
+  --es-card-border: #2a3550;
+  --es-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.35);
+  --es-card-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(29, 99, 237, 0.18);
+  --es-hero-band:
+    radial-gradient(900px 420px at 88% -10%, rgba(29, 99, 237, 0.18), transparent 62%),
+    radial-gradient(620px 320px at -5% 110%, rgba(34, 180, 95, 0.1), transparent 60%),
+    linear-gradient(180deg, #0f1a30 0%, #0d1628 100%);
+}
+
+/*
+ * Solid green buttons keep a dark green fill, so their white text stays readable
+ * (the green variables above are now light, for text).
+ */
+html[data-theme="dark"] .button,
+html[data-theme="dark"] .es-button-primary,
+html[data-theme="dark"] .btn-primary,
+html[data-theme="dark"] .es-app-cta,
+html[data-theme="dark"] .es-get-esim,
+html[data-theme="dark"] .es-cart-count {
+  background: #1d63ed;
+  color: #fff;
+}
+
+html[data-theme="dark"] .button:hover,
+html[data-theme="dark"] .es-button-primary:hover,
+html[data-theme="dark"] .btn-primary:hover,
+html[data-theme="dark"] .es-app-cta:hover,
+html[data-theme="dark"] .es-get-esim:hover {
+  background: #1450cc;
+  color: #fff;
+}
+
+/* Outline / ghost buttons: transparent with light text and a visible border. */
+html[data-theme="dark"] .button-ghost,
+html[data-theme="dark"] .button-secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] .button-ghost:hover,
+html[data-theme="dark"] .button-secondary:hover {
+  background: var(--es-soft);
+  color: var(--ink);
+}
+
+/* Dark panels that used --ink as a background keep a dark fill. */
+html[data-theme="dark"] .es-video-screen-head {
+  background: #0a0f1a;
+}
+
+html[data-theme="dark"] .skip-link {
+  background: var(--ink);
+  color: #0d1320;
+}
+
+/* Form fields. */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #111827;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #8790a0;
+}
+
+/* Logo: the "e" mark is a green-to-blue gradient that reads on dark; the word turns light. */
+html[data-theme="dark"] .es-brand-word {
+  color: #f2f5fa;
+}
+
+html[data-theme="dark"] .es-brand-word span {
+  background: linear-gradient(120deg, #4fd585 0%, #46c9b0 45%, #6f9dff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Flags and photos: a little less glare. */
+html[data-theme="dark"] img:not([src$=".svg"]) {
+  filter: brightness(0.92);
+}
+
+/* Active tabs keep their light-mode text: dark on yellow, white on blue. */
+html[data-theme="dark"] .es-app-tabs button.is-active,
+html[data-theme="dark"] .es-app-tabs > span.is-active {
+  color: #27240d;
+}
+
+html[data-theme="dark"] .es-explorer-tabs button.is-active {
+  color: #fff;
+}

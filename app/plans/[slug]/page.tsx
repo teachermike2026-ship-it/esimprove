@@ -31,7 +31,9 @@ import {
   SignalIcon,
 } from "@/components/icons";
 import { AppText } from "@/components/app-text";
+import { appDataLabel, appPlanKind, appPlanLine } from "@/lib/app-plan-line";
 import { PlayBillingBuy, PlayBillingNotInApp } from "@/components/play-billing-buy";
+import { PlanBuyLabel } from "@/components/plan-buy-label";
 import { androidPurchaseMode } from "@/lib/android-app";
 import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
 import { playProductIdForSlug } from "@/lib/play-billing/products";
@@ -93,6 +95,13 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
   if (!plan || plan.status !== "published") notFound();
   const countryName = localizedCountryName(plan.countryCode, locale, plan.destinationName);
   const dataLabel = isUnlimitedData(plan.dataMb) ? t("common.unlimited") : formatData(plan.dataMb);
+  // Android app only: the plan in plain words, e.g. "1000 MB of internet in Morocco for 7 days".
+  const appPlanSentence = appPlanLine(t, {
+    data: appDataLabel(plan.dataMb),
+    country: countryName,
+    days: plan.validityDays,
+    kind: appPlanKind({ unlimited: isUnlimitedData(plan.dataMb), features: plan.features }),
+  });
   const planRegionName = t(`region.${plan.regionSlug}`);
   const nonce = demo ? undefined : ((await headers()).get("x-nonce") ?? undefined);
   const related = demo
@@ -332,14 +341,18 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             <div className="plan-detail-head">
               <div>
                 <h1>
-                  {demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}
+                  <span data-web-only="">{demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}</span>
+                  <span data-app-only="inline" hidden>
+                    {appPlanSentence}
+                  </span>
                 </h1>
-                <p className="lead">
+                <p className="lead" data-web-only="">
                   {demo ? t("demo.shortDescription") : t("catalog.planDescription", { country: countryName })}
                 </p>
               </div>
             </div>
-            <div className="plan-detail-stats">
+            {/* Hidden in the Android app: the plain sentence above already says data, country and days. */}
+            <div className="plan-detail-stats" data-web-only="">
               <div>
                 <strong dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</strong>
                 <span>{t("catalog.data")}</span>
@@ -355,6 +368,13 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 <span>{t("catalog.coverageLabel")}</span>
               </div>
             </div>
+            {/*
+              Android app (play_billing) only: the Google Play price and buy button, or the
+              "not available in the app yet" note, right under the Data / Validity / Coverage
+              cards. Rendered once; both components render nothing in a normal browser.
+            */}
+            {playProductId ? <PlayBillingBuy productId={playProductId} /> : null}
+            {playNotInApp ? <PlayBillingNotInApp /> : null}
             {demo ? (
               <div className="callout callout-warning">
                 <AlertIcon className="inline-icon" />
@@ -494,8 +514,6 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 </form>
               </div>
             )}
-            {playProductId ? <PlayBillingBuy productId={playProductId} /> : null}
-            {playNotInApp ? <PlayBillingNotInApp /> : null}
             <p className="form-note" data-app-purchase-ui="">
               <ClockIcon className="inline-icon" />{" "}
               {demo ? t("demo.priceNote") : t("catalog.chargeNote")}
@@ -542,7 +560,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                     {formatMoney(item.priceMinor, item.currency)}
                   </span>
                   <Link className="button button-ghost button-small" href={href(`/plans/${item.slug}`)}>
-                    {t("common.details")}
+                    <PlanBuyLabel slug={item.slug} buyNow={t("catalog.buyNow")} details={t("common.details")} />
                   </Link>
                 </div>
               </article>

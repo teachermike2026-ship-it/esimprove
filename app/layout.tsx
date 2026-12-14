@@ -7,12 +7,19 @@ import "./touch.css";
 import "./android-app.css";
 import "./android-app-check.css";
 import "./android-app-legal.css";
+import "./android-app-home.css";
+import "./android-app-simple.css";
+import "./destination-search.css";
+import "./header-controls.css";
+import "./dark-mode.generated.css";
+import "./dark-mode.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 import { androidAppBootScript, androidPurchaseMode, playCheckoutCheckScript } from "@/lib/android-app";
+import { themeBootScript } from "@/lib/theme";
 import {
   AnalyticsTracker,
   ConsentManager,
@@ -181,6 +188,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       suppressHydrationWarning
     >
       <body>
+        {/* Light or dark theme for the site and the app, before the first paint:
+            the visitor's choice, otherwise the device setting. Not on /admin. */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         {/* Applies the persisted admin-only theme before the first paint. The
             storefront never receives the attribute. */}
         <script

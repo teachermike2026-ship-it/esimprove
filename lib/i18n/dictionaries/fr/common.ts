@@ -71,6 +71,8 @@ export const common = {
   "common.reference": "référence",
 
   "languageSwitcher.label": "Langue: {language}",
+  "theme.toDark": "Passer en mode sombre",
+  "theme.toLight": "Passer en mode clair",
   "languageSwitcher.available": "Langues disponibles",
   "languageSwitcher.current": "Langue actuelle",
   "languageSwitcher.select": "Sélectionner {language}",

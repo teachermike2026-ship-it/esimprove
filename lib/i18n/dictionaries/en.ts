@@ -77,6 +77,8 @@ export const en = {
   "common.reference": "Reference",
 
   "languageSwitcher.label": "Language: {language}",
+  "theme.toDark": "Switch to dark mode",
+  "theme.toLight": "Switch to light mode",
   "languageSwitcher.available": "Available languages",
   "languageSwitcher.current": "Current language",
   "languageSwitcher.select": "Select {language}",
@@ -496,6 +498,7 @@ export const en = {
   "catalog.sameDestination": "Same destination",
   "catalog.compareOther": "Compare other plans",
   "catalog.planDetails": "Details",
+  "catalog.buyNow": "Buy now",
   "catalog.planDays": "{data} for {count} days",
   "catalog.filterPlans": "Filter plans",
   "catalog.filterSearch": "Search",

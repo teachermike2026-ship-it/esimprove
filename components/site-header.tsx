@@ -2,6 +2,8 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { BrandMark } from "@/components/brand-mark";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { KeepAppModeLinks } from "@/components/keep-app-mode-links";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isAdminRole } from "@/lib/auth/roles";
 import { logoutAction } from "@/lib/auth/actions";
@@ -63,8 +65,7 @@ export async function SiteHeader() {
         </nav>
 
         <div className="es-header-actions">
-          <LanguageSwitcher />
-
+          <KeepAppModeLinks />
           <Link className="es-support-link" href={href("/contact")} aria-label={t("nav.support")}>
             <HeadsetIcon />
             <span>{t("nav.support")}</span>
@@ -78,6 +79,11 @@ export async function SiteHeader() {
               </span>
             ) : null}
           </Link>
+
+          <div className="es-header-prefs">
+            <LanguageSwitcher />
+            <ThemeToggle toDarkLabel={t("theme.toDark")} toLightLabel={t("theme.toLight")} />
+          </div>
 
           {user ? (
             <details className="es-account">
