@@ -1,10 +1,11 @@
-import { and, asc, desc, eq, gte, ilike, lte, max, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ilike, inArray, lte, max, or, sql, type SQL } from "drizzle-orm";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { cache as requestCache } from "react";
 import { getDb, type Database } from "@/lib/db/client";
 import { destinations, plans, regions, supplierConnections } from "@/lib/db/schema";
 import { isCountryCode, normalizeCoverage } from "@/lib/flags";
 import { UNLIMITED_DATA_MB } from "@/lib/money";
+import { appPlanSlugs } from "@/lib/play-billing/app-listing";
 
 /*
  * Storefront catalog reads.
@@ -44,6 +45,8 @@ export interface DestinationSummary {
   regionSlug: string;
   accent: string;
   planCount: number;
+  /** Published plans in the Google Play list: what the Android app shows. */
+  appPlanCount?: number;
   fromPriceMinor: number | null;
   /** ISO codes covered by a multi-country destination's plans (empty for single countries). */
   coverage?: string[];
@@ -95,6 +98,8 @@ export interface PlanFilters {
   minValidityDays?: number;
   sort?: PlanSort;
   limit?: number;
+  /** Only plans in the Google Play list (the Android app's plans). */
+  appOnly?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -128,7 +133,7 @@ function cachedCatalogRead<A extends unknown[], R>(
   let cached: ((...args: A) => Promise<R>) | undefined;
   return async (db: Database, ...args: A): Promise<R> => {
     if (!catalogCacheEnabled()) return read(db, ...args);
-    cached ??= unstable_cache(async (...cacheArgs: A) => read(await getDb(), ...cacheArgs), ["catalog-v2", name], {
+    cached ??= unstable_cache(async (...cacheArgs: A) => read(await getDb(), ...cacheArgs), ["catalog-v3", name], {
       tags: [CATALOG_CACHE_TAG],
       revalidate: CATALOG_REVALIDATE_SECONDS,
     });
@@ -258,6 +263,8 @@ async function planRows(db: Database, conditions: SQL[] = [], filters: PlanFilte
 interface PublishedPlanStat {
   destinationId: string;
   count: number;
+  /** Of those, plans in the Google Play list. */
+  appCount: number;
   min: number;
 }
 
@@ -267,6 +274,7 @@ async function readPublishedPlanStats(db: Database): Promise<PublishedPlanStat[]
     .select({
       destinationId: plans.destinationId,
       count: sql<number>`count(*)::int`,
+      appCount: sql<number>`count(*) filter (where ${inArray(plans.slug, [...appPlanSlugs()])})::int`,
       min: sql<number>`min(${plans.priceMinor})::bigint`,
     })
     .from(plans)
@@ -275,6 +283,7 @@ async function readPublishedPlanStats(db: Database): Promise<PublishedPlanStat[]
   return rows.map((row) => ({
     destinationId: row.destinationId,
     count: Number(row.count),
+    appCount: Number(row.appCount),
     min: Number(row.min),
   }));
 }
@@ -291,9 +300,11 @@ const getPublishedPlanStats = cachedCatalogRead("published-plan-stats", readPubl
  * ran the aggregate once for regions and again for destinations.
  */
 const publishedPlanStats = requestCache(
-  async (db: Database): Promise<Map<string, { count: number; min: number }>> => {
+  async (db: Database): Promise<Map<string, { count: number; appCount: number; min: number }>> => {
     const rows = await getPublishedPlanStats(db);
-    return new Map(rows.map((row) => [row.destinationId, { count: row.count, min: row.min }]));
+    return new Map(
+      rows.map((row) => [row.destinationId, { count: row.count, appCount: row.appCount, min: row.min }]),
+    );
   },
 );
 
@@ -427,6 +438,7 @@ async function readDestinations(
       return {
         ...row,
         planCount: stat.count,
+        appPlanCount: stat.appCount,
         fromPriceMinor: stat.min,
         coverage: coverage.get(row.id) ?? [],
       };
@@ -501,6 +513,7 @@ async function readPlans(db: Database, filters: PlanFilters = {}): Promise<PlanS
   }
   if (filters.minDataMb) conditions.push(gte(plans.dataMb, filters.minDataMb));
   if (filters.minValidityDays) conditions.push(gte(plans.validityDays, filters.minValidityDays));
+  if (filters.appOnly) conditions.push(inArray(plans.slug, [...appPlanSlugs()]));
   return planRows(db, conditions, filters);
 }
 
@@ -532,7 +545,7 @@ function cacheablePlanFilters(filters: PlanFilters): PlanFilters | null {
   const limit = filters.limit ?? 60;
   if (!CACHEABLE_PLAN_LIMITS.has(limit)) return null;
   // Normalise defaults so `/plans` and the homepage share one predictable key.
-  return { sort: filters.sort ?? "price_asc", limit };
+  return { sort: filters.sort ?? "price_asc", limit, ...(filters.appOnly ? { appOnly: true } : {}) };
 }
 
 /**
@@ -635,6 +648,8 @@ export interface CoveringPlanGroup {
   destinationSlug: string;
   destinationName: string;
   planCount: number;
+  /** Of those, plans in the Google Play list (shown in the Android app). */
+  appPlanCount?: number;
   fromPriceMinor: number;
 }
 
@@ -653,6 +668,7 @@ async function readMultiCountryPlansCovering(
       destinationSlug: destinations.slug,
       destinationName: destinations.name,
       planCount: sql<number>`count(*)::int`,
+      appPlanCount: sql<number>`count(*) filter (where ${inArray(plans.slug, [...appPlanSlugs()])})::int`,
       fromPriceMinor: sql<number>`min(${plans.priceMinor})::bigint`,
     })
     .from(plans)
@@ -666,7 +682,12 @@ async function readMultiCountryPlansCovering(
     )
     .groupBy(destinations.slug, destinations.name)
     .orderBy(sql`min(${plans.priceMinor})`);
-  return rows.map((row) => ({ ...row, planCount: Number(row.planCount), fromPriceMinor: Number(row.fromPriceMinor) }));
+  return rows.map((row) => ({
+    ...row,
+    planCount: Number(row.planCount),
+    appPlanCount: Number(row.appPlanCount),
+    fromPriceMinor: Number(row.fromPriceMinor),
+  }));
 }
 
 const getMultiCountryPlansCoveringCached = cachedCatalogRead(

@@ -9,6 +9,7 @@ import "./android-app-check.css";
 import "./android-app-legal.css";
 import "./android-app-home.css";
 import "./android-app-simple.css";
+import "./android-app-play-list.css";
 import "./destination-search.css";
 import "./header-controls.css";
 import "./dark-mode.generated.css";

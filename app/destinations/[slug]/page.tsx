@@ -22,6 +22,9 @@ import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { AppText } from "@/components/app-text";
+import { AppUnlistedRedirect, PlayCount } from "@/components/app-play-list";
+import { countAppPlans } from "@/lib/play-billing/app-listing";
+import { androidPurchaseMode } from "@/lib/android-app";
 
 export async function generateMetadata({
   params,
@@ -82,6 +85,9 @@ export default async function DestinationPage({
     getCatalogSyncTimestamp(db),
   ]);
   const otherDestinations = regionDestinations.filter((item) => item.id !== row.destination.id);
+  // Android app (play_billing): only plans in the Google Play list are shown and counted.
+  const appPlanCount = countAppPlans(plans);
+  const appOtherDestinations = otherDestinations.filter((item) => (item.appPlanCount ?? item.planCount) > 0);
   const fromPrice = plans.length > 0 ? Math.min(...plans.map((plan) => plan.priceMinor)) : null;
   const facts = destinationFacts(plans);
   const covering = await getMultiCountryPlansCovering(db, row.destination.countryCode, row.destination.id);
@@ -292,7 +298,10 @@ export default async function DestinationPage({
           <p className="lead">{destinationDescription}</p>
           <div className="pill-row">
             <span className="badge badge-neutral">
-              {t("catalog.plansBadge", { count: plans.length })}
+              <PlayCount
+                web={t("catalog.plansBadge", { count: plans.length })}
+                app={t("catalog.plansBadge", { count: appPlanCount })}
+              />
             </span>
             {fromPrice !== null ? (
               <span className="badge badge-neutral" dir="ltr" data-app-price="">
@@ -449,14 +458,18 @@ export default async function DestinationPage({
       </section>
 
       {covering.length ? (
-        <section className="section" aria-labelledby="destination-regional">
+        <section
+          className="section"
+          aria-labelledby="destination-regional"
+          data-play-unlisted={covering.slice(0, 12).some((group) => (group.appPlanCount ?? group.planCount) > 0) ? undefined : ""}
+        >
           <div className="section-heading">
             <div>
               <h2 id="destination-regional">{t("dest.regionalTitle", { country })}</h2>
               <p className="muted">{t("dest.regionalBody")}</p>
             </div>
           </div>
-          <ul className="pill-row">
+          <ul className="pill-row" data-play-web="">
             {covering.slice(0, 12).map((group) => (
               <li key={group.destinationSlug}>
                 <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
@@ -468,6 +481,19 @@ export default async function DestinationPage({
                 </Link>
               </li>
             ))}
+          </ul>
+          {/* Android app (play_billing): bundles with plans in the Google Play list, counting only those. */}
+          <ul className="pill-row" data-play-only="flex" hidden data-dest-regional-app="">
+            {covering
+              .slice(0, 12)
+              .filter((group) => (group.appPlanCount ?? group.planCount) > 0)
+              .map((group) => (
+                <li key={group.destinationSlug}>
+                  <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
+                    {group.destinationName} · {t("appCatalogue.dest.regionalLine", { count: group.appPlanCount ?? group.planCount })}
+                  </Link>
+                </li>
+              ))}
           </ul>
         </section>
       ) : null}
@@ -525,19 +551,27 @@ export default async function DestinationPage({
         </section>
       ) : null}
 
-      <section className="section" aria-labelledby="region-more">
+      <section className="section" aria-labelledby="region-more" data-play-unlisted={appOtherDestinations.length ? undefined : ""}>
         <div className="section-heading">
           <div>
             <p className="eyebrow">{t("catalog.keepExploring")}</p>
             <h2 id="region-more">{t("catalog.moreIn", { region: regionName })}</h2>
           </div>
         </div>
-        <div className="grid grid-4">
+        <div className="grid grid-4" data-play-web="">
           {otherDestinations.slice(0, 4).map((destination) => (
             <DestinationCard key={destination.id} destination={destination} />
           ))}
         </div>
+        {/* Android app: four destinations that have plans in the app. */}
+        <div className="grid grid-4" data-play-only="grid" hidden>
+          {appOtherDestinations.slice(0, 4).map((destination) => (
+            <DestinationCard key={destination.id} destination={destination} />
+          ))}
+        </div>
       </section>
+      {/* Android app: a destination without plans in the app is not shown there. */}
+      {appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? <AppUnlistedRedirect target={href("/")} /> : null}
     </>
   );
 }

@@ -221,7 +221,8 @@ export default async function HomePage() {
         code,
         label: localizedCountryName(code, locale, destination.name),
         names: destinationSearchNames(code, destination.name),
-        app: appCodes.has(code),
+        // Shown in the Android app only with plans in the Google Play list.
+        app: destination.appPlanCount === undefined ? appCodes.has(code) : destination.appPlanCount > 0,
         rank: touristRank(code),
       };
     });

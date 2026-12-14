@@ -33,6 +33,8 @@ import {
 import { AppText } from "@/components/app-text";
 import { appDataLabel, appPlanKind, appPlanLine } from "@/lib/app-plan-line";
 import { PlayBillingBuy, PlayBillingNotInApp } from "@/components/play-billing-buy";
+import { AppUnlistedRedirect } from "@/components/app-play-list";
+import { appRedirectForUnlistedPlan, countAppPlans, isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 import { PlanBuyLabel } from "@/components/plan-buy-label";
 import { androidPurchaseMode } from "@/lib/android-app";
 import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
@@ -221,6 +223,12 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
   const playId = !demo && androidPurchaseMode() === "play_billing" ? playProductIdForSlug(plan.slug) : null;
   const playProductId = playId && isInPlayCatalogue(playId) ? playId : null;
   const playNotInApp = playMode && !playProductId;
+  // Android app: a plan outside the Google Play list is not shown; the app goes to
+  // the destination instead (or home when the destination has no plans in the app).
+  const appRedirect = playNotInApp
+    ? href(appRedirectForUnlistedPlan(plan.destinationSlug, countAppPlans(related)))
+    : null;
+  const relatedInApp = countAppPlans(related);
 
   const purchasable = demo
     ? false
@@ -531,8 +539,9 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
         </aside>
       </div>
 
+      {appRedirect ? <AppUnlistedRedirect target={appRedirect} /> : null}
       {related.length > 0 ? (
-        <section className="section" aria-labelledby="related-plans">
+        <section className="section" aria-labelledby="related-plans" data-play-unlisted={relatedInApp ? undefined : ""}>
           <div className="section-heading">
             <div>
               <p className="eyebrow">{t("catalog.sameDestination")}</p>
@@ -541,7 +550,11 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
           </div>
           <div className="grid grid-3">
             {related.map((item) => (
-              <article key={item.id} className={`card plan-card accent-${item.accent}`}>
+              <article
+                key={item.id}
+                className={`card plan-card accent-${item.accent}`}
+                data-play-unlisted={isPlanSoldInApp(item.slug) ? undefined : ""}
+              >
                 <div className="plan-card-top">
                   <div>
                     <p className="eyebrow">{item.name}</p>

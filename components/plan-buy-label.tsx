@@ -1,11 +1,6 @@
-import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
-import { playProductIdForSlug } from "@/lib/play-billing/products";
+import { isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 
-/** True when the plan is sold in the Android app (its Play product is in the Play list). */
-export function isPlanSoldInApp(slug: string): boolean {
-  const productId = playProductIdForSlug(slug);
-  return productId !== null && isInPlayCatalogue(productId);
-}
+export { isPlanSoldInApp };
 
 /**
  * Text of the button on a plan card: "Buy now" on the website. Inside the
