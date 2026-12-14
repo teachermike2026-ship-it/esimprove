@@ -23,6 +23,7 @@ import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { AppText } from "@/components/app-text";
 import { AppUnlistedRedirect, PlayCount } from "@/components/app-play-list";
+import { AppUnlistedRedirectScript } from "@/components/app-play-redirect-script";
 import { countAppPlans, isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 import { androidPurchaseMode } from "@/lib/android-app";
 
@@ -218,6 +219,10 @@ export default async function DestinationPage({
 
   return (
     <>
+      {/* Android app: leave a destination without plans in the Google Play list before it paints. */}
+      {appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? (
+        <AppUnlistedRedirectScript target={href("/")} nonce={nonce} />
+      ) : null}
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -599,6 +604,7 @@ export default async function DestinationPage({
       </section>
       {/* Android app: a destination without plans in the app is not shown there. */}
       {appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? <AppUnlistedRedirect target={href("/")} /> : null}
+
     </>
   );
 }

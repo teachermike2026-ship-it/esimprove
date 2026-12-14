@@ -230,6 +230,21 @@ describe("catalogue reads", () => {
   });
 });
 
+describe("early redirect script", () => {
+  it("leaves only in the app with Google Play billing, keeps app mode, and runs first on both pages", async () => {
+    const { appUnlistedRedirectScript } = await import("@/components/app-play-redirect-script");
+    const script = appUnlistedRedirectScript("/fr/destinations/morocco");
+    expect(script).toContain('getAttribute("data-app-billing")==="play"');
+    expect(script).toContain('location.replace("/fr/destinations/morocco?source=android-app")');
+    const plan = source("app/plans/[slug]/page.tsx");
+    expect(plan.indexOf("<AppUnlistedRedirectScript target={appRedirect} nonce={nonce} />")).toBeLessThan(
+      plan.indexOf("JSON.stringify(breadcrumbJsonLd)"),
+    );
+    const dest = source("app/destinations/[slug]/page.tsx");
+    expect(dest).toContain('<AppUnlistedRedirectScript target={href("/")} nonce={nonce} />');
+  });
+});
+
 describe("install steps in Arabic", () => {
   it("name the SIM manager without the word for card (the app shows no payment-card wording)", () => {
     const ar = getDictionary("ar");

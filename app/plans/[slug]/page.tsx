@@ -34,6 +34,7 @@ import { AppText } from "@/components/app-text";
 import { appDataLabel, appPlanKind, appPlanLine } from "@/lib/app-plan-line";
 import { PlayBillingBuy, PlayBillingNotInApp } from "@/components/play-billing-buy";
 import { AppUnlistedRedirect } from "@/components/app-play-list";
+import { AppUnlistedRedirectScript } from "@/components/app-play-redirect-script";
 import { appRedirectForUnlistedPlan, countAppPlans, isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 import { PlanBuyLabel } from "@/components/plan-buy-label";
 import { androidPurchaseMode } from "@/lib/android-app";
@@ -289,6 +290,8 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
 
   return (
     <>
+      {/* Android app: leave a plan outside the Google Play list before it paints. */}
+      {appRedirect ? <AppUnlistedRedirectScript target={appRedirect} nonce={nonce} /> : null}
       {!demo ? (
         <script
           type="application/ld+json"
