@@ -591,6 +591,7 @@ export const en: LegalLanguagePack = {
                   ["Google and Apple (optional sign-in)", "Sign you in when you choose Continue with Google or Apple", "Your account ID with that provider, verified email address and name"],
                   ["Resend (email delivery, when enabled)", "Sends optional order and eSIM emails", "Your email address and the message content"],
                   ["Trustpilot (review widget)", "Shows the review button on our website; it is not used in the Android app", "Your IP address and browser details, as with any content loaded from another site. We do not send it your name, email or order."],
+                  ...(ctx.captchaConfigured ? [["Cloudflare (Turnstile)", "Checks that a guest checkout is made by a person, not a robot", "Your IP address and technical details of your browser and device. We do not send it your name, email or order."]] : []),
                   ...(ctx.clarityConfigured ? [["Microsoft (Clarity)", "Optional analytics, only with consent", "Public pages viewed, clicks, scrolling and screen recordings of those pages, with typed text hidden. Never on sign-in, cart, checkout or order pages."]] : []),
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Optional analytics, only with consent", "Analytics cookies and usage data"]]

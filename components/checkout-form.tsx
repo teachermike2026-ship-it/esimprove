@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 import { useI18n } from "@/components/i18n-provider";
 import { AppPaymentContextFields } from "@/components/android-app-context";
+import { GuestBotCheck } from "@/components/guest-bot-check";
 import { CardDetailsFields } from "@/components/card-details-fields";
 import {
   CHECKOUT_CARD_NETWORKS,
@@ -27,6 +28,7 @@ export function CheckoutForm({
   previewOnly = false,
   cryptoAvailable = false,
   cardReady = false,
+  guestCheck = null,
 }: {
   idempotencyKey: string;
   disabled?: boolean;
@@ -34,6 +36,8 @@ export function CheckoutForm({
   cryptoAvailable?: boolean;
   /** True only when the Whop card checkout is fully configured on the server. */
   cardReady?: boolean;
+  /** Guests only: CAPTCHA site key ("" = off) and when the server made the form. */
+  guestCheck?: { siteKey: string; shownAt: number } | null;
 }) {
   const { t, href } = useI18n();
   const [state, formAction, pending] = useActionState<CheckoutState, FormData>(
@@ -196,6 +200,9 @@ export function CheckoutForm({
           {t("checkout.refundPolicyLink")}
         </a>
       </p>
+      {guestCheck ? (
+        <GuestBotCheck siteKey={guestCheck.siteKey} shownAt={guestCheck.shownAt} attempt={state} />
+      ) : null}
       <button
         className="button button-wide"
         type="submit"

@@ -26,6 +26,7 @@
 import { postHogCspOrigins } from "./observability/posthog-config";
 import { TRUSTPILOT_WIDGET_ORIGIN } from "./trustpilot";
 import { CLARITY_CSP_SOURCE } from "./clarity";
+import { TURNSTILE_ORIGIN } from "./captcha";
 
 export interface ContentSecurityPolicyOptions {
   /** Fresh per-request nonce. A policy without a nonce blocks inline scripts. */
@@ -45,6 +46,8 @@ export interface ContentSecurityPolicyOptions {
   trustpilot?: boolean;
   /** Allow Microsoft Clarity. Only when a project id is set. */
   clarity?: boolean;
+  /** Allow Cloudflare Turnstile (guest checkout CAPTCHA). Only when its keys are set. */
+  captcha?: boolean;
 }
 
 /**
@@ -238,6 +241,7 @@ export function buildContentSecurityPolicy(
     connectSources.push(...whop.connect, ...WHOP_FIRST_PARTY_ORIGINS);
   }
   if (options.trustpilot) scriptSources.push(TRUSTPILOT_WIDGET_ORIGIN);
+  if (options.captcha) scriptSources.push(TURNSTILE_ORIGIN);
   if (options.clarity) {
     scriptSources.push(CLARITY_CSP_SOURCE);
     connectSources.push(CLARITY_CSP_SOURCE);
@@ -257,6 +261,7 @@ export function buildContentSecurityPolicy(
   const frameSources = [
     ...(whop ? [...whop.frame, ...WHOP_FIRST_PARTY_ORIGINS] : []),
     ...(options.trustpilot ? [TRUSTPILOT_WIDGET_ORIGIN] : []),
+    ...(options.captcha ? [TURNSTILE_ORIGIN] : []),
   ];
 
   const directives = [

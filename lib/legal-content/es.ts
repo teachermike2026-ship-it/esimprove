@@ -588,6 +588,7 @@ export const es: LegalLanguagePack = {
                   ["Google y Apple (inicio de sesión opcional)", "Inician su sesión si elige Continuar con Google o Apple", "Su ID de cuenta en ese proveedor, su correo verificado y su nombre"],
                   ["Resend (envío de correos, cuando esté activado)", "Envía correos opcionales del pedido y la eSIM", "Su correo electrónico y el contenido del mensaje"],
                   ["Trustpilot (widget de reseñas)", "Muestra el botón de reseñas en nuestro sitio web; no se usa en la aplicación Android", "Su dirección IP y los datos de su navegador, como ocurre con cualquier contenido cargado desde otro sitio. No le enviamos su nombre, correo electrónico ni pedido."],
+                  ...(ctx.captchaConfigured ? [["Cloudflare (Turnstile)", "Comprueba que una compra como invitado la hace una persona y no un robot", "Su dirección IP y datos técnicos de su navegador y dispositivo. No le enviamos su nombre, correo electrónico ni pedido."]] : []),
                   ...(ctx.clarityConfigured ? [["Microsoft (Clarity)", "Analítica opcional, solo con consentimiento", "Páginas públicas vistas, clics, desplazamiento y grabaciones de pantalla de esas páginas, con el texto escrito oculto. Nunca en las páginas de inicio de sesión, carrito, pago o pedidos."]] : []),
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Analítica opcional, solo con consentimiento", "Cookies de analítica y datos de uso"]]

@@ -63,6 +63,8 @@ export interface LegalContext {
   posthogConfigured?: boolean;
   /** Whether Microsoft Clarity is configured (privacy and cookie policy wording). */
   clarityConfigured?: boolean;
+  /** Whether the guest checkout CAPTCHA (Cloudflare Turnstile) is configured (privacy policy wording). */
+  captchaConfigured?: boolean;
   /** PostHog data region, from its host. Unknown hosts name both regions. */
   posthogRegion?: "US" | "EU";
 }

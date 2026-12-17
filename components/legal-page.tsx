@@ -1,3 +1,4 @@
+import { captchaSiteKey } from "@/lib/captcha";
 import { clarityProjectId } from "@/lib/clarity";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -43,6 +44,7 @@ async function legalContext(key: LegalDocKey): Promise<LegalContext> {
     email: LEGAL_CONTACT_EMAIL,
     ga4Configured,
     clarityConfigured: clarityProjectId() !== "",
+    captchaConfigured: captchaSiteKey() !== "",
     posthogConfigured: posthog.enabled,
     posthogRegion: posthogRegionFromHost(posthog.host),
   };
