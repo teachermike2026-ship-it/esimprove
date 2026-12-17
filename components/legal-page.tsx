@@ -1,3 +1,4 @@
+import { clarityProjectId } from "@/lib/clarity";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { LegalBody, LegalProfile, renderInline } from "@/components/legal-content";
@@ -41,6 +42,7 @@ async function legalContext(key: LegalDocKey): Promise<LegalContext> {
   return {
     email: LEGAL_CONTACT_EMAIL,
     ga4Configured,
+    clarityConfigured: clarityProjectId() !== "",
     posthogConfigured: posthog.enabled,
     posthogRegion: posthogRegionFromHost(posthog.host),
   };

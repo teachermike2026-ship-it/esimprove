@@ -13,6 +13,8 @@ import { guides } from "@/lib/guides";
 import { EDITORIAL_ARTICLES, EDITORIAL_CATEGORIES, plainInline } from "@/lib/editorial";
 import { formatData, formatMoney } from "@/lib/money";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
+import { isWhopCheckoutConfigured } from "@/lib/integrations/payment/whop";
+import { TRUSTPILOT_REVIEW_URL } from "@/lib/trustpilot";
 
 function money(minor: number, currency = "USD"): string {
   return formatMoney(minor, currency);
@@ -44,13 +46,17 @@ function header(base: string, planCount: number, destinationCount: number, fromP
     }. Plans are delivered online as a QR code with manual installation details, usually within minutes of payment.`,
     "",
     "Key facts:",
-    "- Prices are in US dollars. The total shown at checkout is the total paid; no fees are added later.",
+    "- Prices are in US dollars. ESIMPROVE adds no fees later. For card payments, sales tax or VAT that applies in the buyer's country may be added and is shown before paying.",
     "- Plans are data only unless a plan page says otherwise: no phone number, calls or SMS, and no emergency calls.",
     "- The device must support eSIM and be carrier-unlocked. Device compatibility guide: " + `${base}/compatibility`,
-    "- Payment: USDT (BEP-20) on BNB Smart Chain at 1 USDT = 1 USD; an order is paid after 15 block confirmations. Card payment is shown as coming soon until enabled.",
+    isWhopCheckoutConfigured()
+      ? "- Payment: card, Apple Pay or Google Pay (where the device supports them), or USDT (BEP-20) on BNB Smart Chain at 1 USDT = 1 USD. A USDT order counts as paid after 15 block confirmations."
+      : "- Payment: USDT (BEP-20) on BNB Smart Chain at 1 USDT = 1 USD; an order is paid after 15 block confirmations. Card payment is shown as coming soon until enabled.",
+    "- WhatsApp: a travel eSIM does not change the WhatsApp number; the usual SIM can stay in the phone. Some apps are restricted in mainland China.",
     "- Refunds: full refund before the eSIM is installed or activated; see the refund policy for faults and withdrawal rights.",
     "- Each plan page states the countries, data, validity, networks, when validity starts and the activation deadline.",
     `- Contact: ${LEGAL_CONTACT_EMAIL} (email only). Seller: an online brand run by an individual operator from Vietnam; not a registered company.`,
+    `- Independent reviews: ${TRUSTPILOT_REVIEW_URL}`,
     "",
   ];
 }
@@ -88,7 +94,7 @@ export async function buildLlmsTxt(db: Database, base: string): Promise<string> 
   lines.push("");
   lines.push("## Policies");
   lines.push(`- [eSIM service and delivery terms](${base}/legal/esim-service): compatibility, coverage, activation, validity, failed delivery.`);
-  lines.push(`- [Payment terms](${base}/legal/payments): USDT BEP-20 rules, wrong, late or partial payments.`);
+  lines.push(`- [Payment terms](${base}/legal/payments): card and USDT BEP-20 rules, wrong, late or partial payments.`);
   lines.push(`- [Refund and withdrawal policy](${base}/legal/refunds)`);
   lines.push(`- [Terms of service](${base}/legal/terms)`);
   lines.push(`- [Privacy policy](${base}/legal/privacy)`);
@@ -145,7 +151,7 @@ export async function getLlmsBody(db: Database, kind: "short" | "full", base: st
   cachedLlmsBody ??= unstable_cache(
     async (k: "short" | "full", b: string) =>
       k === "full" ? buildLlmsFullTxt(await getDb(), b) : buildLlmsTxt(await getDb(), b),
-    ["llms-txt-v1"],
+    ["llms-txt-v2"],
     { tags: [CATALOG_CACHE_TAG], revalidate: 6 * 60 * 60 },
   );
   try {

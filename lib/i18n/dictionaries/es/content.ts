@@ -25,7 +25,7 @@ export const content = {
   "about.require2": "El texto de la reseña mantenido en contexto, incluyendo la fecha y el destino cuando se proporcionen.",
   "about.require3": "Un enlace de fuente visible cuando se use una plataforma de reseñas de terceros.",
   "about.require4": "Un proceso de corrección o eliminación para reseñas inexactas o retiradas.",
-  "about.reviewsNote": "Hasta que se conecte una plataforma de reseñas y las reseñas se verifiquen, no se muestra ninguna insignia de calificación ni enlace “leer más reseñas”.",
+  "about.reviewsNote": "Los clientes pueden opinar sobre nosotros en Trustpilot, donde cualquiera puede leer todas las reseñas. No mostramos calificaciones aquí hasta que haya reseñas auténticas.",
   "about.companyTitle": "¿Preguntas sobre ESIMPROVE?",
   "about.companyBody": "La página de Contacto explica cómo contactarnos y qué incluir en tu mensaje. Te ayudaremos con pedidos, configuración de eSIM, reembolsos y solicitudes de privacidad.",
   "about.contactCta": "Ir a Contacto",

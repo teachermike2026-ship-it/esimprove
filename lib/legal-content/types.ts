@@ -61,6 +61,8 @@ export interface LegalContext {
   ga4Configured: boolean;
   /** Whether PostHog analytics is configured (privacy and cookie policy wording). */
   posthogConfigured?: boolean;
+  /** Whether Microsoft Clarity is configured (privacy and cookie policy wording). */
+  clarityConfigured?: boolean;
   /** PostHog data region, from its host. Unknown hosts name both regions. */
   posthogRegion?: "US" | "EU";
 }

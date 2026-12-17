@@ -587,6 +587,8 @@ export const fr: LegalLanguagePack = {
                   ["Whop (prestataire de paiement par carte)", "Traitement des paiements par carte, Apple Pay et Google Pay", "Données saisies dans son formulaire de paiement (e-mail, carte et facturation), avec la référence et le montant de la commande. La politique de confidentialité de Whop s'applique également."],
                   ["Google et Apple (connexion facultative)", "Vous connectent si vous choisissez Continuer avec Google ou Apple", "Votre identifiant de compte chez ce fournisseur, votre e-mail vérifié et votre nom"],
                   ["Resend (envoi d'e-mails, lorsqu'il est activé)", "Envoie des e-mails facultatifs de commande et d'eSIM", "Votre adresse e-mail et le contenu du message"],
+                  ["Trustpilot (widget d'avis)", "Affiche le bouton d'avis sur notre site web ; il n'est pas utilisé dans l'application Android", "Votre adresse IP et les informations de votre navigateur, comme pour tout contenu chargé depuis un autre site. Nous ne lui envoyons ni votre nom, ni votre e-mail, ni votre commande."],
+                  ...(ctx.clarityConfigured ? [["Microsoft (Clarity)", "Mesure d'audience facultative, avec consentement uniquement", "Pages publiques consultées, clics, défilement et enregistrements d'écran de ces pages, texte saisi masqué. Jamais sur les pages de connexion, de panier, de paiement ou de commande."]] : []),
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Mesure d'audience facultative, avec consentement uniquement", "Cookies de mesure d'audience et données d'utilisation"]]
                     : []),
@@ -704,6 +706,7 @@ export const fr: LegalLanguagePack = {
                 rows: [
                   ["es_analytics_visitor", "Stockage local", "Identifiant de visiteur pseudonyme aléatoire pour notre propre mesure d'audience (conservé uniquement haché de notre côté)", "Jusqu'à effacement des données du site"],
                   ["es_analytics_session", "Stockage de session", "Regroupe les pages vues au cours d'une visite", "Jusqu'à la fermeture de l'onglet"],
+                  ...(ctx.clarityConfigured ? [["_clck, _clsk", "Cookies (Microsoft Clarity)", "Reconnaît une visite pour montrer comment les pages publiques sont utilisées", "Jusqu'à 1 an"]] : []),
                   ...(ctx.ga4Configured
                     ? [["_ga, _ga_*", "Cookies (Google)", "Mesure Google Analytics 4, fonctions publicitaires désactivées", "Jusqu'à 2 ans"]]
                     : []),
@@ -716,6 +719,7 @@ export const fr: LegalLanguagePack = {
             ctx.ga4Configured
               ? "Google Analytics 4 ne se charge qu'après acceptation de la mesure d'audience."
               : "Google Analytics n'est pas utilisé actuellement sur ce site.",
+            ...(ctx.clarityConfigured ? ["Microsoft Clarity ne se charge qu'après acceptation de la mesure d'audience. Il enregistre l'utilisation des pages publiques et ne fonctionne jamais sur les pages de connexion, de panier, de paiement ou de commande."] : []),
             ...(ctx.posthogConfigured ? ["PostHog ne se charge qu'après acceptation de la mesure d'audience. L'enregistrement des sessions et le suivi automatique des clics sont désactivés."] : []),
             "Nous n'utilisons pas de cookies publicitaires, de reciblage ou de réseaux sociaux. Si cela devait changer, nous mettrions d'abord cette politique à jour et vous demanderions votre consentement.",
           ],

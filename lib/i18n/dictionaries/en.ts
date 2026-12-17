@@ -430,6 +430,12 @@ export const en = {
   "dest.faqActivationWindow": "Unused plans must be activated within {days} days of purchase.",
   "dest.faqDeliveryQ": "How quickly do I get my {country} eSIM?",
   "dest.faqDeliveryA": "Once your payment is confirmed, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details. USDT payments are confirmed after 15 confirmations on BNB Smart Chain.",
+  "dest.seoTitleShort": "{country} eSIM from {price}",
+  "dest.faqBestQ": "What is the best eSIM for {country}?",
+  "dest.faqBestA": "There is no single best plan; it depends on your trip. At ESIMPROVE, the cheapest {country} plan for 7 days or more is {week}, the cheapest for 30 days or more is {month}, and the lowest price per GB is {value}.",
+  "dest.faqWhatsappQ": "Can I keep my WhatsApp number with a {country} eSIM?",
+  "dest.faqWhatsappA": "Yes. A travel eSIM does not change your WhatsApp account. Keep your usual SIM in the phone and, if WhatsApp asks, choose to keep your current number. WhatsApp then uses the eSIM's mobile data.",
+  "dest.faqWhatsappChina": "Some apps and websites are restricted in mainland China, so WhatsApp may not work there on every plan.",
   "dest.faqDeviceQ": "Will a {country} eSIM work on my phone?",
   "dest.faqDeviceA": "Your phone must support eSIM and be carrier-unlocked. Check the device compatibility guide before you buy. If your device turns out to be incompatible before you install the eSIM, you get a full refund.",
   "dest.sizesTitle": "{country} eSIM prices by data size",
@@ -1291,7 +1297,7 @@ export const en = {
   "about.require3": "A visible source link when a third-party review platform is used.",
   "about.require4": "A correction or removal process for inaccurate or withdrawn reviews.",
   "about.reviewsNote":
-    "Until a review platform is connected and reviews are verified, no rating badge or “read more reviews” link is shown.",
+    "Customers can review us on Trustpilot, where anyone can read every review. We do not copy star ratings here until there are genuine reviews to show.",
   "about.companyTitle": "Questions about ESIMPROVE?",
   "about.companyBody":
     "The Contact page explains how to reach us and what to include in your message. We’ll help with orders, eSIM setup, refunds, and privacy requests.",

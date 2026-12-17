@@ -25,6 +25,7 @@
 
 import { postHogCspOrigins } from "./observability/posthog-config";
 import { TRUSTPILOT_WIDGET_ORIGIN } from "./trustpilot";
+import { CLARITY_CSP_SOURCE } from "./clarity";
 
 export interface ContentSecurityPolicyOptions {
   /** Fresh per-request nonce. A policy without a nonce blocks inline scripts. */
@@ -42,6 +43,8 @@ export interface ContentSecurityPolicyOptions {
   whopElements?: "sandbox" | "production";
   /** Allow the Trustpilot review widget (script and iframe). Storefront pages, not the admin. */
   trustpilot?: boolean;
+  /** Allow Microsoft Clarity. Only when a project id is set. */
+  clarity?: boolean;
 }
 
 /**
@@ -236,6 +239,10 @@ export function buildContentSecurityPolicy(
     connectSources.push(...whop.connect, ...WHOP_FIRST_PARTY_ORIGINS);
   }
   if (options.trustpilot) scriptSources.push(TRUSTPILOT_WIDGET_ORIGIN);
+  if (options.clarity) {
+    scriptSources.push(CLARITY_CSP_SOURCE);
+    connectSources.push(CLARITY_CSP_SOURCE);
+  }
   // The Android app's Google Play checkout: Chrome checks the payment method
   // identifier https://play.google.com/billing against connect-src before it
   // creates the PaymentRequest. Exact origin only, no wildcard.

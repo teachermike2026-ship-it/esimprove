@@ -587,6 +587,8 @@ export const es: LegalLanguagePack = {
                   ["Whop (proveedor de pagos con tarjeta)", "Procesa pagos con tarjeta, Apple Pay y Google Pay", "Los datos que introduzca en su formulario de pago (correo, tarjeta y facturación), junto con la referencia y el importe del pedido. También se aplica la política de privacidad de Whop."],
                   ["Google y Apple (inicio de sesión opcional)", "Inician su sesión si elige Continuar con Google o Apple", "Su ID de cuenta en ese proveedor, su correo verificado y su nombre"],
                   ["Resend (envío de correos, cuando esté activado)", "Envía correos opcionales del pedido y la eSIM", "Su correo electrónico y el contenido del mensaje"],
+                  ["Trustpilot (widget de reseñas)", "Muestra el botón de reseñas en nuestro sitio web; no se usa en la aplicación Android", "Su dirección IP y los datos de su navegador, como ocurre con cualquier contenido cargado desde otro sitio. No le enviamos su nombre, correo electrónico ni pedido."],
+                  ...(ctx.clarityConfigured ? [["Microsoft (Clarity)", "Analítica opcional, solo con consentimiento", "Páginas públicas vistas, clics, desplazamiento y grabaciones de pantalla de esas páginas, con el texto escrito oculto. Nunca en las páginas de inicio de sesión, carrito, pago o pedidos."]] : []),
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Analítica opcional, solo con consentimiento", "Cookies de analítica y datos de uso"]]
                     : []),
@@ -704,6 +706,7 @@ export const es: LegalLanguagePack = {
                 rows: [
                   ["es_analytics_visitor", "Almacenamiento local", "Identificador seudónimo aleatorio de visitante para nuestra propia analítica (nosotros solo lo guardamos con hash)", "Hasta que borre los datos del sitio"],
                   ["es_analytics_session", "Almacenamiento de sesión", "Agrupa las páginas vistas en una misma visita", "Hasta que cierre la pestaña"],
+                  ...(ctx.clarityConfigured ? [["_clck, _clsk", "Cookies (Microsoft Clarity)", "Reconoce una visita para mostrar cómo se usan las páginas públicas", "Hasta 1 año"]] : []),
                   ...(ctx.ga4Configured
                     ? [["_ga, _ga_*", "Cookies (Google)", "Medición de Google Analytics 4, con las funciones publicitarias desactivadas", "Hasta 2 años"]]
                     : []),
@@ -716,6 +719,7 @@ export const es: LegalLanguagePack = {
             ctx.ga4Configured
               ? "Google Analytics 4 solo se carga después de que acepte la analítica."
               : "Actualmente no se usa Google Analytics en este sitio.",
+            ...(ctx.clarityConfigured ? ["Microsoft Clarity solo se carga después de que acepte la analítica. Registra el uso de las páginas públicas y nunca funciona en las páginas de inicio de sesión, carrito, pago o pedidos."] : []),
             ...(ctx.posthogConfigured ? ["PostHog solo se carga después de que acepte la analítica. La grabación de sesiones y el seguimiento automático de clics están desactivados."] : []),
             "No usamos cookies publicitarias, de remarketing ni de redes sociales. Si eso cambiara, primero actualizaríamos esta política y le pediríamos su consentimiento.",
           ],

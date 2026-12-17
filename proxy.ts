@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getConfigurationProblems, sessionCookieName } from "@/lib/config";
 import { buildContentSecurityPolicy, createSecurityNonce } from "@/lib/security-headers";
+import { clarityProjectId } from "@/lib/clarity";
 import { ANDROID_APP_SOURCE_HEADER, hasAndroidAppSource } from "@/lib/android-app";
 import {
   LOCALE_COOKIE,
@@ -32,6 +33,7 @@ function contentSecurityPolicy(nonce: string, unlocalizedPath = ""): string {
   return buildContentSecurityPolicy({
     whopElements: whopElementsFor(unlocalizedPath),
     trustpilot: unlocalizedPath !== "/admin" && !unlocalizedPath.startsWith("/admin/"),
+    clarity: clarityProjectId() !== "" && unlocalizedPath !== "/admin" && !unlocalizedPath.startsWith("/admin/"),
     nonce,
     development: process.env.NODE_ENV !== "production",
     upgradeInsecureRequests:

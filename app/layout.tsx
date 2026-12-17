@@ -21,6 +21,8 @@ import { SiteChrome } from "@/components/site-chrome";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 import { TrustpilotScript } from "@/components/trustpilot";
+import { ClarityLoader } from "@/components/clarity";
+import { clarityProjectId } from "@/lib/clarity";
 import { androidAppBootScript, androidPurchaseMode, playCheckoutCheckScript } from "@/lib/android-app";
 import { themeBootScript } from "@/lib/theme";
 import {
@@ -241,6 +243,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             consentVersion={consentVersion}
             nonce={nonce}
           />
+          <ClarityLoader projectId={noIndex ? "" : clarityProjectId()} consentVersion={consentVersion} nonce={nonce} />
           <AnalyticsTracker consentVersion={consentVersion} />
           <ConsentManager consentVersion={consentVersion} />
           <ServiceWorkerRegistrar />

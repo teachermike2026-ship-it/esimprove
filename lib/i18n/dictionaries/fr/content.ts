@@ -25,7 +25,7 @@ export const content = {
   "about.require2": "Le texte de l'avis gardé dans le contexte, y compris la date et la destination si fournies.",
   "about.require3": "Un lien source visible quand une plateforme d'avis tierce est utilisée.",
   "about.require4": "Un processus de correction ou suppression pour avis inexacts ou retirés.",
-  "about.reviewsNote": "Jusqu'à ce qu'une plateforme d'avis soit connectée et les avis vérifiés, aucun badge de note ni lien « lire plus d'avis » n'est affiché.",
+  "about.reviewsNote": "Les clients peuvent nous évaluer sur Trustpilot, où chacun peut lire tous les avis. Nous n'affichons pas de note ici tant qu'il n'y a pas d'avis authentiques à montrer.",
   "about.companyTitle": "Des questions sur ESIMPROVE ?",
   "about.companyBody": "La page Contact explique comment nous contacter et quoi inclure dans votre message. Nous vous aiderons avec les commandes, la configuration eSIM, les remboursements et les demandes de confidentialité.",
   "about.contactCta": "Aller à Contact",

@@ -26,6 +26,7 @@ import { AppUnlistedRedirect, PlayCount } from "@/components/app-play-list";
 import { AppUnlistedRedirectScript } from "@/components/app-play-redirect-script";
 import { countAppPlans, isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 import { androidPurchaseMode } from "@/lib/android-app";
+import { fitTitle, topCountryHeading, topCountrySeo } from "@/lib/destination-seo";
 
 export async function generateMetadata({
   params,
@@ -39,21 +40,31 @@ export async function generateMetadata({
   if (!row) notFound();
   const facts = destinationFacts(await getPlansForDestination(db, row.destination.id));
   const country = localizedCountryName(row.destination.countryCode, locale, row.destination.name);
+  const values = facts && {
+    count: facts.planCount,
+    price: formatMoney(facts.fromPriceMinor, facts.currency),
+    minData: formatData(facts.minDataMb, t("common.unlimited")),
+    maxData: formatData(facts.maxDataMb, t("common.unlimited")),
+    minDays: facts.minValidityDays,
+    maxDays: facts.maxValidityDays,
+  };
+  const top = values && topCountrySeo(slug, locale, values);
+  const { title, absolute } = fitTitle(
+    values
+      ? [
+          ...(top ? [top.title] : []),
+          t("dest.seoTitle", { country, price: values.price }),
+          t("dest.seoTitleShort", { country, price: values.price }),
+        ]
+      : [t("catalog.destinationTitle", { country })],
+    " | Esimprove",
+  );
   return localizedMetadata({
     path: `/destinations/${row.destination.slug}`,
-    title: facts
-      ? t("dest.seoTitle", { country, price: formatMoney(facts.fromPriceMinor, facts.currency) })
-      : t("catalog.destinationTitle", { country }),
-    description: facts
-      ? t("dest.metaDescription", {
-          country,
-          count: facts.planCount,
-          price: formatMoney(facts.fromPriceMinor, facts.currency),
-          minData: formatData(facts.minDataMb, t("common.unlimited")),
-          maxData: formatData(facts.maxDataMb, t("common.unlimited")),
-          minDays: facts.minValidityDays,
-          maxDays: facts.maxValidityDays,
-        })
+    title,
+    absoluteTitle: absolute,
+    description: values
+      ? (top?.description ?? t("dest.metaDescription", { country, ...values }))
       : row.destination.summary || t("catalog.destinationSummary", { country }),
     openGraph: {
       images: [
@@ -127,6 +138,19 @@ export default async function DestinationPage({
       }),
       price: true,
     });
+    if (facts.forAWeek && facts.forAMonth && facts.bestValuePerGb) {
+      const withPrice = (plan: PlanPick) => `${planLabel(plan)} (${money(plan.priceMinor)})`;
+      faq.push({
+        q: t("dest.faqBestQ", { country }),
+        a: t("dest.faqBestA", {
+          country,
+          week: withPrice(facts.forAWeek),
+          month: withPrice(facts.forAMonth),
+          value: `${money(facts.bestValuePerGb.centsPerGb)} (${planLabel(facts.bestValuePerGb)})`,
+        }),
+        price: true,
+      });
+    }
     faq.push({
       q: t("dest.faqNetworkQ", { country }),
       a: `${
@@ -138,6 +162,12 @@ export default async function DestinationPage({
     faq.push({
       q: t("dest.faqPhoneQ", { country }),
       a: facts.allDataOnly ? t("dest.faqPhoneAAll") : t("dest.faqPhoneASome"),
+    });
+    const inChina =
+      row.destination.countryCode === "CN" || plans.some((plan) => plan.coverage?.includes("CN"));
+    faq.push({
+      q: t("dest.faqWhatsappQ", { country }),
+      a: inChina ? `${t("dest.faqWhatsappA")} ${t("dest.faqWhatsappChina")}` : t("dest.faqWhatsappA"),
     });
     const validity =
       facts.validityStartsOnConnection === facts.planCount
@@ -314,7 +344,7 @@ export default async function DestinationPage({
         </div>
         <div className="destination-hero-copy">
           <p className="eyebrow">{regionName}</p>
-          <h1>{t("catalog.destinationTitle", { country })}</h1>
+          <h1>{topCountryHeading(row.destination.slug, locale) ?? t("catalog.destinationTitle", { country })}</h1>
           <p className="lead">{destinationDescription}</p>
           <div className="pill-row">
             <span className="badge badge-neutral">
