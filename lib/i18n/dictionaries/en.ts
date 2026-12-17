@@ -429,7 +429,7 @@ export const en = {
   "dest.faqValidityAMixed": "It depends on the plan: some start when the eSIM is installed, others on the first connection to a network. Each plan page states which rule applies.",
   "dest.faqActivationWindow": "Unused plans must be activated within {days} days of purchase.",
   "dest.faqDeliveryQ": "How quickly do I get my {country} eSIM?",
-  "dest.faqDeliveryA": "Once your payment is confirmed, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details. USDT payments are confirmed after 15 confirmations on BNB Smart Chain.",
+  "dest.faqDeliveryA": "You can pay by card, Apple Pay, Google Pay or USDT (crypto). Once your payment is confirmed, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details. A USDT payment is confirmed after 15 confirmations on BNB Smart Chain.",
   "dest.seoTitleShort": "{country} eSIM from {price}",
   "dest.faqBestQ": "What is the best eSIM for {country}?",
   "dest.faqBestA": "There is no single best plan; it depends on your trip. At ESIMPROVE, the cheapest {country} plan for 7 days or more is {week}, the cheapest for 30 days or more is {month}, and the lowest price per GB is {value}.",
@@ -860,9 +860,9 @@ export const en = {
   "checkout.cardFieldsTitle":
     "Card details",
   "checkout.cardFieldsComingSoon":
-    "Coming soon",
+    "Temporarily unavailable",
   "checkout.cardFieldsComingSoonBody":
-    "Card payments are being connected through Whop and are not available yet. You can pay now with crypto (USDT BEP-20).",
+    "Card payment is temporarily unavailable. Try again later, or pay with USDT (BEP-20).",
   "checkout.cardFieldsHostedBody":
     "After you continue, Whop's secure payment form opens in the next step on this site. ESIMPROVE never sees or stores your card number.",
   "checkout.cardNameLabel":
@@ -874,7 +874,7 @@ export const en = {
   "checkout.cardCvcLabel":
     "Security code (CVC)",
   "checkout.cardUnavailableSubmit":
-    "Card payments coming soon",
+    "Card payment temporarily unavailable",
   "checkout.cardFieldsNote":
     "Card number, expiry, and security code fields are not collected in this preview.",
   "checkout.cryptoPreviewTitle": "USDT (BEP-20) payment details",

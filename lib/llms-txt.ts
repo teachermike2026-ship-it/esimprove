@@ -13,7 +13,6 @@ import { guides } from "@/lib/guides";
 import { EDITORIAL_ARTICLES, EDITORIAL_CATEGORIES, plainInline } from "@/lib/editorial";
 import { formatData, formatMoney } from "@/lib/money";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
-import { isWhopCheckoutConfigured } from "@/lib/integrations/payment/whop";
 import { TRUSTPILOT_REVIEW_URL } from "@/lib/trustpilot";
 
 function money(minor: number, currency = "USD"): string {
@@ -49,9 +48,7 @@ function header(base: string, planCount: number, destinationCount: number, fromP
     "- Prices are in US dollars. ESIMPROVE adds no fees later. For card payments, sales tax or VAT that applies in the buyer's country may be added and is shown before paying.",
     "- Plans are data only unless a plan page says otherwise: no phone number, calls or SMS, and no emergency calls.",
     "- The device must support eSIM and be carrier-unlocked. Device compatibility guide: " + `${base}/compatibility`,
-    isWhopCheckoutConfigured()
-      ? "- Payment: card, Apple Pay or Google Pay (where the device supports them), or USDT (BEP-20) on BNB Smart Chain at 1 USDT = 1 USD. A USDT order counts as paid after 15 block confirmations."
-      : "- Payment: USDT (BEP-20) on BNB Smart Chain at 1 USDT = 1 USD; an order is paid after 15 block confirmations. Card payment is shown as coming soon until enabled.",
+    "- Payment methods: card and crypto. Card payments include Apple Pay and Google Pay where the device supports them. Crypto means USDT (BEP-20) on BNB Smart Chain at 1 USDT = 1 USD; a USDT order counts as paid after 15 block confirmations.",
     "- WhatsApp: a travel eSIM does not change the WhatsApp number; the usual SIM can stay in the phone. Some apps are restricted in mainland China.",
     "- Refunds: full refund before the eSIM is installed or activated; see the refund policy for faults and withdrawal rights.",
     "- Each plan page states the countries, data, validity, networks, when validity starts and the activation deadline.",
@@ -151,7 +148,7 @@ export async function getLlmsBody(db: Database, kind: "short" | "full", base: st
   cachedLlmsBody ??= unstable_cache(
     async (k: "short" | "full", b: string) =>
       k === "full" ? buildLlmsFullTxt(await getDb(), b) : buildLlmsTxt(await getDb(), b),
-    ["llms-txt-v2"],
+    ["llms-txt-v3"],
     { tags: [CATALOG_CACHE_TAG], revalidate: 6 * 60 * 60 },
   );
   try {

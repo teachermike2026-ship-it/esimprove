@@ -245,7 +245,7 @@ export const publicMessages = {
   "dest.faqValidityAMixed": "Depende del plan: algunos empiezan al instalar la eSIM y otros con la primera conexión a una red. La página de cada plan indica qué regla se aplica.",
   "dest.faqActivationWindow": "Los planes sin usar deben activarse en los {days} días siguientes a la compra.",
   "dest.faqDeliveryQ": "¿Cuánto tarda en llegar mi eSIM de {country}?",
-  "dest.faqDeliveryA": "Una vez confirmado el pago, la eSIM suele estar lista en la página de su pedido en pocos minutos, con un código QR y los datos de instalación manual. Los pagos con USDT se confirman tras 15 confirmaciones en BNB Smart Chain.",
+  "dest.faqDeliveryA": "Puede pagar con tarjeta, Apple Pay, Google Pay o USDT (cripto). Una vez confirmado el pago, la eSIM suele estar lista en la página de su pedido en pocos minutos, con un código QR y los datos de instalación manual. Un pago con USDT se confirma tras 15 confirmaciones en BNB Smart Chain.",
   "dest.seoTitleShort": "eSIM {country} desde {price}",
   "dest.faqBestQ": "¿Cuál es la mejor eSIM para {country}?",
   "dest.faqBestA": "No hay un único plan mejor: depende de su viaje. En ESIMPROVE, el plan más barato de {country} para 7 días o más es {week}, el más barato para 30 días o más es {month}, y el precio por GB más bajo es {value}.",

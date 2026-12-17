@@ -7,7 +7,7 @@ import { fitTitle, MAX_TITLE_LENGTH, topCountryHeading, topCountrySeo } from "@/
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { locales } from "@/lib/i18n/config";
 import { legalDoc } from "@/lib/legal-content";
-import { buildLlmsTxt } from "@/lib/llms-txt";
+import { buildLlmsFullTxt, buildLlmsTxt } from "@/lib/llms-txt";
 import { buildContentSecurityPolicy } from "@/lib/security-headers";
 import { englishUrls, submitAfterDeploy } from "@/netlify/functions/indexnow-after-deploy";
 import type { DatabaseHandle } from "@/lib/db/client";
@@ -62,15 +62,26 @@ describe("llms.txt payment facts", () => {
   }, 180_000);
   afterAll(async () => handle.close());
 
-  it("says cards are accepted only when they are", async () => {
-    vi.stubEnv("WHOP_SANDBOX", "false");
-    vi.stubEnv("WHOP_API_KEY", "synthetic-key");
-    const on = await buildLlmsTxt(handle.db, "https://esimprove.com");
-    expect(on).toContain("Payment: card, Apple Pay or Google Pay");
-    expect(on).not.toContain("coming soon");
-    expect(on).toContain("https://www.trustpilot.com/review/esimprove.com");
+  it("lists card and crypto, whatever the payment settings are", async () => {
     vi.stubEnv("WHOP_API_KEY", "");
-    expect(await buildLlmsTxt(handle.db, "https://esimprove.com")).toContain("coming soon until enabled");
+    for (const text of [
+      await buildLlmsTxt(handle.db, "https://esimprove.com"),
+      await buildLlmsFullTxt(handle.db, "https://esimprove.com"),
+    ]) {
+      expect(text).toContain("- Payment methods: card and crypto.");
+      expect(text).toContain("Apple Pay and Google Pay");
+      expect(text).not.toMatch(/coming soon/i);
+      expect(text).toContain("https://www.trustpilot.com/review/esimprove.com");
+    }
+  });
+
+  it("never mentions USDT without cards in the country page answers, or cards as not available yet", () => {
+    for (const locale of locales) {
+      const words = dictionaries[locale] as Record<string, string>;
+      expect(words["dest.faqDeliveryA"], locale).toContain("Apple Pay");
+      expect(words["dest.faqDeliveryA"], locale).toContain("USDT");
+    }
+    expect(JSON.stringify(dictionaries.en)).not.toMatch(/card payments? (is|are|coming)[^"]*(soon|not available yet)/i);
   });
 });
 

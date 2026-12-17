@@ -245,7 +245,7 @@ export const publicMessages = {
   "dest.faqValidityAMixed": "يتوقف ذلك على الباقة: بعضها يبدأ عند التثبيت وبعضها عند أول اتصال بالشبكة، وتذكر صفحة كل باقة القاعدة المطبّقة.",
   "dest.faqActivationWindow": "يجب تفعيل الباقة غير المستخدمة خلال {days} يومًا من الشراء.",
   "dest.faqDeliveryQ": "متى أحصل على eSIM {country}؟",
-  "dest.faqDeliveryA": "بعد تأكيد الدفع، تكون الـeSIM جاهزة عادةً في صفحة طلبك خلال دقائق، مع رمز QR وبيانات التثبيت اليدوي. وتُؤكَّد مدفوعات USDT بعد 15 تأكيدًا على BNB Smart Chain.",
+  "dest.faqDeliveryA": "يمكنك الدفع بالبطاقة أو Apple Pay أو Google Pay أو USDT (عملة رقمية). بعد تأكيد الدفع، تكون الـeSIM جاهزة عادةً في صفحة طلبك خلال دقائق، مع رمز QR وبيانات التثبيت اليدوي. ويُؤكَّد الدفع عبر USDT بعد 15 تأكيدًا على BNB Smart Chain.",
   "dest.seoTitleShort": "eSIM {country} من {price}",
   "dest.faqBestQ": "ما أفضل eSIM لـ{country}؟",
   "dest.faqBestA": "لا توجد باقة واحدة هي الأفضل؛ فالأمر يعتمد على رحلتك. في ESIMPROVE، أرخص باقة لـ{country} لمدة 7 أيام أو أكثر هي {week}، وأرخص باقة لمدة 30 يومًا أو أكثر هي {month}، وأقل سعر لكل غيغابايت هو {value}.",

@@ -245,7 +245,7 @@ export const publicMessages = {
   "dest.faqValidityAMixed": "Cela dépend du forfait : certains commencent à l'installation, d'autres à la première connexion à un réseau. Chaque page de forfait précise la règle applicable.",
   "dest.faqActivationWindow": "Un forfait non utilisé doit être activé dans les {days} jours suivant l'achat.",
   "dest.faqDeliveryQ": "En combien de temps reçoit-on son eSIM {country} ?",
-  "dest.faqDeliveryA": "Une fois le paiement confirmé, l'eSIM est généralement prête sur votre page de commande en quelques minutes, avec un code QR et les informations d'installation manuelle. Les paiements en USDT sont confirmés après 15 confirmations sur BNB Smart Chain.",
+  "dest.faqDeliveryA": "Vous pouvez payer par carte, Apple Pay, Google Pay ou USDT (crypto). Une fois le paiement confirmé, l'eSIM est généralement prête sur votre page de commande en quelques minutes, avec un code QR et les informations d'installation manuelle. Un paiement en USDT est confirmé après 15 confirmations sur BNB Smart Chain.",
   "dest.seoTitleShort": "eSIM {country} dès {price}",
   "dest.faqBestQ": "Quelle est la meilleure eSIM pour {country} ?",
   "dest.faqBestA": "Il n'y a pas un seul meilleur forfait : tout dépend de votre voyage. Chez ESIMPROVE, le forfait {country} le moins cher pour 7 jours ou plus est {week}, le moins cher pour 30 jours ou plus est {month}, et le prix par Go le plus bas est {value}.",
