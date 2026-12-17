@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { ArticleArt } from "@/components/blog/article-art";
 import { editorialCategoryName, getEditorialArticle } from "@/lib/editorial";
+import { getTravelGuide } from "@/lib/travel-guides";
 
 /**
  * 1200×630 PNG for Open Graph / social cards and Article structured data.
@@ -9,7 +10,7 @@ import { editorialCategoryName, getEditorialArticle } from "@/lib/editorial";
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = getEditorialArticle(slug);
+  const article = getEditorialArticle(slug) ?? getTravelGuide(slug);
   if (!article) return new Response("Not found", { status: 404 });
 
   return new ImageResponse(

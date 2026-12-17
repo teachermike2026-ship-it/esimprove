@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db/client";
 import { getCategoryBySlug } from "@/lib/blog";
-import { listBlogCards, listBlogCategories, paginate } from "@/lib/blog-public";
+import { paginate } from "@/lib/blog-public";
+import { listAllBlogCards, listAllBlogCategories } from "@/lib/travel-guides/listing";
 import { MIN_INDEXABLE_CATEGORY_ARTICLES, getEditorialCategory } from "@/lib/editorial";
 import { blogMetadata, blogUrl } from "@/lib/blog-seo";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
@@ -34,7 +35,7 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   if (!category) {
     return { title: t("blog.categoryNotFound"), robots: { index: false, follow: false } };
   }
-  const cards = await listBlogCards(await getDb(), { categorySlug: category.slug });
+  const cards = await listAllBlogCards(await getDb(), { categorySlug: category.slug });
   const { pageCount } = paginate(cards, 1);
   return blogMetadata({
     // Thin topic pages (a single article) stay `noindex, follow` until the topic grows.
@@ -53,7 +54,7 @@ export default async function BlogCategoryPage({ params, searchParams }: { param
   const category = await resolveCategory(slug);
   if (!category) notFound();
   const db = await getDb();
-  const [cards, categories] = await Promise.all([listBlogCards(db, { categorySlug: slug }), listBlogCategories(db)]);
+  const [cards, categories] = await Promise.all([listAllBlogCards(db, { categorySlug: slug }), listAllBlogCategories(db)]);
   const pageData = paginate(cards, page);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const dateFormat = new Intl.DateTimeFormat(localeIntl(locale), { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });

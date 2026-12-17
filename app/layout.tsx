@@ -12,6 +12,7 @@ import "./android-app-simple.css";
 import "./android-app-play-list.css";
 import "./destination-search.css";
 import "./trustpilot.css";
+import "./travel-guides.css";
 import "./header-controls.css";
 import "./dark-mode.generated.css";
 import "./dark-mode.css";

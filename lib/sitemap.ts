@@ -15,6 +15,7 @@ import { siteUrl } from "@/lib/config";
 import { absoluteLocalizedUrl, languageAlternates } from "@/lib/i18n/config";
 import { guides } from "@/lib/guides";
 import { EDITORIAL_ARTICLES, EDITORIAL_CATEGORIES, MIN_INDEXABLE_CATEGORY_ARTICLES } from "@/lib/editorial";
+import { TRAVEL_GUIDES } from "@/lib/travel-guides";
 
 /** Blog content is English-only: no hreflang alternates (see lib/blog-seo.ts). */
 function isBlogPath(path: string): boolean {
@@ -98,7 +99,7 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
   const latestEditorialUpdate = new Date(
     `${EDITORIAL_ARTICLES.map((article) => article.updatedAt).sort().at(-1)}T00:00:00Z`,
   );
-  const editorialSlugs = new Set(EDITORIAL_ARTICLES.map((article) => article.slug));
+  const editorialSlugs = new Set([...EDITORIAL_ARTICLES, ...TRAVEL_GUIDES].map((article) => article.slug));
   const editorialCategorySlugs = new Set(EDITORIAL_CATEGORIES.map((category) => category.slug));
 
   const [publishedArticles, categoriesWithArticles, tagsWithArticles, planUpdates] = await Promise.all([
@@ -208,7 +209,7 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...EDITORIAL_ARTICLES.map((article) => ({
+    ...[...TRAVEL_GUIDES, ...EDITORIAL_ARTICLES].map((article) => ({
       url: `${base}/blog/${article.slug}`,
       lastModified: new Date(`${article.updatedAt}T00:00:00Z`),
       changeFrequency: "monthly" as const,

@@ -18,6 +18,7 @@ import {
   sanitizeBlogHtml,
 } from "@/lib/sanitize";
 import { isEditorialSlug } from "@/lib/editorial";
+import { isTravelGuideSlug } from "@/lib/travel-guides";
 
 export type BlogActionState = {
   ok?: boolean;
@@ -80,7 +81,7 @@ export async function saveArticleAction(
   if (!slug || !isValidSlug(slug)) {
     return { error: "Slug is required and may only contain lowercase letters, numbers, and hyphens." };
   }
-  if (isEditorialSlug(slug)) {
+  if (isEditorialSlug(slug) || isTravelGuideSlug(slug)) {
     return { error: `The slug "${slug}" is used by a built-in editorial article. Choose another slug.` };
   }
   if (!bodyHtml.trim()) return { error: "Article content is required." };

@@ -10,6 +10,8 @@ import { getI18n } from "@/lib/i18n/server";
 import { localeIntl, locales, localeDescriptors } from "@/lib/i18n/config";
 import { getEditorialArticle } from "@/lib/editorial";
 import { editorialArticleMetadata, EditorialArticlePage } from "@/components/blog/editorial-article-page";
+import { getTravelGuide } from "@/lib/travel-guides";
+import { travelGuideMetadata, TravelGuidePage } from "@/components/blog/travel-guide-page";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +27,8 @@ export async function generateMetadata({
   const { slug } = await params;
   const editorial = getEditorialArticle(slug);
   if (editorial) return editorialArticleMetadata(editorial);
+  const guide = getTravelGuide(slug);
+  if (guide) return travelGuideMetadata(guide);
   const db = await getDb();
   const article = await getPublishedArticleBySlug(db, slug);
   if (!article) notFound();
@@ -93,6 +97,8 @@ export default async function BlogArticlePage({
   const { slug } = await params;
   const editorial = getEditorialArticle(slug);
   if (editorial) return <EditorialArticlePage article={editorial} />;
+  const guide = getTravelGuide(slug);
+  if (guide) return <TravelGuidePage guide={guide} />;
   const db = await getDb();
   const [article, settings] = await Promise.all([
     getPublishedArticleBySlug(db, slug),

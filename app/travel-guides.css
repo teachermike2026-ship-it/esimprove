@@ -1,0 +1,16 @@
+/* Travel guides (components/blog/travel-guide-page.tsx): the short answer under each question, and the shop buttons. */
+.blog-editorial-body > .blog-direct-answer {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.blog-guide-shop {
+  margin: 1.6em 0;
+}
+
+.blog-editorial-body .blog-guide-shop .es-button,
+.blog-editorial-body .blog-answer-shop .es-button,
+.blog-editorial-body .blog-cta .es-button {
+  color: #fff;
+  text-decoration: none;
+}

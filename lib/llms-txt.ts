@@ -11,6 +11,7 @@ import { CATALOG_CACHE_TAG, getAllPublishedPlansUncached, getDestinations, type 
 import { destinationFacts } from "@/lib/destination-facts";
 import { guides } from "@/lib/guides";
 import { EDITORIAL_ARTICLES, EDITORIAL_CATEGORIES, plainInline } from "@/lib/editorial";
+import { TRAVEL_GUIDES } from "@/lib/travel-guides";
 import { formatData, formatMoney } from "@/lib/money";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
 import { TRUSTPILOT_REVIEW_URL } from "@/lib/trustpilot";
@@ -85,7 +86,7 @@ export async function buildLlmsTxt(db: Database, base: string): Promise<string> 
     if (!EDITORIAL_ARTICLES.some((article) => article.category === category.slug)) continue;
     lines.push(`- [${category.name}](${base}/blog/category/${category.slug}): ${category.description}`);
   }
-  for (const article of EDITORIAL_ARTICLES) {
+  for (const article of [...TRAVEL_GUIDES, ...EDITORIAL_ARTICLES]) {
     lines.push(`- [${article.title}](${base}/blog/${article.slug}): ${article.description}`);
   }
   lines.push("");
@@ -108,9 +109,9 @@ export async function buildLlmsFullTxt(db: Database, base: string): Promise<stri
   const lines = header(base, planCount, rows.length, fromPrice);
   lines.push("## Travel guides (blog)");
   lines.push("");
-  lines.push("Short answers from each ESIMPROVE guide. Prices are not repeated here; destination pages and the list below carry live prices.");
+  lines.push("Short answers from each ESIMPROVE guide. Any price in these answers was checked on 17 December 2026; destination pages and the list below carry live prices.");
   lines.push("");
-  for (const article of EDITORIAL_ARTICLES) {
+  for (const article of [...EDITORIAL_ARTICLES, ...TRAVEL_GUIDES]) {
     lines.push(`### [${article.title}](${base}/blog/${article.slug})`);
     lines.push(plainInline(article.quickAnswer));
     for (const item of article.faq) lines.push(`- Q: ${item.q} A: ${plainInline(item.a)}`);
@@ -148,7 +149,7 @@ export async function getLlmsBody(db: Database, kind: "short" | "full", base: st
   cachedLlmsBody ??= unstable_cache(
     async (k: "short" | "full", b: string) =>
       k === "full" ? buildLlmsFullTxt(await getDb(), b) : buildLlmsTxt(await getDb(), b),
-    ["llms-txt-v3"],
+    ["llms-txt-v4"],
     { tags: [CATALOG_CACHE_TAG], revalidate: 6 * 60 * 60 },
   );
   try {

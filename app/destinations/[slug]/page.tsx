@@ -16,6 +16,7 @@ import { DestinationCard } from "@/components/destination-card";
 import { DestinationFlag } from "@/components/country-flag";
 import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForDestination } from "@/lib/editorial";
+import { travelGuideForDestination } from "@/lib/travel-guides";
 import { formatData, formatMoney } from "@/lib/money";
 import { siteUrl } from "@/lib/config";
 import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
@@ -111,7 +112,7 @@ export default async function DestinationPage({
     locale === "en"
       ? row.destination.description
       : t("catalog.destinationDescription", { country });
-  const guide = editorialForDestination(row.destination.slug);
+  const guide = editorialForDestination(row.destination.slug) ?? travelGuideForDestination(row.destination.slug);
   const money = (minor: number) => formatMoney(minor, facts?.currency ?? "USD");
   const dayCount = (count: number) => (count === 1 ? t("dest.oneDay") : t("dest.daysSingle", { days: count }));
   const days = (min: number, max: number) => (min === max ? dayCount(min) : t("dest.daysRange", { min, max }));

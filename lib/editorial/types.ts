@@ -40,7 +40,13 @@ export type ArtTheme =
   | "data"
   | "compare"
   | "install"
-  | "whatsapp";
+  | "whatsapp"
+  | "umrah"
+  | "dubai"
+  | "morocco"
+  | "china"
+  | "egypt"
+  | "bali";
 
 export interface ArticleFaq {
   q: string;

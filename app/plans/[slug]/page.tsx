@@ -11,6 +11,7 @@ import { formatData, formatMoney, isUnlimitedData } from "@/lib/money";
 import { siteUrl } from "@/lib/config";
 import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForDestination, editorialForRegion } from "@/lib/editorial";
+import { travelGuideForDestination } from "@/lib/travel-guides";
 import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
@@ -239,7 +240,10 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
         ])
       ).ok;
   // Pass readers (and link equity) from the plan to its in-depth travel guide.
-  const guide = editorialForDestination(plan.destinationSlug) ?? editorialForRegion(plan.regionSlug);
+  const guide =
+    editorialForDestination(plan.destinationSlug) ??
+    travelGuideForDestination(plan.destinationSlug) ??
+    editorialForRegion(plan.regionSlug);
   const planUrl = absoluteLocalizedUrl(`/plans/${plan.slug}`, locale, siteUrl);
   const ogImageUrl = `${siteUrl}/og/plan/${plan.slug}`;
   const productJsonLd = {
