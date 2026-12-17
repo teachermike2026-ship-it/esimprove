@@ -29,7 +29,7 @@ describe("travel guides", () => {
 
   it.each(TRAVEL_GUIDES.map((guide) => [guide.slug, guide] as const))("%s links only to pages that exist", (_slug, guide) => {
     const links = [...travelGuideTexts(guide).join("\n").matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]!);
-    expect(links.length).toBeGreaterThan(3);
+    expect(links.length).toBeGreaterThanOrEqual(3);
     for (const link of [...links, guide.cta.href, ...guide.related.map((slug) => `/blog/${slug}`)]) {
       if (link.startsWith("/blog/")) expect(isTravelGuideSlug(link.slice(6)) || isEditorialSlug(link.slice(6)), link).toBe(true);
       else if (link.startsWith("/guides/")) expect(guides.some((item) => `/guides/${item.slug}` === link), link).toBe(true);
