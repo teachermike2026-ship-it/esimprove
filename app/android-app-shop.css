@@ -1,0 +1,705 @@
+/*
+ * Android app only: the Shop screen and its plan sheet (components/app-shop/).
+ * In app tabs (html[data-android-app="1"]) the Shop replaces the website home;
+ * [data-app-only="block"][hidden] in app/android-app-simple.css shows it. On
+ * the website it keeps its `hidden` attribute and nothing here applies.
+ */
+html[data-android-app="1"] .es-home {
+  display: none !important;
+}
+
+.es-shop,
+.es-sheet {
+  --shop-blue: #1d63ed;
+  --shop-link: #1d63ed;
+  --shop-ink: #11182c;
+  --shop-soft: #56627a;
+  --shop-line: #e1e8f2;
+  --shop-surface: #fff;
+  --shop-tint: #edf3ff;
+  --shop-grow: 0.5s;
+  --sheet-slide: 0.32s;
+}
+
+html[data-theme="dark"] .es-shop,
+html[data-theme="dark"] .es-sheet {
+  --shop-link: #8ab4ff;
+  --shop-ink: #e8ecf4;
+  --shop-soft: #a9b5cb;
+  --shop-line: #2a3650;
+  --shop-surface: #151d2d;
+  --shop-tint: #1a2947;
+}
+
+.es-shop {
+  width: min(100% - 32px, 560px);
+  margin-inline: auto;
+  padding: 24px 0;
+  color: var(--shop-ink);
+  /* The screen moves itself while cards open and close (app-shop.tsx). */
+  overflow-anchor: none;
+}
+
+.es-shop button,
+.es-sheet button {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.es-shop :focus-visible,
+.es-sheet :focus-visible {
+  outline: 3px solid var(--shop-link);
+  outline-offset: 2px;
+}
+
+.es-shop-card-head:focus-visible {
+  outline-offset: -3px;
+}
+
+.es-shop-title {
+  margin: 0 0 16px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+[dir="rtl"] .es-shop-title {
+  letter-spacing: 0;
+}
+
+/* Search box */
+.es-shop-search {
+  position: relative;
+  margin: 0 0 14px;
+}
+
+.es-shop-search > svg {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-start: 16px;
+  width: 22px;
+  height: 22px;
+  color: var(--shop-soft);
+  pointer-events: none;
+}
+
+.es-shop-search input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 54px;
+  padding-block: 0;
+  padding-inline: 50px;
+  border: 1.5px solid var(--shop-line);
+  border-radius: 16px;
+  background: var(--shop-surface);
+  color: var(--shop-ink);
+  font: inherit;
+  font-size: 1.05rem;
+}
+
+.es-shop-search input::placeholder {
+  color: var(--shop-soft);
+  opacity: 1;
+}
+
+.es-shop-search input:focus {
+  border-color: var(--shop-link);
+  outline: 2px solid var(--shop-link);
+  outline-offset: 0;
+}
+
+.es-shop-clear {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--shop-soft);
+}
+
+.es-shop-clear svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Countries / Regions / Global */
+.es-shop-scopes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--shop-tint);
+}
+
+.es-shop-scopes button {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--shop-soft);
+  font-size: 0.95rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+.es-shop-scopes button[aria-pressed="true"] {
+  background: var(--shop-surface);
+  box-shadow: 0 1px 4px rgba(17, 24, 44, 0.14);
+  color: var(--shop-link);
+}
+
+/* Cards */
+.es-shop-list,
+.es-shop-tags,
+.es-shop-plans,
+.es-sheet-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-shop-list {
+  display: grid;
+  gap: 10px;
+}
+
+.es-shop-card {
+  min-width: 0;
+  /* Countries far down the list are not drawn until they come near the screen. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 74px;
+  border: 1px solid var(--shop-line);
+  border-radius: 18px;
+  background: var(--shop-surface);
+  transition: border-color var(--shop-grow) ease-out, box-shadow var(--shop-grow) ease-out;
+}
+
+.es-shop-card[data-open] {
+  border-color: var(--shop-link);
+  box-shadow: 0 10px 28px rgba(17, 24, 44, 0.12);
+}
+
+.es-shop-card-title {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.es-shop-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.es-shop-card-text {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.es-shop-card-name {
+  overflow-wrap: anywhere;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.es-shop-card-meta {
+  grid-column: 1 / -1;
+  color: var(--shop-soft);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.es-shop-card-price {
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.es-shop-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--shop-tint);
+  color: var(--shop-link);
+  transition: transform var(--shop-grow) ease-out, background-color var(--shop-grow) ease-out, color var(--shop-grow) ease-out;
+}
+
+.es-shop-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* A quarter turn, so the arrow points down at the plans (the icon itself is mirrored in Arabic). */
+.es-shop-card[data-open] .es-shop-arrow {
+  background: var(--shop-blue);
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+[dir="rtl"] .es-shop-card[data-open] .es-shop-arrow {
+  transform: rotate(-90deg);
+}
+
+/* Round flags */
+.es-shop-flag {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.es-shop-flag .es-flag {
+  display: block;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(17, 24, 44, 0.12);
+}
+
+.es-shop-flag .es-flag img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.es-shop-flag-pair .es-flag {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 0 0 2px var(--shop-surface);
+}
+
+.es-shop-flag-pair .es-flag:first-child {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.es-shop-flag-pair .es-flag:last-child {
+  inset-block-end: 0;
+  inset-inline-end: 0;
+}
+
+.es-shop-flag-globe {
+  border-radius: 50%;
+  background: var(--shop-tint);
+  color: var(--shop-link);
+}
+
+.es-shop-flag-globe svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* The part that opens in place */
+.es-shop-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--shop-grow) ease-out;
+}
+
+.es-shop-card[data-open] .es-shop-panel {
+  grid-template-rows: 1fr;
+}
+
+.es-shop-panel-clip {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.es-shop-panel-body {
+  padding: 2px 12px 8px;
+}
+
+.es-shop-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.es-shop-tags li {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--shop-tint);
+  color: var(--shop-link);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.es-shop-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+.es-shop-plans > li {
+  display: grid;
+  min-width: 0;
+  animation: es-shop-rise 0.36s ease-out both;
+  animation-delay: calc(0.12s + var(--i, 0) * 0.07s);
+}
+
+@keyframes es-shop-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.es-shop-plan {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-height: 92px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--shop-line);
+  border-radius: 14px;
+  background: var(--shop-surface);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.es-shop-plan:has(.es-shop-badge) {
+  border-color: var(--shop-link);
+}
+
+.es-shop-plan:active {
+  background: var(--shop-tint);
+}
+
+.es-shop-badge {
+  position: absolute;
+  inset-block-start: -10px;
+  inset-inline-end: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--shop-blue);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.es-shop-plan-data {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.es-shop-plan-days {
+  color: var(--shop-soft);
+  font-size: 0.88rem;
+}
+
+.es-shop-plan-price {
+  margin-top: 6px;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.es-shop-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-top: 6px;
+  color: var(--shop-link);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.es-shop-all svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Loading, no match, error */
+.es-shop-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.es-shop-skeleton i {
+  height: 72px;
+  border-radius: 18px;
+  background: var(--shop-tint);
+  animation: es-shop-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes es-shop-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+.es-shop-note {
+  margin: 0;
+  padding: 24px 8px;
+  color: var(--shop-soft);
+  text-align: center;
+}
+
+.es-shop-note p {
+  margin: 0 0 14px;
+}
+
+.es-shop-retry {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--shop-blue);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Plan sheet */
+.es-sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--shop-ink);
+}
+
+.es-sheet[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.es-sheet::backdrop {
+  background: rgba(8, 13, 28, 0.62);
+  animation: es-sheet-fade 0.32s ease-out;
+}
+
+.es-sheet[data-leaving]::backdrop {
+  opacity: 0;
+  transition: opacity 0.32s ease-out;
+}
+
+.es-sheet-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  max-height: 92%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  background: var(--shop-surface);
+  animation: es-sheet-rise var(--sheet-slide) ease-out;
+  transition: transform var(--sheet-slide) ease-out;
+}
+
+.es-sheet-panel[data-dragging] {
+  transition: none;
+  user-select: none;
+}
+
+.es-sheet[data-leaving] .es-sheet-panel {
+  transform: translateY(100%) !important;
+}
+
+@keyframes es-sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes es-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The finger moves the sheet here, not the page. */
+.es-sheet-top {
+  touch-action: none;
+  cursor: grab;
+}
+
+.es-sheet-grip {
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin-inline: auto;
+  border-radius: 3px;
+  background: var(--shop-line);
+  translate: 0 10px;
+}
+
+.es-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0 16px;
+}
+
+.es-sheet-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.es-sheet-data {
+  color: var(--shop-link);
+  white-space: nowrap;
+}
+
+.es-sheet-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-inline-end: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--shop-soft);
+  cursor: pointer;
+}
+
+.es-sheet-close svg {
+  width: 22px;
+  height: 22px;
+}
+
+.es-sheet-boxes {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.es-sheet-boxes > div {
+  padding: 12px 6px;
+  border-radius: 14px;
+  background: var(--shop-tint);
+  text-align: center;
+}
+
+.es-sheet-boxes dt {
+  color: var(--shop-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.es-sheet-boxes dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.es-sheet-checks {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.es-sheet-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.97rem;
+  line-height: 1.4;
+}
+
+.es-sheet-checks svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--es-green-ink, #237e38);
+}
+
+.es-sheet-buy .play-billing {
+  margin-top: 0 !important;
+}
+
+.es-sheet-buy .button {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 16px;
+  background: var(--shop-blue);
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.es-sheet-compat {
+  margin: 6px 0 0;
+  text-align: center;
+}
+
+.es-sheet-compat a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--shop-link);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .es-shop *,
+  .es-shop .es-shop-card,
+  .es-sheet::backdrop,
+  .es-sheet * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

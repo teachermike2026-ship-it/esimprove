@@ -1,8 +1,7 @@
 /**
- * Android app for first-time users: a simple home (one sentence, three steps,
- * "Where are you going?", Popular destinations, "Is my phone compatible?")
- * and a plan page that starts with the plan in plain words. App tabs only;
- * the website home and plan page are unchanged.
+ * Android app for first-time users: a plan page that starts with the plan in
+ * plain words, and the search box texts. App tabs only; the website is
+ * unchanged. The Shop screen has its own tests (tests/app-shop.test.tsx).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -22,7 +21,7 @@ const tFor = (locale: (typeof LOCALES)[number]) => createTranslator(getDictionar
 const strip = (text: string) => text.replace(/[⁦⁩]/g, "");
 
 const KEYS = [
-  "tagline", "stepsLabel", "step1", "step2Play", "step2", "step3", "searchTitle", "searchPlaceholder", "compatible",
+  "searchTitle", "searchPlaceholder", "compatible",
   "planLine", "planLineDaily", "planLineUnlimited", "day1", "day2", "daysFew", "daysMany",
 ].map((key) => `appSimple.${key}`);
 
@@ -34,14 +33,8 @@ describe("simple wording in four languages", () => {
     }
   });
 
-  it("says what the app is in one short sentence, and the three steps", () => {
+  it("asks where the traveller goes, and about the phone", () => {
     const en = getDictionary("en") as Record<string, string>;
-    expect(en["appSimple.tagline"]).toBe("Internet for your phone when you travel. No SIM card needed.");
-    expect([en["appSimple.step1"], en["appSimple.step2Play"], en["appSimple.step3"]]).toEqual([
-      "Choose your country",
-      "Pay with Google Play",
-      "Scan the QR code and go online",
-    ]);
     expect(en["appSimple.searchTitle"]).toBe("Where are you going?");
     expect(en["appSimple.compatible"]).toBe("Is my phone compatible?");
   });
@@ -106,34 +99,6 @@ describe("plan in plain words", () => {
   });
 });
 
-describe("app home wiring", () => {
-  const home = source("app/page.tsx");
-  const intro = source("components/home/app-simple-home.tsx");
-
-  it("shows the sentence and steps above the search box, and the phone check under Popular destinations", () => {
-    const introAt = home.indexOf("<AppSimpleIntro />");
-    const searchAt = home.indexOf('<DestinationSearch id="hero-search"');
-    const popularAt = home.indexOf("<AppPopularDestinations destinations={appPopular} />");
-    const compatAt = home.indexOf("<AppCompatibilityLink />");
-    expect(introAt).toBeGreaterThan(0);
-    expect(introAt).toBeLessThan(searchAt);
-    expect(searchAt).toBeLessThan(popularAt);
-    expect(popularAt).toBeLessThan(compatAt);
-  });
-
-  it("renders the app blocks hidden, so the website never shows them", () => {
-    expect(intro.match(/data-app-only="block" hidden/g)).toHaveLength(2);
-    expect(intro).toContain('href={href("/compatibility")}');
-    expect(intro).toContain('t("appSimple.searchTitle")');
-    expect(intro).toContain('role="heading" aria-level={1}');
-  });
-
-  it("says Google Play in step 2 only when the app sells through Google Play", () => {
-    expect(intro).toContain('<span data-app-billing-play="">{t("appSimple.step2Play")}</span>');
-    expect(intro).toContain('<span data-app-billing-other="">{t("appSimple.step2")}</span>');
-  });
-});
-
 describe("app-only CSS", () => {
   const css = source("app/android-app-simple.css");
   const layout = source("app/layout.tsx");
@@ -141,14 +106,6 @@ describe("app-only CSS", () => {
 
   it("is loaded by the root layout", () => {
     expect(layout).toContain('import "./android-app-simple.css";');
-  });
-
-  it("hides the website's hero texts, counts and every other home section only in app tabs", () => {
-    const hide = rules.find((rule) => rule.includes(".es-home > section:not(.es-hero)"))!;
-    expect(hide).toContain("display: none !important");
-    for (const part of [".es-home > section:not(.es-hero)", ".es-hero-badge", ".es-hero-title", ".es-hero-lead", ".es-hero-checks", ".es-hero-visual"]) {
-      expect(hide).toContain(`html[data-android-app="1"] ${part}`);
-    }
   });
 
   it("scopes every rule that hides, shows or resizes website parts to app tabs", () => {

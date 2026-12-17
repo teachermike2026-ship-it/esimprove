@@ -169,9 +169,8 @@ export const PLAY_CHECKOUT_PAGE_SOURCES = [
 
 /**
  * The Android app's home pages, which also get PLAY_CHECKOUT_PERMISSIONS_POLICY:
- * the "Popular destinations" list reads Google Play prices with
- * `getDetails()`, which Chrome refuses under `payment=()`. Nothing is bought
- * here; the policy only lets the page ask Google Play for prices. Our own
+ * the Shop reads Google Play prices with `getDetails()` and its plan sheet
+ * buys with `PaymentRequest`, which Chrome refuses under `payment=()`. Our own
  * origin only. Every other page keeps `payment=()`.
  */
 export const APP_HOME_PAGE_SOURCES = ["/", "/:locale(fr|es|ar)"] as const;

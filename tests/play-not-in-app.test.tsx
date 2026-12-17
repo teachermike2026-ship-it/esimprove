@@ -12,7 +12,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isInPlayCatalogue, playCatalogueProductIds } from "@/lib/play-billing/play-catalogue";
 import { playProductIdForSlug } from "@/lib/play-billing/products";
 
-const source = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
+const source = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8").replace(/\r\n/g, "\n");
 const LOCALES = ["en", "es", "fr", "ar"] as const;
 
 const render = (node: React.ReactNode, locale: (typeof LOCALES)[number] = "en") =>

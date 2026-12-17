@@ -1,5 +1,5 @@
 /**
- * The Android app home shows Google Play prices in "Popular destinations"
+ * The Android app home (the Shop) shows Google Play prices
  * (Digital Goods API `getDetails()`), which Chrome refuses under
  * `Permissions-Policy: payment=()`. The four home pages therefore get the
  * same `payment=(self)` policy as the plan pages: our own origin only, every
