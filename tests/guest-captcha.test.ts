@@ -2,6 +2,7 @@
  * Guest checkout CAPTCHA (Cloudflare Turnstile) and robot checks. Mocks only:
  * no database, no payment provider, no call to Cloudflare.
  */
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mock = vi.hoisted(() => ({ orders: 0, user: null as null | { id: string; email: string; name: string }, agent: "" }));
@@ -140,6 +141,12 @@ describe("guest checkout", () => {
 });
 
 describe("page rules and texts", () => {
+  it("hides the trap field without moving it off-screen (that scrolls Arabic pages sideways)", () => {
+    const rule = /\.honeypot \{([^}]*)\}/.exec(readFileSync("app/globals.css", "utf8"))?.[1] ?? "";
+    expect(rule).toContain("clip-path: inset(50%)");
+    expect(rule).not.toMatch(/left|right|inset-inline/);
+  });
+
   it("allows Cloudflare only when the CAPTCHA is on", () => {
     expect(buildContentSecurityPolicy({ nonce: "a" })).not.toContain(TURNSTILE_ORIGIN);
     const parts = buildContentSecurityPolicy({ nonce: "a", captcha: true }).split("; ").filter((part) => part.includes(TURNSTILE_ORIGIN));
