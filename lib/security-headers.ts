@@ -24,6 +24,7 @@
  */
 
 import { postHogCspOrigins } from "./observability/posthog-config";
+import { TRUSTPILOT_WIDGET_ORIGIN } from "./trustpilot";
 
 export interface ContentSecurityPolicyOptions {
   /** Fresh per-request nonce. A policy without a nonce blocks inline scripts. */
@@ -39,6 +40,8 @@ export interface ContentSecurityPolicyOptions {
    * payment page, never site-wide.
    */
   whopElements?: "sandbox" | "production";
+  /** Allow the Trustpilot review widget (script and iframe). Storefront pages, not the admin. */
+  trustpilot?: boolean;
 }
 
 /**
@@ -232,6 +235,7 @@ export function buildContentSecurityPolicy(
     scriptSources.push(...whop.script, ...WHOP_FIRST_PARTY_ORIGINS);
     connectSources.push(...whop.connect, ...WHOP_FIRST_PARTY_ORIGINS);
   }
+  if (options.trustpilot) scriptSources.push(TRUSTPILOT_WIDGET_ORIGIN);
   // The Android app's Google Play checkout: Chrome checks the payment method
   // identifier https://play.google.com/billing against connect-src before it
   // creates the PaymentRequest. Exact origin only, no wildcard.
@@ -243,6 +247,11 @@ export function buildContentSecurityPolicy(
 
   const mediaSources = ["'self'"];
   mediaSources.push(...(options.mediaHosts ?? configuredCspHosts("CSP_MEDIA_HOSTS")));
+
+  const frameSources = [
+    ...(whop ? [...whop.frame, ...WHOP_FIRST_PARTY_ORIGINS] : []),
+    ...(options.trustpilot ? [TRUSTPILOT_WIDGET_ORIGIN] : []),
+  ];
 
   const directives = [
     "default-src 'self'",
@@ -258,7 +267,7 @@ export function buildContentSecurityPolicy(
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    whop ? `frame-src ${[...whop.frame, ...WHOP_FIRST_PARTY_ORIGINS].join(" ")}` : "frame-src 'none'",
+    `frame-src ${frameSources.length > 0 ? frameSources.join(" ") : "'none'"}`,
     "manifest-src 'self'",
   ];
   if (options.upgradeInsecureRequests === true) {

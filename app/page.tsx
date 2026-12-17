@@ -43,6 +43,7 @@ import {
   HeadsetIcon,
 } from "@/components/icons";
 import { AppText } from "@/components/app-text";
+import { TrustpilotWidget } from "@/components/trustpilot";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -528,6 +529,8 @@ export default async function HomePage() {
               {t("home.reviews.policyLink")} <ArrowRight />
             </Link>
           </div>
+
+          <TrustpilotWidget className="es-trustpilot-home" />
 
           <ul className="es-review-principles">
             <li>

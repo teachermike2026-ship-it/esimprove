@@ -11,6 +11,7 @@ import "./android-app-home.css";
 import "./android-app-simple.css";
 import "./android-app-play-list.css";
 import "./destination-search.css";
+import "./trustpilot.css";
 import "./header-controls.css";
 import "./dark-mode.generated.css";
 import "./dark-mode.css";
@@ -19,6 +20,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
+import { TrustpilotScript } from "@/components/trustpilot";
 import { androidAppBootScript, androidPurchaseMode, playCheckoutCheckScript } from "@/lib/android-app";
 import { themeBootScript } from "@/lib/theme";
 import {
@@ -242,6 +244,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <AnalyticsTracker consentVersion={consentVersion} />
           <ConsentManager consentVersion={consentVersion} />
           <ServiceWorkerRegistrar />
+          {/* Website only: never loads in the Android app. */}
+          <TrustpilotScript />
         </I18nProvider>
       </body>
     </html>

@@ -9,6 +9,7 @@ import { OrderProgressTracker } from "@/components/order-progress-tracker";
 import { getOrderProgress } from "@/lib/order-progress";
 import { GuestAccessCard } from "@/components/guest-access-card";
 import { PaymentOutcomeTracker } from "@/components/payment-outcome-tracker";
+import { TrustpilotWidget } from "@/components/trustpilot";
 import { ArrowRight } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
@@ -105,6 +106,7 @@ export default async function CheckoutSuccessPage({
         <GuestAccessCard orderNumber={view.order.orderNumber} token={token} />
       ) : null}
       <OrderDetail view={view} accessToken={token} showActivation />
+      {paid ? <TrustpilotWidget className="es-trustpilot-order" /> : null}
       <div className="hero-actions section-tight">
         <Link
           className="button"

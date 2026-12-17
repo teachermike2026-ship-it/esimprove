@@ -31,6 +31,7 @@ function whopElementsFor(unlocalizedPath: string): "sandbox" | "production" | un
 function contentSecurityPolicy(nonce: string, unlocalizedPath = ""): string {
   return buildContentSecurityPolicy({
     whopElements: whopElementsFor(unlocalizedPath),
+    trustpilot: unlocalizedPath !== "/admin" && !unlocalizedPath.startsWith("/admin/"),
     nonce,
     development: process.env.NODE_ENV !== "production",
     upgradeInsecureRequests:
