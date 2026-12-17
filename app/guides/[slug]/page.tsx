@@ -35,7 +35,7 @@ export async function generateMetadata({
   return localizedMetadata({
     path: `/guides/${guide.slug}`,
     title: titleFor(guide.slug, guide.title, t),
-    description: guide.summary,
+    description: guide.metaDescription ?? guide.summary,
   });
 }
 

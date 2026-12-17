@@ -369,8 +369,7 @@ export const en = {
   "catalog.featureQr": "QR or manual activation",
   "catalog.featureInstall": "Install before travel",
   "catalog.metaDestinationsTitle": "Destinations",
-  "catalog.metaDestinationsDescription":
-    "Browse eSIM destinations and compare plans by region, validity, and price.",
+  "catalog.metaDestinationsDescription": "Browse travel eSIM destinations by country and region. Compare prepaid data plans by size, validity and price, then get your QR code online in minutes.",
   "catalog.destinationsEyebrow": "Destination catalogue",
   "catalog.destinationsTitle": "Destinations",
   "catalog.destinationsLead":
@@ -472,8 +471,7 @@ export const en = {
   "catalog.keepExploring": "Keep exploring",
   "catalog.moreIn": "More in {region}",
   "catalog.metaPlansTitle": "Travel eSIM plans",
-  "catalog.metaPlansDescription":
-    "Search and filter eSIM plans by destination, region, data, validity, and price.",
+  "catalog.metaPlansDescription": "Search and filter prepaid travel eSIM plans by destination, region, data, validity and price. Pick the plan that fits your trip and get a QR code online.",
   "catalog.plansEyebrow": "Plan catalogue",
   "catalog.plansTitle": "Compare eSIM plans",
   "catalog.plansLead":
@@ -1300,8 +1298,7 @@ export const en = {
   "about.contactCta": "Go to Contact",
 
   "contact.metaTitle": "Contact",
-  "contact.metaDescription":
-    "Contact ESIMPROVE for support, order questions, refunds, and privacy requests.",
+  "contact.metaDescription": "Contact ESIMPROVE for help with choosing or installing a travel eSIM, questions about an order, refunds and privacy requests. See how to reach support.",
   "contact.eyebrow": "Contact",
   "contact.title": "Let’s talk",
   "contact.titleGreen": "connectivity.",
@@ -1363,8 +1360,7 @@ export const en = {
   "contact.reference": "Reference: {reference}. Keep it for your records.",
 
   "guides.metaTitle": "eSIM install guides",
-  "guides.metaDescription":
-    "Provider-neutral guides for checking compatibility and installing an eSIM on iOS or Android.",
+  "guides.metaDescription": "Step-by-step eSIM guides for iPhone and Android: check that your phone is compatible, install a travel eSIM by QR code or manually, and fix common problems.",
   "guides.eyebrow": "Help centre",
   "guides.title": "Install guides",
   "guides.lead":
@@ -1592,7 +1588,7 @@ export const en = {
     "Administrative content is primarily operational. The public storefront and account portal are fully localized.",
 
   "regions.metaTitle": "Regional eSIM plans",
-  "regions.metaDescription": "Browse eSIM regions, destination counts, and starting prices.",
+  "regions.metaDescription": "Browse travel eSIM plans by region, from Europe and Asia to Africa and the Americas. See the destinations in each region and compare starting prices.",
   "regions.eyebrow": "Regional plans",
   "regions.title": "One region.",
   "regions.titleGreen": "More possibilities.",
@@ -1607,6 +1603,7 @@ export const en = {
   "regions.seePlans": "See plans",
   "regions.metaRegionTitle": "{region} eSIM plans",
   "regions.metaRegionDescription": "eSIM plans for {region} — browse destinations and compare data, validity, and price.",
+  "regions.searchRegionDescription": "{region} travel eSIM plans: browse the destinations covered, compare prepaid data by size, validity and price, and get your QR code online in minutes.",
   "regions.breadcrumbDestinations": "Destinations",
   "regions.regionEyebrow": "Region",
   "regions.chooseCountry": "Choose a country",
@@ -1627,7 +1624,7 @@ export const en = {
   "search.noResultsBody": "Try a country name, a region, or a data amount such as “5 GB”.",
   "search.browseAll": "Browse all plans",
   "compatibility.metaTitle": "Compatibility checker",
-  "compatibility.metaDescription": "A device compatibility guide for eSIM. Verify support with the manufacturer before buying.",
+  "compatibility.metaDescription": "Check whether your phone supports eSIM before you buy a travel plan. See how to find out on iPhone and Android, and confirm support with the manufacturer.",
   "compatibility.eyebrow": "Device check",
   "compatibility.title": "Is your phone eSIM-ready?",
   "compatibility.lead": "Use this checker as a starting point. The reliable answer comes from the device itself and the manufacturer’s documentation.",

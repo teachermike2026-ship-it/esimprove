@@ -1,7 +1,7 @@
 /** Arabic (ar) — public-facing pages. */
 export const publicMessages = {
   "home.metaTitle": "خطط eSIM للسفر لرحلتك القادمة · Esimprove",
-  "home.metaDescription": "قارن خطط eSIM للسفر حسب الوجهة. استكشف البيانات والصلاحيات والأسعار في متجر Esimprove.",
+  "home.metaDescription": "اشترِ باقات eSIM مسبقة الدفع للسفر حول العالم. قارن حجم البيانات والصلاحية والسعر، بدون شريحة بلاستيكية، واستلم رمز QR عبر الإنترنت خلال دقائق.",
   "home.hero.title3Accent": "eSIM",
   "home.hero.badge": "سافر متصلاً في كل مكان",
   "home.hero.benefitInstant": "تفعيل فوري",
@@ -188,7 +188,7 @@ export const publicMessages = {
   "catalog.featureQr": "تفعيل عبر QR أو يدوي",
   "catalog.featureInstall": "ثبّت قبل السفر",
   "catalog.metaDestinationsTitle": "الوجهات",
-  "catalog.metaDestinationsDescription": "تصفح وجهات eSIM وقارن الخطط حسب المنطقة والصلاحيات والسعر.",
+  "catalog.metaDestinationsDescription": "تصفح وجهات eSIM حسب الدولة والمنطقة. قارن باقات البيانات مسبقة الدفع حسب الحجم والصلاحية والسعر، واستلم رمز QR عبر الإنترنت خلال دقائق.",
   "catalog.destinationsEyebrow": "كتالوج الوجهات",
   "catalog.destinationsTitle": "الوجهات",
   "catalog.destinationsLead": "اختر دولة أو منطقة لعرض الخطط. تختلف التغطية والشبكة وشروط المزود حسب الخطة والمشغل؛ تظهر كل صفحة خطة التفاصيل المعنية.",
@@ -280,7 +280,7 @@ export const publicMessages = {
   "catalog.keepExploring": "مواصلة الاستكشاف",
   "catalog.moreIn": "المزيد في {region}",
   "catalog.metaPlansTitle": "خطط eSIM للسفر",
-  "catalog.metaPlansDescription": "ابحث وصفّف خطط eSIM حسب الوجهة والمنطقة والبيانات والصلاحيات والسعر.",
+  "catalog.metaPlansDescription": "ابحث في باقات eSIM للسفر وصفّها حسب الوجهة والمنطقة والبيانات والصلاحية والسعر. اختر الباقة المناسبة لرحلتك واستلم رمز QR عبر الإنترنت.",
   "catalog.plansEyebrow": "كتالوج الخطط",
   "catalog.plansTitle": "مقارنة خطط eSIM",
   "catalog.plansLead": "صفّف الكتالوج حسب الوجهة والبيانات والصلاحيات والسعر للعثور على الخطة المناسبة لرحلتك.",

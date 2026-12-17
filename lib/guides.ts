@@ -8,6 +8,8 @@ export interface Guide {
   slug: string;
   title: string;
   summary: string;
+  /** Longer text for search results, when the on-page summary is short. */
+  metaDescription?: string;
   readingTime: string;
   sections: GuideSection[];
 }
@@ -59,6 +61,8 @@ export const guides: Guide[] = [
     title: "Install an eSIM on iPhone",
     summary:
       "General iOS steps for adding an eSIM with a QR code or manual details. Exact labels vary by iOS version and region.",
+    metaDescription:
+      "How to add a travel eSIM to an iPhone with a QR code or manual details, step by step, and which line to use for data. Labels vary by iOS version and region.",
     readingTime: "3 min read",
     sections: [
       {
@@ -98,6 +102,8 @@ export const guides: Guide[] = [
     title: "Install an eSIM on Android",
     summary:
       "General Android steps for adding an eSIM. Menu names differ across Samsung, Google, Motorola, and other manufacturers.",
+    metaDescription:
+      "How to add a travel eSIM to an Android phone with a QR code or manual details, step by step. Menu names vary by phone brand and Android version.",
     readingTime: "3 min read",
     sections: [
       {
@@ -137,6 +143,8 @@ export const guides: Guide[] = [
     title: "QR code or manual activation?",
     summary:
       "Understand the two common eSIM activation paths and how to keep the activation details safe.",
+    metaDescription:
+      "Install a travel eSIM with a QR code or by typing the activation details yourself. Learn how both ways work and how to keep your activation details safe.",
     readingTime: "2 min read",
     sections: [
       {
@@ -170,6 +178,8 @@ export const guides: Guide[] = [
     title: "Troubleshooting an eSIM installation",
     summary:
       "A safe checklist for common installation problems.",
+    metaDescription:
+      "eSIM not installing or not connecting? Follow this checklist: device and carrier lock, activation details, mobile data line, coverage and when to ask support.",
     readingTime: "4 min read",
     sections: [
       {
