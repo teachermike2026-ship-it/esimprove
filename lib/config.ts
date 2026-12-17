@@ -332,6 +332,10 @@ export function liveEmailProblems(env: NodeJS.ProcessEnv = process.env): string[
   }
   if (!/@[^@\s>]+\.[^@\s>]+/.test(env.EMAIL_FROM?.trim() ?? "")) {
     problems.push("EMAIL_LIVE_ENABLED requires EMAIL_FROM (for example ESIMPROVE Support <support@esimprove.com>)");
+  } else if (/@resend\.dev(?:\s|>|$)/i.test(env.EMAIL_FROM?.trim() ?? "")) {
+    problems.push(
+      "EMAIL_FROM must use your verified domain (for example ESIMPROVE <hello@esimprove.com>), not onboarding@resend.dev",
+    );
   }
   return problems;
 }
