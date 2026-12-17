@@ -261,6 +261,14 @@ html[data-android-app="1"] .analytics-consent {
   margin-inline: auto;
 }
 
+.es-receipt h1 {
+  margin-bottom: 16px;
+}
+
+[dir="rtl"] .es-receipt .meta-list dd {
+  text-align: end;
+}
+
 .es-receipt-items {
   margin: 12px 0 0;
   padding: 0;

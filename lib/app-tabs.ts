@@ -28,7 +28,8 @@ export function activeAppTab(pathname: string | null, next?: string | null): App
     if (!under(target, ["/login", "/register"])) return activeAppTab(target);
   }
   if (under(path, HELP)) return "help";
-  if (under(path, ACCOUNT)) return "account";
+  // Receipts open from the Account tab.
+  if (under(path, ACCOUNT) || /^\/portal\/orders\/[^/]+\/receipt$/.test(path)) return "account";
   if (under(path, ESIMS)) return "esims";
   return "shop";
 }

@@ -11,6 +11,7 @@ import {
   emailEvents, esims, notifications, orderItems, orders, privacyRequests, rateLimitCounters, sessions, userConsents, userIdentities, users,
 } from "@/lib/db/schema";
 import { ANDROID_APP_VERSION } from "@/lib/android-app";
+import { activeAppTab } from "@/lib/app-tabs";
 import { createSession } from "@/lib/auth/session";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { locales } from "@/lib/i18n/config";
@@ -201,6 +202,11 @@ describe("Account screen", () => {
 
   it("shows the released app version", () => {
     expect(ANDROID_APP_VERSION).toBe(JSON.parse(source("android/twa-manifest.json")).appVersionName);
+  });
+
+  it("keeps Account highlighted on a receipt", () => {
+    expect(activeAppTab("/ar/portal/orders/ES-1/receipt")).toBe("account");
+    expect(activeAppTab("/ar/portal/orders/ES-1")).toBe("esims");
   });
 
   it("a receipt is only for the buyer of a paid order", () => {
