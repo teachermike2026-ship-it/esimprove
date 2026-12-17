@@ -6,6 +6,7 @@ import { runOutboxAndJobs } from "@/lib/fulfillment";
 import { recordAudit } from "@/lib/audit";
 import { publishDueScheduledArticles } from "@/lib/blog-schedule";
 import { cleanupAnalytics } from "@/lib/retention";
+import { runPlanAlerts } from "@/lib/plan-alerts";
 import { cleanupExpiredRateLimitCounters } from "@/lib/rate-limit";
 import { monitorCryptoPayments } from "@/lib/payments/crypto/payment-service";
 import { loadCryptoPaymentConfig } from "@/lib/payments/crypto/config";
@@ -80,6 +81,15 @@ export async function POST(request: NextRequest) {
         }
       }
     }
+    // "Data running low" and "plan ending soon" emails, only for customers who
+    // switched them on. At most once an hour, and never blocks the rest.
+    let planAlerts: Record<string, unknown> = { ran: false };
+    try {
+      planAlerts = { ...(await runPlanAlerts(db)) };
+    } catch (error) {
+      console.error("Plan alerts failed", error instanceof Error ? error.name : "unknown error");
+      planAlerts = { ran: false, error: "alerts_failed" };
+    }
     const scheduled = await publishDueScheduledArticles(db);
     // Retention is owned by data_retention_settings (see lib/retention.ts), not
     // by an environment variable that can drift from the reviewed policy.
@@ -137,6 +147,7 @@ export async function POST(request: NextRequest) {
         catalogSync,
         cryptoMonitor,
         playBilling,
+        planAlerts,
         outboxProcessed: result.outbox.processed,
         outboxFailed: result.outbox.failed,
         jobsProcessed: result.jobs.processed,

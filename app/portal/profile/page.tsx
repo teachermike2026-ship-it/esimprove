@@ -47,6 +47,8 @@ export default async function PortalProfilePage({
 
   return (
     <>
+      {/* The Android app shows its own Account screen (AppAccountMenu) instead. */}
+      <div data-web-only="">
       <nav aria-label="Breadcrumb">
         <ol className="breadcrumbs">
           <li>
@@ -65,6 +67,7 @@ export default async function PortalProfilePage({
         <span className={isVerified ? "badge" : "badge badge-warning"}>
           {isVerified ? t("profile.emailVerified") : t("profile.emailNotVerified")}
         </span>
+      </div>
       </div>
 
       {verification === "sent" ? (
@@ -86,7 +89,7 @@ export default async function PortalProfilePage({
         </div>
       ) : null}
 
-      <div className="split">
+      <div className="split" data-web-only="">
         <section className="stack" aria-labelledby="profile-settings">
           <h2 id="profile-settings">{t("profile.settings")}</h2>
           <ProfileForm
@@ -189,7 +192,7 @@ export default async function PortalProfilePage({
         </aside>
       </div>
 
-      <AppAccountMenu signedIn />
+      <AppAccountMenu user={user} />
     </>
   );
 }

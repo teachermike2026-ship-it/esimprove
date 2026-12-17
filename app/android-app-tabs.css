@@ -85,14 +85,205 @@ html[data-android-app="1"] .analytics-consent {
   bottom: calc(var(--app-tabs-space) + 12px);
 }
 
-/* Account tab: language, theme, legal pages, sign out. */
+/* Account tab: cards from profile to app version. */
 .es-app-menu {
-  margin-top: 28px;
+  max-width: 560px;
+  margin-inline: auto;
 }
 
-.es-app-menu h2 {
-  margin: 0 0 12px;
-  font-size: 1.15rem;
+.es-app-card {
+  margin: 0 0 14px;
+  padding: 16px;
+  border: 1px solid #e3e9f2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.es-app-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.es-app-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.es-app-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #1d63ed;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.es-app-profile-text {
+  min-width: 0;
+}
+
+.es-app-profile-text h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.es-app-profile-text p {
+  margin: 2px 0 4px;
+  color: #56627a;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+[dir="rtl"] .es-app-profile-text p {
+  text-align: right;
+}
+
+.es-app-profile-text a,
+.es-app-more,
+.es-app-menu-list a.es-app-receipt-link {
+  color: #1d63ed;
+  font-weight: 700;
+}
+
+.es-app-profile-text a,
+.es-app-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: none;
+}
+
+.es-app-note {
+  margin: 6px 0 0;
+  color: #56627a;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.es-app-strong {
+  margin: 0;
+  font-weight: 700;
+}
+
+.es-app-order {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.es-app-menu-list .es-app-order a:first-child {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  min-height: 58px;
+}
+
+.es-app-menu-list .es-app-order a.es-app-receipt-link {
+  flex: none;
+  width: auto;
+}
+
+.es-app-order small {
+  color: #56627a;
+  font-weight: 500;
+}
+
+.es-app-switch {
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #b6c1d3;
+  appearance: none;
+  cursor: pointer;
+}
+
+.es-app-switch::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: inset-inline-start 0.15s;
+}
+
+.es-app-switch:checked {
+  background: #1d63ed;
+}
+
+.es-app-switch:checked::before {
+  inset-inline-start: 23px;
+}
+
+.es-app-switch:focus-visible {
+  outline: 2px solid #1d63ed;
+  outline-offset: 2px;
+}
+
+.es-app-menu-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.86rem;
+}
+
+.es-app-menu-list summary {
+  min-height: 48px;
+  padding: 13px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.es-app-version {
+  margin: 4px 0 12px;
+  color: #7a859b;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+/* Receipt and delete-account pages (app and website). */
+.es-receipt {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.es-receipt-items {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-receipt-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid #e3e9f2;
+}
+
+.es-receipt-total {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.button.es-app-delete {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
 }
 
 .es-app-menu-languages {
@@ -122,7 +313,6 @@ html[data-android-app="1"] .analytics-consent {
   align-items: center;
   justify-content: space-between;
   min-height: 52px;
-  margin-top: 8px;
 }
 
 .es-app-menu-list {
@@ -131,7 +321,8 @@ html[data-android-app="1"] .analytics-consent {
   list-style: none;
 }
 
-.es-app-menu-list li {
+.es-app-menu-list li + li,
+.es-app-menu-list .es-app-menu-list li {
   border-top: 1px solid #e3e9f2;
 }
 
@@ -152,6 +343,10 @@ html[data-android-app="1"] .analytics-consent {
   cursor: pointer;
 }
 
+.es-app-menu-list a.es-app-danger {
+  color: #b42318;
+}
+
 html[data-theme="dark"][data-android-app="1"] .es-app-tabs[hidden] {
   border-top-color: #2a3650;
   background: #111a2e;
@@ -168,11 +363,39 @@ html[data-theme="dark"] .es-app-menu-languages a[aria-current="true"] {
 }
 
 html[data-theme="dark"] .es-app-menu-languages a,
-html[data-theme="dark"] .es-app-menu-list li {
+html[data-theme="dark"] .es-app-menu-list li,
+html[data-theme="dark"] .es-receipt-items li {
   border-color: #2a3650;
 }
 
+html[data-theme="dark"] .es-app-card {
+  border-color: #2a3650;
+  background: #111a2e;
+}
+
+html[data-theme="dark"] .es-app-profile-text p,
+html[data-theme="dark"] .es-app-note,
+html[data-theme="dark"] .es-app-order small,
+html[data-theme="dark"] .es-app-version {
+  color: #a9b5cb;
+}
+
+html[data-theme="dark"] .es-app-profile-text a,
+html[data-theme="dark"] .es-app-more,
+html[data-theme="dark"] .es-app-menu-list a.es-app-receipt-link {
+  color: #8ab4ff;
+}
+
+html[data-theme="dark"] .es-app-menu-error,
+html[data-theme="dark"] .es-app-menu-list a.es-app-danger {
+  color: #ff9d94;
+}
+
 @media print {
+  .es-no-print {
+    display: none !important;
+  }
+
   html[data-android-app="1"] .es-app-tabs[hidden] {
     display: none !important;
   }

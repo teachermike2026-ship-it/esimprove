@@ -8,6 +8,8 @@ export type ConsentPurpose =
   | "marketing"
   | "analytics"
   | "communications"
+  | "low_data_alerts"
+  | "plan_ending_alerts"
   | "terms"
   | "privacy"
   | "age";

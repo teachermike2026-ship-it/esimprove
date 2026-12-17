@@ -103,7 +103,7 @@ export default async function LoginPage({
           .{" "}
           <Link href={href("/login/forgot")}>{t("auth.forgotPassword")}</Link>
         </p>
-        <AppAccountMenu signedIn={false} />
+        <AppAccountMenu user={null} />
       </section>
     </div>
   );

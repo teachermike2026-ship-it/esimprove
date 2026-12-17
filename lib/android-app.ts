@@ -20,6 +20,9 @@
 /** Google Play package id (applicationId). Cannot change after publication. */
 export const ANDROID_PACKAGE_NAME = "esimprove.app";
 
+/** Version shown in the Account tab: the latest app release (appVersionName in android/twa-manifest.json). */
+export const ANDROID_APP_VERSION = "1.1.0";
+
 /**
  * PLACEHOLDER — owner must fill in. SHA-256 fingerprints of the Play App
  * Signing key (and optionally the upload key, for sideloaded test builds),

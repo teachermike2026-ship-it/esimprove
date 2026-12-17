@@ -104,8 +104,8 @@ describe("app tab bar styles", () => {
 
 describe("what the header and footer offered stays reachable in the app", () => {
   it("is on the Account tab and the sign-in page", () => {
-    expect(source("app/portal/profile/page.tsx")).toContain("<AppAccountMenu signedIn />");
-    expect(source("app/login/page.tsx")).toContain("<AppAccountMenu signedIn={false} />");
+    expect(source("app/portal/profile/page.tsx")).toContain("<AppAccountMenu user={user} />");
+    expect(source("app/login/page.tsx")).toContain("<AppAccountMenu user={null} />");
     const menu = source("components/app-account-menu.tsx");
     for (const part of ['data-app-only="block" hidden', "localeList.map", "<ThemeToggle", "<CookieSettingsButton", "logoutAction", "/legal/terms", "/legal/privacy", "/delete-account"]) {
       expect(menu).toContain(part);
@@ -116,7 +116,7 @@ describe("what the header and footer offered stays reachable in the app", () => 
   it("has every text in every language", () => {
     for (const locale of locales) {
       const words = dictionaries[locale] as Record<string, string>;
-      for (const key of [...APP_TABS.map((tab) => tab.labelKey), "appTabs.label", "appTabs.menuTitle", "appTabs.theme"]) {
+      for (const key of [...APP_TABS.map((tab) => tab.labelKey), "appTabs.label", "appTabs.theme"]) {
         expect(words[key], `${locale} ${key}`).toBeTruthy();
       }
     }

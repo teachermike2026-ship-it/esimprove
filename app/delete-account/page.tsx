@@ -45,7 +45,12 @@ function withEmail(text: string, email: ReactNode): ReactNode {
   );
 }
 
-export default async function DeleteAccountPage() {
+export default async function DeleteAccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string | string[] }>;
+}) {
+  const { deleted } = await searchParams;
   const { t, href } = await getI18n();
   const user = await getCurrentUser();
   const formHref = href(ACCOUNT_DELETION_REQUEST_PATH + ACCOUNT_DELETION_FORM_ANCHOR);
@@ -59,7 +64,30 @@ export default async function DeleteAccountPage() {
         <p className="lead">{t("deleteAccount.lead")}</p>
       </header>
 
-      <section className="card form" aria-labelledby="delete-steps-title">
+      {deleted === "1" && !user ? (
+        <div className="callout callout-success section-tight" role="status">
+          <p>{t("deleteAccount.done")}</p>
+        </div>
+      ) : null}
+
+      <section className="card form section-tight" aria-labelledby="delete-quick-title">
+        <h2 id="delete-quick-title">{t("deleteAccount.quickTitle")}</h2>
+        <ol className="simple-list">
+          <li>{t("deleteAccount.quick1")}</li>
+          <li>{t("deleteAccount.quick2")}</li>
+          <li>{t("deleteAccount.quick3")}</li>
+        </ol>
+        <div className="hero-actions">
+          <Link
+            className="button"
+            href={user ? href("/portal/profile/delete") : `${href("/login")}?next=${encodeURIComponent(href("/portal/profile/delete"))}`}
+          >
+            {t("deleteAccount.quickCta")}
+          </Link>
+        </div>
+      </section>
+
+      <section className="card form section-tight" aria-labelledby="delete-steps-title">
         <h2 id="delete-steps-title">
           <UserIcon className="inline-icon" /> {t("deleteAccount.stepsTitle")}
         </h2>

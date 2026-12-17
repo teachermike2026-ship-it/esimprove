@@ -7,6 +7,7 @@ import {
   privacyRequests,
   sessions,
   userConsents,
+  userIdentities,
   userPreferences,
   users,
   type PrivacyRequestRow,
@@ -91,7 +92,7 @@ export interface CreatedPrivacyRequest {
 }
 
 export async function createPrivacyRequest(
-  db: Database,
+  db: DatabaseExecutor,
   input: CreatePrivacyRequestInput,
 ): Promise<CreatedPrivacyRequest> {
   if (!PRIVACY_REQUEST_TYPES.includes(input.requestType)) {
@@ -381,6 +382,48 @@ export async function reviewPrivacyRequest(
 }
 
 /**
+ * The signed-in customer deletes their own account at once (Account > Delete
+ * account). Same deletion and record keeping as an approved privacy request,
+ * in one transaction; the session proves who they are. Staff accounts are
+ * refused: they are removed by the owner, not from the shop.
+ */
+export async function deleteOwnAccount(db: Database, userId: string): Promise<{ reference: string }> {
+  return db.transaction(async (tx) => {
+    const user = (await tx.select().from(users).where(eq(users.id, userId)).limit(1))[0];
+    if (!user) throw new Error("Account not found");
+    if (user.role !== "customer") throw new Error("Staff accounts cannot be deleted here");
+    const { request } = await createPrivacyRequest(tx, {
+      requestType: "deletion",
+      email: user.email,
+      userId: user.id,
+      details: "Deleted by the customer in the account page.",
+    });
+    const deleted = await performRetentionAwareDeletion(tx, request, user.id);
+    if (!deleted) throw new Error("Account could not be deleted");
+    const now = new Date();
+    await tx
+      .update(privacyRequests)
+      .set({
+        status: "completed",
+        resolution:
+          "Account profile anonymised. Financial, transaction, and audit records retained where required for legal recordkeeping.",
+        updatedAt: now,
+        completedAt: now,
+      })
+      .where(eq(privacyRequests.id, request.id));
+    await recordAudit(tx, {
+      actorType: "user",
+      actorId: user.id,
+      action: "privacy.account.self_deleted",
+      entityType: "privacy_request",
+      entityId: request.id,
+      metadata: { reference: request.reference, retainedFinancialRecords: true, outcome: "success" },
+    });
+    return { reference: request.reference };
+  });
+}
+
+/**
  * Retention-aware deletion of a customer account profile.
  *
  * Orders, payments, invoices, refunds, and audit records are deliberately kept
@@ -423,6 +466,9 @@ export async function performRetentionAwareDeletion(
     })
     .where(eq(users.id, user.id));
 
+  // The Google/Apple sign-in link holds the email address and would open the
+  // deleted account again.
+  await db.delete(userIdentities).where(eq(userIdentities.userId, user.id));
   await db.delete(sessions).where(eq(sessions.userId, user.id));
   await db.delete(passwordResets).where(eq(passwordResets.userId, user.id));
   await db.delete(notifications).where(eq(notifications.userId, user.id));
