@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { DestinationSummary, RegionSummary } from "@/lib/catalog";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedCountryName } from "@/lib/i18n/config";
+import { AppHideUnlistedOptions } from "@/components/app-play-list";
 
 export interface PlanFilterValues {
   q?: string;
@@ -64,11 +65,17 @@ export async function FilterBar({
           >
             <option value="">{t("catalog.filterAllDestinations")}</option>
             {destinations.map((destination) => (
-              <option key={destination.id} value={destination.slug}>
+              <option
+                key={destination.id}
+                value={destination.slug}
+                // Android app: destinations without plans in the Google Play list are not offered.
+                data-play-unlisted={(destination.appPlanCount ?? destination.planCount) > 0 ? undefined : ""}
+              >
                 {localizedCountryName(destination.countryCode, locale, destination.name)}
               </option>
             ))}
           </select>
+          <AppHideUnlistedOptions />
         </div>
         <div className="field">
           <label htmlFor="filter-data">{t("catalog.filterMinData")}</label>

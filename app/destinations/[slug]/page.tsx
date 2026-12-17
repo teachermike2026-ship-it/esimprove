@@ -22,6 +22,10 @@ import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 import { AppText } from "@/components/app-text";
+import { AppUnlistedRedirect, PlayCount } from "@/components/app-play-list";
+import { AppUnlistedRedirectScript } from "@/components/app-play-redirect-script";
+import { countAppPlans, isPlanSoldInApp } from "@/lib/play-billing/app-listing";
+import { androidPurchaseMode } from "@/lib/android-app";
 
 export async function generateMetadata({
   params,
@@ -82,6 +86,11 @@ export default async function DestinationPage({
     getCatalogSyncTimestamp(db),
   ]);
   const otherDestinations = regionDestinations.filter((item) => item.id !== row.destination.id);
+  // Android app (play_billing): only plans in the Google Play list are shown and counted.
+  const appPlanCount = countAppPlans(plans);
+  // Facts and picks from the app's plans only (shown in the app instead of the website's).
+  const appFacts = destinationFacts(plans.filter((plan) => isPlanSoldInApp(plan.slug)));
+  const appOtherDestinations = otherDestinations.filter((item) => (item.appPlanCount ?? item.planCount) > 0);
   const fromPrice = plans.length > 0 ? Math.min(...plans.map((plan) => plan.priceMinor)) : null;
   const facts = destinationFacts(plans);
   const covering = await getMultiCountryPlansCovering(db, row.destination.countryCode, row.destination.id);
@@ -148,26 +157,39 @@ export default async function DestinationPage({
     faq.push({ q: t("dest.faqDeliveryQ", { country }), a: t("dest.faqDeliveryA"), appA: t("appPlayOnly.dest.faqDeliveryA") });
     faq.push({ q: t("dest.faqDeviceQ", { country }), a: t("dest.faqDeviceA"), appA: t("appText.dest.faqDeviceA"), device: true });
   }
-  const pickCandidates: Array<[string, PlanPick | null, string | null]> = facts
-    ? [
-        [t("dest.pickCheapest"), facts.cheapest, null],
-        [
-          t("dest.pickValue"),
-          facts.bestValuePerGb,
-          facts.bestValuePerGb ? t("dest.perGb", { price: money(facts.bestValuePerGb.centsPerGb) }) : null,
-        ],
-        [t("dest.pickWeek"), facts.forAWeek, null],
-        [t("dest.pickMonth"), facts.forAMonth, null],
-        [t("dest.pickMostData"), facts.mostData, null],
-      ]
-    : [];
-  const seenPicks = new Set<string>();
-  const picks: Array<[string, PlanPick, string | null]> = [];
-  for (const [label, plan, extra] of pickCandidates) {
-    if (!plan || seenPicks.has(plan.slug)) continue;
-    seenPicks.add(plan.slug);
-    picks.push([label, plan, extra]);
-  }
+  const picksFor = (from: typeof facts): Array<[string, PlanPick, string | null]> => {
+    const pickCandidates: Array<[string, PlanPick | null, string | null]> = from
+      ? [
+          [t("dest.pickCheapest"), from.cheapest, null],
+          [
+            t("dest.pickValue"),
+            from.bestValuePerGb,
+            from.bestValuePerGb ? t("dest.perGb", { price: money(from.bestValuePerGb.centsPerGb) }) : null,
+          ],
+          [t("dest.pickWeek"), from.forAWeek, null],
+          [t("dest.pickMonth"), from.forAMonth, null],
+          [t("dest.pickMostData"), from.mostData, null],
+        ]
+      : [];
+    const seenPicks = new Set<string>();
+    const list: Array<[string, PlanPick, string | null]> = [];
+    for (const [label, plan, extra] of pickCandidates) {
+      if (!plan || seenPicks.has(plan.slug)) continue;
+      seenPicks.add(plan.slug);
+      list.push([label, plan, extra]);
+    }
+    return list;
+  };
+  const picks = picksFor(facts);
+  const appPicks = picksFor(appFacts);
+  const dataRange = (from: NonNullable<typeof facts>) => (
+    <>
+      <span dir="ltr">
+        {formatData(from.minDataMb, t("common.unlimited"))} – {formatData(from.maxDataMb, t("common.unlimited"))}
+      </span>
+      {from.hasDailyPlans ? ` · ${t("dest.dailyNote")}` : ""}
+    </>
+  );
   const pageUrl = absoluteLocalizedUrl(`/destinations/${row.destination.slug}`, locale, siteUrl);
 
   const breadcrumbJsonLd = {
@@ -197,6 +219,10 @@ export default async function DestinationPage({
 
   return (
     <>
+      {/* Android app: leave a destination without plans in the Google Play list before it paints. */}
+      {appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? (
+        <AppUnlistedRedirectScript target={href("/")} nonce={nonce} />
+      ) : null}
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -292,7 +318,10 @@ export default async function DestinationPage({
           <p className="lead">{destinationDescription}</p>
           <div className="pill-row">
             <span className="badge badge-neutral">
-              {t("catalog.plansBadge", { count: plans.length })}
+              <PlayCount
+                web={t("catalog.plansBadge", { count: plans.length })}
+                app={t("catalog.plansBadge", { count: appPlanCount })}
+              />
             </span>
             {fromPrice !== null ? (
               <span className="badge badge-neutral" dir="ltr" data-app-price="">
@@ -329,15 +358,21 @@ export default async function DestinationPage({
               <div>
                 <dt>{t("dest.factData")}</dt>
                 <dd>
-                  <span dir="ltr">
-                    {formatData(facts.minDataMb, t("common.unlimited"))} – {formatData(facts.maxDataMb, t("common.unlimited"))}
-                  </span>
-                  {facts.hasDailyPlans ? ` · ${t("dest.dailyNote")}` : ""}
+                  {appFacts ? <PlayCount web={dataRange(facts)} app={dataRange(appFacts)} /> : dataRange(facts)}
                 </dd>
               </div>
               <div>
                 <dt>{t("dest.factValidity")}</dt>
-                <dd>{days(facts.minValidityDays, facts.maxValidityDays)}</dd>
+                <dd>
+                  {appFacts ? (
+                    <PlayCount
+                      web={days(facts.minValidityDays, facts.maxValidityDays)}
+                      app={days(appFacts.minValidityDays, appFacts.maxValidityDays)}
+                    />
+                  ) : (
+                    days(facts.minValidityDays, facts.maxValidityDays)
+                  )}
+                </dd>
               </div>
               <div>
                 <dt>{t("dest.factNetworks")}</dt>
@@ -367,11 +402,16 @@ export default async function DestinationPage({
               ) : null}
             </dl>
           </div>
-          {picks.length ? (
-            <div className="card form">
+          {[
+            { list: picks, marks: { "data-play-web": "" } },
+            // Android app: picks among the app's plans only.
+            { list: appPicks, marks: { "data-play-only": "block", hidden: true } },
+          ].map(({ list, marks }, index) =>
+            list.length ? (
+            <div key={index} className="card form" {...marks}>
               <h2>{t("dest.picksTitle", { country })}</h2>
               <ul className="dest-picks">
-                {picks.map(([label, plan, extra]) => (
+                {list.map(([label, plan, extra]) => (
                   <li key={label}>
                     <span className="muted">{label}:</span>{" "}
                     <Link href={href(`/plans/${plan.slug}`)}>
@@ -390,6 +430,37 @@ export default async function DestinationPage({
                   </li>
                 ))}
               </ul>
+            </div>
+            ) : null,
+          )}
+          {facts.priceBySize.length ? (
+            <div className="card form" data-app-price="" data-dest-sizes="">
+              <h2 id="destination-sizes">{t("dest.sizesTitle", { country })}</h2>
+              <div className="table-wrap">
+                <table className="data-table" aria-labelledby="destination-sizes">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t("dest.sizesData")}</th>
+                      <th scope="col">{t("dest.sizesValidity")}</th>
+                      <th scope="col">{t("dest.sizesPrice")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {facts.priceBySize.map((plan) => (
+                      <tr key={plan.slug}>
+                        <th scope="row">
+                          <Link href={href(`/plans/${plan.slug}`)}>
+                            <span dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</span>
+                          </Link>
+                        </th>
+                        <td>{dayCount(plan.validityDays)}</td>
+                        <td dir="ltr">{money(plan.priceMinor)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="muted">{t("dest.sizesNote")}</p>
             </div>
           ) : null}
         </section>
@@ -419,14 +490,18 @@ export default async function DestinationPage({
       </section>
 
       {covering.length ? (
-        <section className="section" aria-labelledby="destination-regional">
+        <section
+          className="section"
+          aria-labelledby="destination-regional"
+          data-play-unlisted={covering.slice(0, 12).some((group) => (group.appPlanCount ?? group.planCount) > 0) ? undefined : ""}
+        >
           <div className="section-heading">
             <div>
               <h2 id="destination-regional">{t("dest.regionalTitle", { country })}</h2>
               <p className="muted">{t("dest.regionalBody")}</p>
             </div>
           </div>
-          <ul className="pill-row">
+          <ul className="pill-row" data-play-web="">
             {covering.slice(0, 12).map((group) => (
               <li key={group.destinationSlug}>
                 <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
@@ -439,8 +514,50 @@ export default async function DestinationPage({
               </li>
             ))}
           </ul>
+          {/* Android app (play_billing): bundles with plans in the Google Play list, counting only those. */}
+          <ul className="pill-row" data-play-only="flex" hidden data-dest-regional-app="">
+            {covering
+              .slice(0, 12)
+              .filter((group) => (group.appPlanCount ?? group.planCount) > 0)
+              .map((group) => (
+                <li key={group.destinationSlug}>
+                  <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
+                    {group.destinationName} · {t("appCatalogue.dest.regionalLine", { count: group.appPlanCount ?? group.planCount })}
+                  </Link>
+                </li>
+              ))}
+          </ul>
         </section>
       ) : null}
+
+      <section className="section dest-install" aria-labelledby="destination-install" data-dest-install="">
+        <h2 id="destination-install">{t("dest.installTitle", { country })}</h2>
+        <p className="lead">{t("dest.installLead")}</p>
+        <div className="grid grid-2">
+          <div className="card form">
+            <h3>{t("dest.installIphoneTitle")}</h3>
+            <ol>
+              <li>{t("dest.installIphone1")}</li>
+              <li>{t("dest.installIphone2")}</li>
+              <li>{t("dest.installIphone3")}</li>
+            </ol>
+          </div>
+          <div className="card form">
+            <h3>{t("dest.installAndroidTitle")}</h3>
+            <ol>
+              <li>{t("dest.installAndroid1")}</li>
+              <li>{t("dest.installAndroid2")}</li>
+              <li>{t("dest.installAndroid3")}</li>
+            </ol>
+          </div>
+        </div>
+        <p>{t("dest.installArrive", { country })}</p>
+        <p className="muted">
+          {t("dest.installGuides")} <Link href={href("/guides/install-ios")}>{t("dest.installGuideIos")}</Link>
+          {" · "}
+          <Link href={href("/guides/install-android")}>{t("dest.installGuideAndroid")}</Link>
+        </p>
+      </section>
 
       {faq.length ? (
         <section className="section" aria-labelledby="destination-faq">
@@ -466,19 +583,28 @@ export default async function DestinationPage({
         </section>
       ) : null}
 
-      <section className="section" aria-labelledby="region-more">
+      <section className="section" aria-labelledby="region-more" data-play-unlisted={appOtherDestinations.length ? undefined : ""}>
         <div className="section-heading">
           <div>
             <p className="eyebrow">{t("catalog.keepExploring")}</p>
             <h2 id="region-more">{t("catalog.moreIn", { region: regionName })}</h2>
           </div>
         </div>
-        <div className="grid grid-4">
+        <div className="grid grid-4" data-play-web="">
           {otherDestinations.slice(0, 4).map((destination) => (
             <DestinationCard key={destination.id} destination={destination} />
           ))}
         </div>
+        {/* Android app: four destinations that have plans in the app. */}
+        <div className="grid grid-4" data-play-only="grid" hidden>
+          {appOtherDestinations.slice(0, 4).map((destination) => (
+            <DestinationCard key={destination.id} destination={destination} />
+          ))}
+        </div>
       </section>
+      {/* Android app: a destination without plans in the app is not shown there. */}
+      {appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? <AppUnlistedRedirect target={href("/")} /> : null}
+
     </>
   );
 }

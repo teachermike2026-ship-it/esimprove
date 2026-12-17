@@ -40,6 +40,11 @@ export interface DestinationFacts {
   validityStartsOnInstall: number;
   validityStartsOnConnection: number;
   activationWindowDays: number | null;
+  /**
+   * The cheapest plan for each data size (1 GB and up, data cap, not daily),
+   * smallest size first; on a price tie the longer validity wins. At most 8 rows.
+   */
+  priceBySize: PlanPick[];
 }
 
 function pick(plan: PlanSummary): PlanPick {
@@ -54,6 +59,17 @@ function pick(plan: PlanSummary): PlanPick {
 
 function isDaily(plan: PlanSummary): boolean {
   return plan.features.some((feature) => /per day|daily/i.test(feature));
+}
+
+function cheapestPerSize(plans: PlanSummary[]): PlanPick[] {
+  const bySize = new Map<number, PlanSummary>();
+  for (const plan of plans) {
+    const best = bySize.get(plan.dataMb);
+    if (!best || plan.priceMinor < best.priceMinor || (plan.priceMinor === best.priceMinor && plan.validityDays > best.validityDays)) {
+      bySize.set(plan.dataMb, plan);
+    }
+  }
+  return [...bySize.values()].sort((a, b) => a.dataMb - b.dataMb).slice(0, 8).map(pick);
 }
 
 function cheapestWith(plans: PlanSummary[], test: (plan: PlanSummary) => boolean): PlanPick | null {
@@ -132,5 +148,6 @@ export function destinationFacts(plans: PlanSummary[]): DestinationFacts | null 
     validityStartsOnInstall: published.filter((plan) => plan.features.some((f) => /starts when the eSIM is installed/i.test(f))).length,
     validityStartsOnConnection: published.filter((plan) => plan.features.some((f) => /starts on first connection/i.test(f))).length,
     activationWindowDays: activationWindows.length ? Math.min(...activationWindows) : null,
+    priceBySize: cheapestPerSize(totals),
   };
 }

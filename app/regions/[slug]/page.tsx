@@ -9,6 +9,9 @@ import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForRegion } from "@/lib/editorial";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { PlayCount, PlayListSwitch } from "@/components/app-play-list";
+import { androidPurchaseMode } from "@/lib/android-app";
+import type { PlanSummary } from "@/lib/catalog";
 
 export async function generateMetadata({
   params,
@@ -43,11 +46,25 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
       ? region.description
       : t("regions.metaRegionDescription", { region: regionName });
   const guide = editorialForRegion(region.slug);
-  const [destinations, plans] = await Promise.all([
+  // Android app (play_billing): plans in the Google Play list only, with their own counts.
+  const playMode = androidPurchaseMode() === "play_billing";
+  const [destinations, plans, appPlans] = await Promise.all([
     getDestinationsForRegion(db, region.slug),
     getPlans(db, { region: region.slug, limit: 12 }),
+    playMode ? getPlans(db, { region: region.slug, limit: 12, appOnly: true }) : Promise.resolve([] as PlanSummary[]),
   ]);
   const totalPlanCount = destinations.reduce((sum, d) => sum + (d.planCount ?? 0), 0);
+  const appDestinations = destinations.filter((d) => (d.appPlanCount ?? d.planCount) > 0);
+  const appTotalPlanCount = appDestinations.reduce((sum, d) => sum + (d.appPlanCount ?? d.planCount), 0);
+  const plansBadge = (shown: number, total: number) =>
+    total > shown ? t("regions.plansBadgeOf", { shown, total }) : t("catalog.plansBadge", { count: shown });
+  const planGrid = (list: PlanSummary[]) => (
+    <div className="grid grid-3">
+      {list.map((plan) => (
+        <PlanCard key={plan.id} plan={plan} />
+      ))}
+    </div>
+  );
 
   return (
     <>
@@ -74,12 +91,16 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
           ) : null}
           <div className="pill-row">
             <span className="badge badge-neutral">
-              {t("home.explorer.destinationsCount", { count: destinations.length })}
+              <PlayCount
+                web={t("home.explorer.destinationsCount", { count: destinations.length })}
+                app={t("home.explorer.destinationsCount", { count: appDestinations.length })}
+              />
             </span>
             <span className="badge badge-neutral">
-              {totalPlanCount > plans.length
-                ? t("regions.plansBadgeOf", { shown: plans.length, total: totalPlanCount })
-                : t("catalog.plansBadge", { count: plans.length })}
+              <PlayCount
+                web={plansBadge(plans.length, totalPlanCount)}
+                app={plansBadge(appPlans.length, appTotalPlanCount)}
+              />
             </span>
           </div>
         </div>
@@ -109,11 +130,7 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
             {t("regions.seeAllPlans")}
           </Link>
         </div>
-        <div className="grid grid-3">
-          {plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} />
-          ))}
-        </div>
+        {playMode ? <PlayListSwitch web={planGrid(plans)} app={planGrid(appPlans)} /> : planGrid(plans)}
       </section>
     </>
   );

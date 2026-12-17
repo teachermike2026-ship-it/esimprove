@@ -1,0 +1,35 @@
+/*
+ * Android app, Google Play billing only (html[data-app-billing="play"], set by
+ * androidAppBootScript in lib/android-app.ts before the first paint): the app
+ * shows only plans in the Google Play list. Markers come from
+ * components/app-play-list.tsx, plan-card.tsx and destination-card.tsx.
+ * Normal browsers never get the attribute, so the website is unchanged.
+ */
+html[data-app-billing="play"] [data-play-unlisted],
+html[data-app-billing="play"] [data-play-web] {
+  display: none !important;
+}
+
+html[data-app-billing="play"] [data-play-only="inline"][hidden] {
+  display: inline !important;
+}
+
+html[data-app-billing="play"] [data-play-only="block"][hidden] {
+  display: block !important;
+}
+
+html[data-app-billing="play"] [data-play-only="grid"][hidden] {
+  display: grid !important;
+}
+
+html[data-app-billing="play"] [data-play-only="flex"][hidden] {
+  display: flex !important;
+}
+
+/* A plan page that is not in the Play list is covered while the app moves on. */
+.app-play-redirect-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: var(--bg, #fff);
+}

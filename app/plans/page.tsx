@@ -4,6 +4,9 @@ import { getDestinations, getPlans, getRegions, parsePlanSort } from "@/lib/cata
 import { FilterBar } from "@/components/filter-bar";
 import { PlanCard } from "@/components/plan-card";
 import { EmptyState } from "@/components/empty-state";
+import { PlayListSwitch } from "@/components/app-play-list";
+import { androidPurchaseMode } from "@/lib/android-app";
+import type { PlanSummary } from "@/lib/catalog";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import {
@@ -49,7 +52,7 @@ export default async function PlansPage({
   const maxPrice = numeric(params.maxPrice);
   const minDataMb = numeric(params.minDataMb);
   const minValidityDays = numeric(params.minValidityDays);
-  const dbPlans = await getPlans(db, {
+  const filters = {
     q: params.q,
     destination: params.destination,
     region: params.region,
@@ -58,7 +61,13 @@ export default async function PlansPage({
     minValidityDays,
     sort: parsePlanSort(params.sort),
     limit: 60,
-  });
+  };
+  // Android app (play_billing): its own list of plans in the Google Play list.
+  const playMode = androidPurchaseMode() === "play_billing";
+  const [dbPlans, appPlans] = await Promise.all([
+    getPlans(db, filters),
+    playMode ? getPlans(db, { ...filters, appOnly: true }) : Promise.resolve([] as PlanSummary[]),
+  ]);
   const includeDemo =
     demoProductEnabled() &&
     demoPlanMatchesFilters({
@@ -99,28 +108,34 @@ export default async function PlansPage({
         }}
       />
 
-      <div className="section-tight">
-        <p className="muted small" role="status">
-          {plans.length === 1
-            ? t("catalog.onePlanShown")
-            : t("catalog.plansShown", { count: plans.length })}
-        </p>
-      </div>
-
-      {plans.length > 0 ? (
-        <div className="grid grid-3">
-          {plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} />
-          ))}
-        </div>
-      ) : (
-        <EmptyState
-          title={t("catalog.noPlansTitle")}
-          action={{ href: href("/plans"), label: t("catalog.clearFilters") }}
-        >
-          {t("catalog.noPlansBody")}
-        </EmptyState>
-      )}
+      {playMode ? <PlayListSwitch web={planList(plans)} app={planList(appPlans)} /> : planList(plans)}
     </>
   );
+
+  function planList(list: PlanSummary[]) {
+    return (
+      <>
+        <div className="section-tight">
+          <p className="muted small" role="status">
+            {list.length === 1 ? t("catalog.onePlanShown") : t("catalog.plansShown", { count: list.length })}
+          </p>
+        </div>
+
+        {list.length > 0 ? (
+          <div className="grid grid-3">
+            {list.map((plan) => (
+              <PlanCard key={plan.id} plan={plan} />
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            title={t("catalog.noPlansTitle")}
+            action={{ href: href("/plans"), label: t("catalog.clearFilters") }}
+          >
+            {t("catalog.noPlansBody")}
+          </EmptyState>
+        )}
+      </>
+    );
+  }
 }

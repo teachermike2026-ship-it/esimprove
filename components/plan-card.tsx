@@ -8,6 +8,7 @@ import { localizedCountryName } from "@/lib/i18n/config";
 import { isLocalDemoPlan } from "@/lib/demo-plan";
 import { DestinationFlag } from "@/components/country-flag";
 import { PlanBuyLabel } from "@/components/plan-buy-label";
+import { isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 
 export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; compact?: boolean }) {
   const { t, href, locale } = await getI18n();
@@ -17,7 +18,11 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
   const dataLabel = isUnlimitedData(plan.dataMb) ? t("common.unlimited") : formatData(plan.dataMb);
   const perGb = pricePerGbMinor(plan.priceMinor, plan.dataMb);
   return (
-    <article className={`card plan-card accent-${plan.accent} ${compact ? "plan-card-compact" : ""}`}>
+    <article
+      className={`card plan-card accent-${plan.accent} ${compact ? "plan-card-compact" : ""}`}
+      // Android app: only plans in the Google Play list are shown (app/android-app-play-list.css).
+      data-play-unlisted={isPlanSoldInApp(plan.slug) ? undefined : ""}
+    >
       <div className="plan-card-top">
         <div>
           {demo ? (
@@ -33,7 +38,7 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
           </p>
           <h3>
             <Link href={href(`/plans/${plan.slug}`)}>
-              {demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}
+              {demo ? plan.name : `${dataLabel} · ${plan.validityDays === 1 ? t("dest.oneDay") : `${plan.validityDays} ${t("common.days")}`}`}
             </Link>
           </h3>
         </div>
@@ -43,7 +48,7 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
           <strong dir="ltr">{dataLabel}</strong> {t("catalog.cardData")}
         </span>
         <span>
-          <strong dir="ltr">{plan.validityDays}</strong> {t("catalog.cardDays")}
+          <strong dir="ltr">{plan.validityDays}</strong> {plan.validityDays === 1 ? t("catalog.cardDay") : t("catalog.cardDays")}
         </span>
         <span>
           <QrIcon className="inline-icon" /> {t("catalog.cardQr")}

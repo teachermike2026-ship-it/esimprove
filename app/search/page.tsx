@@ -5,6 +5,9 @@ import { getPlans } from "@/lib/catalog";
 import { PlanCard } from "@/components/plan-card";
 import { SearchForm } from "@/components/search-form";
 import { EmptyState } from "@/components/empty-state";
+import { PlayListSwitch } from "@/components/app-play-list";
+import { androidPurchaseMode } from "@/lib/android-app";
+import type { PlanSummary } from "@/lib/catalog";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 
@@ -27,7 +30,35 @@ export default async function SearchPage({
   const { t, href } = await getI18n();
   const query = q?.trim() ?? "";
   const db = await getDb();
-  const plans = query ? await getPlans(db, { q: query, limit: 40 }) : [];
+  // Android app (play_billing): its own results, plans in the Google Play list only.
+  const playMode = androidPurchaseMode() === "play_billing";
+  const [plans, appPlans] = query
+    ? await Promise.all([
+        getPlans(db, { q: query, limit: 40 }),
+        playMode ? getPlans(db, { q: query, limit: 40, appOnly: true }) : Promise.resolve([] as PlanSummary[]),
+      ])
+    : [[], []];
+  const resultCount = (list: PlanSummary[]) => (
+    <p className="muted" role="status">
+      {list.length === 1 ? t("search.oneResult", { query }) : t("search.results", { count: list.length, query })}
+    </p>
+  );
+  const results = (list: PlanSummary[]) => (
+    <>
+      {query && list.length === 0 ? (
+        <EmptyState title={t("search.noResultsTitle")} action={{ href: href("/plans"), label: t("search.browseAll") }}>
+          {t("search.noResultsBody")}
+        </EmptyState>
+      ) : null}
+      {list.length > 0 ? (
+        <div className="grid grid-3">
+          {list.map((plan) => (
+            <PlanCard key={plan.id} plan={plan} />
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
 
   return (
     <>
@@ -41,11 +72,11 @@ export default async function SearchPage({
       <SearchForm defaultValue={query} />
       <div className="section-tight">
         {query ? (
-          <p className="muted" role="status">
-            {plans.length === 1
-              ? t("search.oneResult", { query })
-              : t("search.results", { count: plans.length, query })}
-          </p>
+          playMode ? (
+            <PlayListSwitch web={resultCount(plans)} app={resultCount(appPlans)} />
+          ) : (
+            resultCount(plans)
+          )
         ) : (
           <div className="pill-row">
             <span className="muted small">{t("search.try")}</span>
@@ -67,21 +98,7 @@ export default async function SearchPage({
           </div>
         )}
       </div>
-      {query && plans.length === 0 ? (
-        <EmptyState
-          title={t("search.noResultsTitle")}
-          action={{ href: href("/plans"), label: t("search.browseAll") }}
-        >
-          {t("search.noResultsBody")}
-        </EmptyState>
-      ) : null}
-      {plans.length > 0 ? (
-        <div className="grid grid-3">
-          {plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} />
-          ))}
-        </div>
-      ) : null}
+      {playMode ? <PlayListSwitch web={results(plans)} app={results(appPlans)} /> : results(plans)}
     </>
   );
 }

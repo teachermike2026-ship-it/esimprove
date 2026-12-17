@@ -5,13 +5,19 @@ import { ArrowRight } from "@/components/icons";
 import { DestinationFlag } from "@/components/country-flag";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedCountryName } from "@/lib/i18n/config";
+import { PlayCount } from "@/components/app-play-list";
 
 export async function DestinationCard({ destination }: { destination: DestinationSummary }) {
   const { t, href, locale } = await getI18n();
   const countryName = localizedCountryName(destination.countryCode, locale, destination.name);
   const regionName = t(`region.${destination.regionSlug}`);
+  // Android app: plans in the Google Play list only; a destination with none is not shown there.
+  const appCount = destination.appPlanCount ?? destination.planCount;
   return (
-    <article className={`card destination-card accent-${destination.accent}`}>
+    <article
+      className={`card destination-card accent-${destination.accent}`}
+      data-play-unlisted={appCount === 0 ? "" : undefined}
+    >
       <Link href={href(`/destinations/${destination.slug}`)} className="destination-card-link">
         <div className="destination-art" aria-hidden="true">
           <span className="destination-card-flag">
@@ -35,7 +41,12 @@ export async function DestinationCard({ destination }: { destination: Destinatio
                 : t("catalog.destinationSummary", { country: countryName })}
           </p>
           <div className="destination-card-footer">
-            <span>{t("catalog.destinationPlanCount", { count: destination.planCount })}</span>
+            <span>
+              <PlayCount
+                web={t("catalog.destinationPlanCount", { count: destination.planCount })}
+                app={t("catalog.destinationPlanCount", { count: appCount })}
+              />
+            </span>
             {destination.fromPriceMinor !== null ? (
               <span dir="ltr" data-app-price="">
                 {t("catalog.fromPrice", {
