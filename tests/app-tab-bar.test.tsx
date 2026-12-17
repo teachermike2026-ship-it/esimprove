@@ -78,7 +78,7 @@ describe("app tab bar", () => {
 
 describe("app tab bar styles", () => {
   it("is fixed to the bottom, above the phone's home bar, never at the top", () => {
-    const rule = css.match(/html\[data-android-app="1"\] \.es-app-tabs\[hidden\] \{([^}]*)\}/)?.[1] ?? "";
+    const rule = css.match(/html\[data-android-app="1"\] \.es-app-tabbar\[hidden\] \{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain("position: fixed !important");
     expect(rule).toContain("inset: auto 0 0 0 !important");
     expect(rule).toContain("padding: 0 0 var(--app-tabs-safe)");

@@ -200,6 +200,12 @@ describe("Account screen", () => {
     expect(source("app/portal/profile/page.tsx").match(/data-web-only=""/g)).toHaveLength(2);
   });
 
+  it("uses no class name of the website, whose styles would show hidden app parts there", () => {
+    const names = (css: string) => new Set(css.match(/\.es-(?:app|receipt)[a-z-]*/g) ?? []);
+    const website = names(["globals", "dark-mode", "dark-mode.generated", "android-app"].map((file) => source(`app/${file}.css`)).join("\n"));
+    expect([...names(source("app/android-app-tabs.css"))].filter((name) => website.has(name))).toEqual([]);
+  });
+
   it("shows the released app version", () => {
     expect(ANDROID_APP_VERSION).toBe(JSON.parse(source("android/twa-manifest.json")).appVersionName);
   });

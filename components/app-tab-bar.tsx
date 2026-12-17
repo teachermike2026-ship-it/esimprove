@@ -42,7 +42,7 @@ export function AppTabBar() {
   const { t, href } = useI18n();
   const active = activeAppTab(usePathname(), useSearchParams()?.get("next"));
   return (
-    <nav className="es-app-tabs" aria-label={t("appTabs.label")} data-app-tabs="" hidden>
+    <nav className="es-app-tabbar" aria-label={t("appTabs.label")} data-app-tabs="" hidden>
       {APP_TABS.map((tab) => (
         <Link
           key={tab.id}

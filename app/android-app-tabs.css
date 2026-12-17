@@ -21,7 +21,7 @@ html[data-android-app="1"] body {
   padding-bottom: calc(var(--app-tabs-space) + 8px);
 }
 
-html[data-android-app="1"] .es-app-tabs[hidden] {
+html[data-android-app="1"] .es-app-tabbar[hidden] {
   position: fixed !important;
   inset: auto 0 0 0 !important;
   z-index: 150;
@@ -355,7 +355,7 @@ html[data-android-app="1"] .analytics-consent {
   color: #b42318;
 }
 
-html[data-theme="dark"][data-android-app="1"] .es-app-tabs[hidden] {
+html[data-theme="dark"][data-android-app="1"] .es-app-tabbar[hidden] {
   border-top-color: #2a3650;
   background: #111a2e;
 }
@@ -404,7 +404,7 @@ html[data-theme="dark"] .es-app-menu-list a.es-app-danger {
     display: none !important;
   }
 
-  html[data-android-app="1"] .es-app-tabs[hidden] {
+  html[data-android-app="1"] .es-app-tabbar[hidden] {
     display: none !important;
   }
 }
