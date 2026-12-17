@@ -97,6 +97,8 @@ export function GuestBotCheck({ siteKey, shownAt, attempt }: { siteKey: string; 
   useEffect(() => {
     if (firstAttempt.current === attempt) return;
     firstAttempt.current = attempt;
+    // The message is at the top of the form, out of sight next to the button on a phone.
+    document.querySelector(".checkout-form .form-error")?.scrollIntoView({ block: "center" });
     if (!widget.current) return;
     widget.current.api.reset(widget.current.id);
     const timer = window.setTimeout(() => setToken(""), 0);
