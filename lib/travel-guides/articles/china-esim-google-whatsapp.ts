@@ -74,7 +74,7 @@ export const chinaEsimGoogleWhatsapp: TravelGuide = {
     "Important points to understand:",
     {
       "ul": [
-        "**It depends on the plan.** Plans can use different gateways. Some plan names on our site include terms like \"nonhkip\", which means data does not exit through a Hong Kong IP address. Read the plan details, and if you are not sure how a plan routes data, [contact us before you buy](/contact).",
+        "**It depends on the plan.** Plans can use different gateways. Read the plan details, and if you are not sure how a plan routes data, [contact us before you buy](/contact).",
         "**It works only on mobile data.** The moment you join hotel Wi-Fi, you are on a Chinese network again, and blocked apps stop working. Turn off Wi-Fi when you want to use Google or WhatsApp.",
         "**Some services limit certain locations.** An app may still refuse to work if it does not support the country where your data exits.",
         "**Rules can change.** We cannot promise any app will always be reachable."
