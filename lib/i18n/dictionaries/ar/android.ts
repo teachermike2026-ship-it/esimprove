@@ -140,4 +140,11 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appSimple.day2": "يومين",
   "appSimple.daysFew": "{count} أيام",
   "appSimple.daysMany": "{count} يومًا",
+  "appTabs.shop": "المتجر",
+  "appTabs.esims": "شرائحي",
+  "appTabs.help": "المساعدة",
+  "appTabs.account": "الحساب",
+  "appTabs.label": "التنقل في التطبيق",
+  "appTabs.menuTitle": "الإعدادات والمعلومات",
+  "appTabs.theme": "الوضع الداكن أو الفاتح",
 };

@@ -14,6 +14,7 @@ import {
   ShieldIcon,
   UserIcon,
 } from "@/components/icons";
+import { AppAccountMenu } from "@/components/app-account-menu";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
@@ -187,6 +188,8 @@ export default async function PortalProfilePage({
           </section>
         </aside>
       </div>
+
+      <AppAccountMenu signedIn />
     </>
   );
 }

@@ -140,4 +140,11 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appSimple.day2": "2 jours",
   "appSimple.daysFew": "{count} jours",
   "appSimple.daysMany": "{count} jours",
+  "appTabs.shop": "Boutique",
+  "appTabs.esims": "Mes eSIMs",
+  "appTabs.help": "Aide",
+  "appTabs.account": "Compte",
+  "appTabs.label": "Navigation de l’application",
+  "appTabs.menuTitle": "Réglages et informations",
+  "appTabs.theme": "Mode sombre ou clair",
 };

@@ -10,6 +10,7 @@ import { OAuthButtons, OAuthLegalNote, oauthOffered } from "@/components/oauth-b
 import type { TranslationKey } from "@/lib/i18n/dictionaries/en";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { AppAccountMenu } from "@/components/app-account-menu";
 import { AppText } from "@/components/app-text";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -102,6 +103,7 @@ export default async function LoginPage({
           .{" "}
           <Link href={href("/login/forgot")}>{t("auth.forgotPassword")}</Link>
         </p>
+        <AppAccountMenu signedIn={false} />
       </section>
     </div>
   );

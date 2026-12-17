@@ -1,0 +1,178 @@
+/*
+ * Android app only: fixed bottom tab bar, and no website header or footer.
+ * Every visible rule is scoped to html[data-android-app="1"], set before the
+ * first paint (lib/android-app.ts), so the website never changes.
+ */
+html[data-android-app="1"] {
+  --app-tabs-height: 60px;
+  /* The phone's home bar / gesture area. */
+  --app-tabs-safe: env(safe-area-inset-bottom, 0px);
+  --app-tabs-space: calc(var(--app-tabs-height) + var(--app-tabs-safe));
+  scroll-padding-bottom: calc(var(--app-tabs-space) + 12px);
+}
+
+html[data-android-app="1"] .es-header,
+html[data-android-app="1"] .es-footer {
+  display: none !important;
+}
+
+/* The end of every page stays readable above the bar. */
+html[data-android-app="1"] body {
+  padding-bottom: calc(var(--app-tabs-space) + 8px);
+}
+
+html[data-android-app="1"] .es-app-tabs[hidden] {
+  position: fixed !important;
+  inset: auto 0 0 0 !important;
+  z-index: 150;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  box-sizing: border-box;
+  height: var(--app-tabs-space);
+  margin: 0;
+  padding: 0 0 var(--app-tabs-safe);
+  border-top: 1px solid #e3e9f2;
+  background: #fff;
+}
+
+.es-app-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 4px;
+  color: #56627a;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.es-app-tab span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.es-app-tab svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.es-app-tab[aria-current="page"] {
+  color: #1d63ed;
+  font-weight: 800;
+}
+
+.es-app-tab[aria-current="page"] svg {
+  stroke-width: 2.3;
+}
+
+.es-app-tab:focus-visible {
+  outline: 2px solid #1d63ed;
+  outline-offset: -4px;
+}
+
+/* The cookie banner sits above the bar, never over it. */
+html[data-android-app="1"] .consent-banner,
+html[data-android-app="1"] .analytics-consent {
+  bottom: calc(var(--app-tabs-space) + 12px);
+}
+
+/* Account tab: language, theme, legal pages, sign out. */
+.es-app-menu {
+  margin-top: 28px;
+}
+
+.es-app-menu h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+
+.es-app-menu-languages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.es-app-menu-languages a {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border: 1px solid #d5deeb;
+  border-radius: 12px;
+  color: var(--ink, #11182c);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.es-app-menu-languages a[aria-current="true"] {
+  border-color: #1d63ed;
+  color: #1d63ed;
+}
+
+.es-app-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  margin-top: 8px;
+}
+
+.es-app-menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-app-menu-list li {
+  border-top: 1px solid #e3e9f2;
+}
+
+.es-app-menu-list a,
+.es-app-menu-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink, #11182c);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html[data-theme="dark"][data-android-app="1"] .es-app-tabs[hidden] {
+  border-top-color: #2a3650;
+  background: #111a2e;
+}
+
+html[data-theme="dark"] .es-app-tab {
+  color: #a9b5cb;
+}
+
+html[data-theme="dark"] .es-app-tab[aria-current="page"],
+html[data-theme="dark"] .es-app-menu-languages a[aria-current="true"] {
+  border-color: #8ab4ff;
+  color: #8ab4ff;
+}
+
+html[data-theme="dark"] .es-app-menu-languages a,
+html[data-theme="dark"] .es-app-menu-list li {
+  border-color: #2a3650;
+}
+
+@media print {
+  html[data-android-app="1"] .es-app-tabs[hidden] {
+    display: none !important;
+  }
+}

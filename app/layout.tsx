@@ -16,9 +16,11 @@ import "./travel-guides.css";
 import "./header-controls.css";
 import "./dark-mode.generated.css";
 import "./dark-mode.css";
+import "./android-app-tabs.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
+import { AppTabBar } from "@/components/app-tab-bar";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
 import { TrustpilotScript } from "@/components/trustpilot";
@@ -236,7 +238,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {/* Android app, play_billing only: finishes Google Play purchases that were
               charged but not confirmed. Renders nothing in normal browsers. */}
           {androidMode === "play_billing" ? <PlayBillingRecovery /> : null}
-          <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
+          <SiteChrome header={<SiteHeader />} footer={<SiteFooter />} tabBar={<AppTabBar />}>
             {children}
           </SiteChrome>
           <Ga4Loader

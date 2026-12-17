@@ -147,4 +147,11 @@ export const enAndroid = {
   "appSimple.day2": "2 days",
   "appSimple.daysFew": "{count} days",
   "appSimple.daysMany": "{count} days",
+  "appTabs.shop": "Shop",
+  "appTabs.esims": "My eSIMs",
+  "appTabs.help": "Help",
+  "appTabs.account": "Account",
+  "appTabs.label": "App navigation",
+  "appTabs.menuTitle": "Settings and information",
+  "appTabs.theme": "Dark or light mode",
 } as const;
