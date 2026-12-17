@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { I18nProvider } from "@/components/i18n-provider";
 import { TrustpilotScript, TrustpilotWidget } from "@/components/trustpilot";
 import { locales } from "@/lib/i18n/config";
+import { en } from "@/lib/i18n/dictionaries/en";
 import { buildContentSecurityPolicy } from "@/lib/security-headers";
 import { isTrustpilotImpression, trustpilotLocale, TRUSTPILOT_SCRIPT_SRC } from "@/lib/trustpilot";
 
@@ -19,7 +20,7 @@ describe("Trustpilot Review Collector", () => {
     for (const locale of locales) {
       expect(trustpilotLocale(locale)).toBe(EXPECTED_LOCALES[locale]);
       const html = renderToStaticMarkup(
-        <I18nProvider locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} dictionary={{}}>
+        <I18nProvider locale={locale} dir={locale === "ar" ? "rtl" : "ltr"} dictionary={en}>
           <TrustpilotWidget />
         </I18nProvider>,
       );
