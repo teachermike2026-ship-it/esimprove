@@ -19,7 +19,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { t, locale } = await getI18n();
+  const { t } = await getI18n();
   const db = await getDb();
   const region = await getRegionBySlug(db, slug);
   if (!region) notFound();
@@ -27,10 +27,7 @@ export async function generateMetadata({
   return localizedMetadata({
     path: `/regions/${region.slug}`,
     title: t("regions.metaRegionTitle", { region: regionName }),
-    description:
-      locale === "en"
-        ? region.description || t("regions.metaRegionDescription", { region: regionName })
-        : t("regions.metaRegionDescription", { region: regionName }),
+    description: t("regions.searchRegionDescription", { region: regionName }),
   });
 }
 

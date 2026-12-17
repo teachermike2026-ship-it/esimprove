@@ -1,7 +1,7 @@
 /** French (fr) — public-facing pages. */
 export const publicMessages = {
   "home.metaTitle": "eSIMs de voyage pour votre prochain voyage · Esimprove",
-  "home.metaDescription": "Comparez les plans eSIM de voyage par destination. Explorez données, validité et prix dans la boutique Esimprove.",
+  "home.metaDescription": "Achetez une eSIM de voyage prépayée pour le monde entier. Comparez données, validité et prix : pas de SIM plastique, code QR reçu en ligne en quelques minutes.",
   "home.hero.title3Accent": "l'eSIM",
   "home.hero.badge": "Voyagez connecté, partout",
   "home.hero.benefitInstant": "Activation immédiate",
@@ -188,7 +188,7 @@ export const publicMessages = {
   "catalog.featureQr": "Activation par QR ou manuelle",
   "catalog.featureInstall": "À installer avant le voyage",
   "catalog.metaDestinationsTitle": "Destinations",
-  "catalog.metaDestinationsDescription": "Parcourez les destinations eSIM et comparez les plans par région, validité et prix.",
+  "catalog.metaDestinationsDescription": "Parcourez les destinations eSIM par pays et région. Comparez les forfaits data prépayés par volume, validité et prix, et recevez votre code QR en ligne.",
   "catalog.destinationsEyebrow": "Catalogue des destinations",
   "catalog.destinationsTitle": "Destinations",
   "catalog.destinationsLead": "Choisissez un pays ou une région pour voir les plans. La couverture, le réseau et les conditions du fournisseur varient selon le plan et l’opérateur ; chaque page de plan indique les détails applicables.",
@@ -280,7 +280,7 @@ export const publicMessages = {
   "catalog.keepExploring": "Continuer l’exploration",
   "catalog.moreIn": "Plus dans {region}",
   "catalog.metaPlansTitle": "Plans eSIM de voyage",
-  "catalog.metaPlansDescription": "Recherchez et filtrez les plans eSIM par destination, région, données, validité et prix.",
+  "catalog.metaPlansDescription": "Recherchez et filtrez les forfaits eSIM de voyage par destination, région, données, validité et prix. Choisissez le vôtre et recevez votre code QR en ligne.",
   "catalog.plansEyebrow": "Catalogue des plans",
   "catalog.plansTitle": "Comparer les plans eSIM",
   "catalog.plansLead": "Filtrez le catalogue par destination, données, validité et prix pour trouver le plan adapté à votre voyage.",

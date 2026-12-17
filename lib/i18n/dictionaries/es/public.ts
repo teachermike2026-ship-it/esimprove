@@ -1,7 +1,7 @@
 /** Spanish (es) — public-facing pages. */
 export const publicMessages = {
   "home.metaTitle": "eSIMs de viaje para tu próximo viaje · Esimprove",
-  "home.metaDescription": "Compara planes de eSIM de viaje por destino. Explora datos, validez y precios en la tienda Esimprove.",
+  "home.metaDescription": "Compra planes eSIM prepago para viajar por todo el mundo. Compara datos, validez y precio: sin SIM de plástico y con código QR en línea en minutos.",
   "home.hero.title3Accent": "eSIM",
   "home.hero.badge": "Viaja conectado, en cualquier lugar",
   "home.hero.benefitInstant": "Activación inmediata",
@@ -188,7 +188,7 @@ export const publicMessages = {
   "catalog.featureQr": "Activación QR o manual",
   "catalog.featureInstall": "Instala antes de viajar",
   "catalog.metaDestinationsTitle": "Destinos",
-  "catalog.metaDestinationsDescription": "Explora destinos eSIM y compara planes por región, validez y precio.",
+  "catalog.metaDestinationsDescription": "Explora destinos eSIM por país y región. Compara planes de datos prepago por tamaño, validez y precio, y recibe tu código QR en línea en minutos.",
   "catalog.destinationsEyebrow": "Catálogo de destinos",
   "catalog.destinationsTitle": "Destinos",
   "catalog.destinationsLead": "Elige un país o región para ver planes. La cobertura, red y términos del proveedor varían según el plan y el operador; cada página de plan muestra los detalles que aplican.",
@@ -280,7 +280,7 @@ export const publicMessages = {
   "catalog.keepExploring": "Seguir explorando",
   "catalog.moreIn": "Más en {region}",
   "catalog.metaPlansTitle": "Planes eSIM de viaje",
-  "catalog.metaPlansDescription": "Busca y filtra planes eSIM por destino, región, datos, validez y precio.",
+  "catalog.metaPlansDescription": "Busca y filtra planes eSIM de viaje por destino, región, datos, validez y precio. Elige el que encaja con tu viaje y recibe tu código QR en línea.",
   "catalog.plansEyebrow": "Catálogo de planes",
   "catalog.plansTitle": "Compara planes eSIM",
   "catalog.plansLead": "Filtra el catálogo por destino, datos, validez y precio para encontrar el plan que encaje en tu viaje.",
