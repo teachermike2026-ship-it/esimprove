@@ -31,6 +31,7 @@ html[data-android-app="1"] .es-app-tabs[hidden] {
   height: var(--app-tabs-space);
   margin: 0;
   padding: 0 0 var(--app-tabs-safe);
+  border-radius: 0;
   border-top: 1px solid #e3e9f2;
   background: #fff;
 }
