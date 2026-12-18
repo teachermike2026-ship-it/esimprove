@@ -11,6 +11,8 @@ import { CheckoutPaymentPreview } from "@/components/checkout-payment-preview";
 import { EmptyState } from "@/components/empty-state";
 import { formatData, formatMoney } from "@/lib/money";
 import { formatPreviewUsdtAmount } from "@/lib/crypto-payment";
+import { formShownAt } from "@/lib/bot-check";
+import { captchaSiteKey } from "@/lib/captcha";
 import { newId } from "@/lib/ids";
 import { onlineCheckoutAvailable, paymentProviderKey } from "@/lib/config";
 import { AlertIcon, ArrowRight, LockIcon, ShieldIcon, UserIcon } from "@/components/icons";
@@ -170,6 +172,7 @@ export default async function CheckoutPage({
     );
   }
   const idempotencyKey = newId("checkout");
+  const shownAt = formShownAt();
   const hasUnavailable = cart.lines.some((line) => line.status !== "published");
   // Same guard the checkout action enforces: no payment for an order the
   // supplier cannot fulfil right now (ordering off or balance too low).
@@ -234,6 +237,7 @@ export default async function CheckoutPage({
           disabled={hasUnavailable || supplierUnavailable}
           cryptoAvailable={cryptoAvailable}
           cardReady={cardReady}
+          guestCheck={user ? null : { siteKey: captchaSiteKey(), shownAt }}
         />
 
         <aside className="checkout-sidebar" aria-label={t("checkout.orderSummaryAria")}>

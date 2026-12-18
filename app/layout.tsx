@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { cache } from "react";
@@ -7,18 +8,26 @@ import "./touch.css";
 import "./android-app.css";
 import "./android-app-check.css";
 import "./android-app-legal.css";
-import "./android-app-home.css";
 import "./android-app-simple.css";
 import "./android-app-play-list.css";
 import "./destination-search.css";
+import "./trustpilot.css";
+import "./travel-guides.css";
 import "./header-controls.css";
 import "./dark-mode.generated.css";
 import "./dark-mode.css";
+import "./android-app-tabs.css";
+import "./android-app-shop.css";
+import "./android-app-ui.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
+import { AppTabBar } from "@/components/app-tab-bar";
 import { I18nProvider } from "@/components/i18n-provider";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
+import { TrustpilotScript } from "@/components/trustpilot";
+import { ClarityLoader } from "@/components/clarity";
+import { clarityProjectId } from "@/lib/clarity";
 import { androidAppBootScript, androidPurchaseMode, playCheckoutCheckScript } from "@/lib/android-app";
 import { themeBootScript } from "@/lib/theme";
 import {
@@ -57,6 +66,16 @@ const manrope = localFont({
   display: "swap",
   variable: "--font-manrope",
   fallback: ["Segoe UI", "system-ui", "sans-serif"],
+});
+
+// Android app only (app/android-app-ui.css). Not preloaded: the website never uses it.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-jakarta",
+  preload: false,
+  fallback: ["system-ui", "sans-serif"],
 });
 
 
@@ -186,7 +205,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={descriptor.htmlLang}
       dir={descriptor.dir}
-      className={manrope.variable}
+      className={`${manrope.variable} ${jakarta.variable}`}
       suppressHydrationWarning
     >
       <body>
@@ -231,7 +250,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {/* Android app, play_billing only: finishes Google Play purchases that were
               charged but not confirmed. Renders nothing in normal browsers. */}
           {androidMode === "play_billing" ? <PlayBillingRecovery /> : null}
-          <SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>
+          <SiteChrome header={<SiteHeader />} footer={<SiteFooter />} tabBar={<AppTabBar />}>
             {children}
           </SiteChrome>
           <Ga4Loader
@@ -239,9 +258,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             consentVersion={consentVersion}
             nonce={nonce}
           />
+          <ClarityLoader projectId={noIndex ? "" : clarityProjectId()} consentVersion={consentVersion} nonce={nonce} />
           <AnalyticsTracker consentVersion={consentVersion} />
           <ConsentManager consentVersion={consentVersion} />
           <ServiceWorkerRegistrar />
+          {/* Website only: never loads in the Android app. */}
+          <TrustpilotScript />
         </I18nProvider>
       </body>
     </html>

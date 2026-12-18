@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { AdminIcon, type AdminIconName } from "@/components/admin/admin-icons";
 import { AdminThemeToggle } from "@/components/admin/theme-toggle";
+import { useDismissibleMenus } from "@/components/close-menus-on-navigate";
 import { logoutAction } from "@/lib/auth/actions";
 
 export interface ShellNavItem {
@@ -78,8 +79,52 @@ function NavLinks({ groups, onNavigate }: { groups: ShellNavGroup[]; onNavigate:
   );
 }
 
+/** Phone bottom bar: these sections first (when the role can open them), then "More". */
+const BOTTOM_BAR_HREFS = ["/admin", "/admin/orders", "/admin/analytics", "/admin/support"];
+/** Short names that fit under a bottom-bar icon. */
+const BOTTOM_BAR_LABELS: Record<string, string> = { "/admin/analytics": "Analytics" };
+
+function BottomBar({ groups, onMore, menuOpen }: { groups: ShellNavGroup[]; onMore: () => void; menuOpen: boolean }) {
+  const pathname = usePathname() ?? "/admin";
+  const all = groups.flatMap((group) => group.items);
+  const items = BOTTOM_BAR_HREFS.map((href) => all.find((item) => item.href === href)).filter(
+    (item): item is ShellNavItem => Boolean(item),
+  );
+  const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
+  return (
+    <nav className="as-bottom-bar" aria-label="Admin sections">
+      {items.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <Link key={item.href} href={item.href} className={active ? "is-active" : undefined} aria-current={active ? "page" : undefined}>
+            <span className="as-bottom-icon">
+              <AdminIcon name={(item.icon ?? "more") as AdminIconName} size={22} />
+              {item.badgeCount ? <span className={`as-bottom-badge${item.badgeTone === "danger" ? " is-danger" : ""}`}>{item.badgeCount}</span> : null}
+            </span>
+            <span>{BOTTOM_BAR_LABELS[item.href] ?? item.label}</span>
+          </Link>
+        );
+      })}
+      <button type="button" onClick={onMore} aria-expanded={menuOpen} aria-controls="admin-sidebar">
+        <span className="as-bottom-icon">
+          <AdminIcon name="menu" size={22} />
+        </span>
+        <span>More</span>
+      </button>
+    </nav>
+  );
+}
+
 export function AdminShell({ groups, environment, systemStatus, alertsCount, admin, children }: ShellProps) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // The profile menu closes on an outside tap, Esc, picking an item, or a new page.
+  useDismissibleMenus("details.as-profile");
+  useEffect(() => {
+    document.querySelectorAll<HTMLDetailsElement>("details.as-profile[open]").forEach((menu) => {
+      menu.open = false;
+    });
+  }, [pathname]);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -94,7 +139,7 @@ export function AdminShell({ groups, environment, systemStatus, alertsCount, adm
 
   return (
     <div className={`admin-shell${open ? " is-nav-open" : ""}`}>
-      <aside className="as-sidebar" aria-label="Admin navigation">
+      <aside className="as-sidebar" id="admin-sidebar" aria-label="Admin navigation">
         <div className="as-brand">
           <BrandMark href="/admin" light ariaLabel="Admin overview" />
           <button className="as-icon-button as-close" type="button" onClick={() => setOpen(false)} aria-label="Close menu">
@@ -169,6 +214,7 @@ export function AdminShell({ groups, environment, systemStatus, alertsCount, adm
         <main className="as-content" id="admin-content">
           {children}
         </main>
+        <BottomBar groups={groups} onMore={() => setOpen(true)} menuOpen={open} />
       </div>
     </div>
   );

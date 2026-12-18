@@ -181,6 +181,9 @@ export const account = {
   "guest.findOrderNumberLabel": "Numéro de commande (seulement avec un code d'accès)",
   "guest.findOrderNumberNote": "Le code d'accès est la partie de votre lien après « token= ».",
   "guest.findSubmit": "Ouvrir ma commande",
+  "checkout.captchaRequired": "Effectuez la vérification de sécurité, puis réessayez. Aucun paiement n'a été prélevé.",
+  "checkout.captchaUnavailable": "La vérification de sécurité n'a pas pu se charger. Désactivez votre bloqueur de publicité ou rechargez la page. Vous pouvez aussi vous connecter pour payer.",
+  "checkout.robotRefused": "Nous n'avons pas pu confirmer que vous êtes une personne. Patientez un instant, puis réessayez. Aucun paiement n'a été prélevé.",
   "checkout.emailForOrder": "Courriel pour la commande",
   "checkout.nameOnOrder": "Nom sur la commande",
   "checkout.countryResidence": "Pays de résidence",
@@ -246,9 +249,9 @@ export const account = {
   "checkout.cardFieldsTitle":
     "Informations de carte",
   "checkout.cardFieldsComingSoon":
-    "Bientôt disponible",
+    "Temporairement indisponible",
   "checkout.cardFieldsComingSoonBody":
-    "Le paiement par carte est en cours de connexion via Whop et n’est pas encore disponible. Vous pouvez déjà payer en crypto (USDT BEP-20).",
+    "Le paiement par carte est temporairement indisponible. Réessayez plus tard ou payez en USDT (BEP-20).",
   "checkout.cardFieldsHostedBody":
     "Après avoir continué, le formulaire de paiement sécurisé de Whop s'ouvre à l'étape suivante sur ce site. ESIMPROVE ne voit ni ne conserve jamais votre numéro de carte.",
   "checkout.cardNameLabel":
@@ -260,7 +263,7 @@ export const account = {
   "checkout.cardCvcLabel":
     "Code de sécurité (CVC)",
   "checkout.cardUnavailableSubmit":
-    "Paiement par carte bientôt disponible",
+    "Paiement par carte temporairement indisponible",
   "checkout.cardFieldsNote":
     "Le numéro de carte, la date d’expiration et le code de sécurité ne sont pas collectés dans cet aperçu.",
   "checkout.cryptoPreviewTitle": "Détails de paiement USDT (BEP-20)",

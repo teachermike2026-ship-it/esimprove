@@ -6,11 +6,10 @@ export const es: LegalLanguagePack = {
     heading: "Información del vendedor",
     rows: [
       ["Nombre comercial", "ESIMPROVE"],
-      ["Quién lo gestiona", "ESIMPROVE es una marca en línea gestionada por una persona física. No es una sociedad registrada."],
+      ["Quién lo gestiona", "ESIMPROVE es una marca en línea gestionada por una persona física."],
       ["Nombre legal del titular", "Aún no publicado. Se añadirá aquí antes de activar los pagos con tarjeta."],
       ["País de operación", "Vietnam (ubicación operativa provisional)"],
       ["Dirección postal", "Aún no publicada. No hay oficina abierta al público; el servicio funciona en línea."],
-      ["Número de empresa / IVA", "Ninguno. ESIMPROVE no tiene ni declara número de registro mercantil ni de IVA."],
       ["Correo electrónico (soporte, reclamaciones, privacidad)", "{email}"],
       ["Teléfono", "No hay línea telefónica. El soporte se presta por correo electrónico."],
     ],
@@ -30,7 +29,7 @@ export const es: LegalLanguagePack = {
           id: "who",
           heading: "1. Quiénes somos y cómo contactarnos",
           blocks: [
-            "ESIMPROVE es una tienda en línea de planes de datos eSIM prepago para viajar. Es una marca en línea gestionada por una persona física desde Vietnam, y no una sociedad registrada. Los datos del vendedor que podemos publicar están en el [aviso legal](/legal/notice).",
+            "ESIMPROVE es una tienda en línea de planes de datos eSIM prepago para viajar. Es una marca en línea gestionada por una persona física desde Vietnam. Los datos del vendedor que podemos publicar están en el [aviso legal](/legal/notice).",
             "Puede escribirnos a {email}. Respondemos por correo electrónico; no hay línea telefónica.",
           ],
         },
@@ -587,6 +586,9 @@ export const es: LegalLanguagePack = {
                   ["Whop (proveedor de pagos con tarjeta)", "Procesa pagos con tarjeta, Apple Pay y Google Pay", "Los datos que introduzca en su formulario de pago (correo, tarjeta y facturación), junto con la referencia y el importe del pedido. También se aplica la política de privacidad de Whop."],
                   ["Google y Apple (inicio de sesión opcional)", "Inician su sesión si elige Continuar con Google o Apple", "Su ID de cuenta en ese proveedor, su correo verificado y su nombre"],
                   ["Resend (envío de correos, cuando esté activado)", "Envía correos opcionales del pedido y la eSIM", "Su correo electrónico y el contenido del mensaje"],
+                  ["Trustpilot (widget de reseñas)", "Muestra el botón de reseñas en nuestro sitio web; no se usa en la aplicación Android", "Su dirección IP y los datos de su navegador, como ocurre con cualquier contenido cargado desde otro sitio. No le enviamos su nombre, correo electrónico ni pedido."],
+                  ...(ctx.captchaConfigured ? [["Cloudflare (Turnstile)", "Comprueba que una compra como invitado la hace una persona y no un robot", "Su dirección IP y datos técnicos de su navegador y dispositivo. No le enviamos su nombre, correo electrónico ni pedido."]] : []),
+                  ...(ctx.clarityConfigured ? [["Microsoft (Clarity)", "Analítica opcional, solo con consentimiento", "Páginas públicas vistas, clics, desplazamiento y grabaciones de pantalla de esas páginas, con el texto escrito oculto. Nunca en las páginas de inicio de sesión, carrito, pago o pedidos."]] : []),
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Analítica opcional, solo con consentimiento", "Cookies de analítica y datos de uso"]]
                     : []),
@@ -704,6 +706,7 @@ export const es: LegalLanguagePack = {
                 rows: [
                   ["es_analytics_visitor", "Almacenamiento local", "Identificador seudónimo aleatorio de visitante para nuestra propia analítica (nosotros solo lo guardamos con hash)", "Hasta que borre los datos del sitio"],
                   ["es_analytics_session", "Almacenamiento de sesión", "Agrupa las páginas vistas en una misma visita", "Hasta que cierre la pestaña"],
+                  ...(ctx.clarityConfigured ? [["_clck, _clsk", "Cookies (Microsoft Clarity)", "Reconoce una visita para mostrar cómo se usan las páginas públicas", "Hasta 1 año"]] : []),
                   ...(ctx.ga4Configured
                     ? [["_ga, _ga_*", "Cookies (Google)", "Medición de Google Analytics 4, con las funciones publicitarias desactivadas", "Hasta 2 años"]]
                     : []),
@@ -716,6 +719,7 @@ export const es: LegalLanguagePack = {
             ctx.ga4Configured
               ? "Google Analytics 4 solo se carga después de que acepte la analítica."
               : "Actualmente no se usa Google Analytics en este sitio.",
+            ...(ctx.clarityConfigured ? ["Microsoft Clarity solo se carga después de que acepte la analítica. Registra el uso de las páginas públicas y nunca funciona en las páginas de inicio de sesión, carrito, pago o pedidos."] : []),
             ...(ctx.posthogConfigured ? ["PostHog solo se carga después de que acepte la analítica. La grabación de sesiones y el seguimiento automático de clics están desactivados."] : []),
             "No usamos cookies publicitarias, de remarketing ni de redes sociales. Si eso cambiara, primero actualizaríamos esta política y le pediríamos su consentimiento.",
           ],
@@ -747,7 +751,7 @@ export const es: LegalLanguagePack = {
           id: "seller",
           heading: "1. Vendedor",
           blocks: [
-            "ESIMPROVE es una marca en línea que vende planes de datos eSIM prepago para viajar. La gestiona una persona física desde Vietnam. No es una sociedad registrada y no tiene número de registro mercantil ni de IVA. Los datos completos del vendedor figuran en el recuadro siguiente. Los datos aún no publicados se indican como tales en lugar de inventarse.",
+            "ESIMPROVE es una marca en línea que vende planes de datos eSIM prepago para viajar. La gestiona una persona física desde Vietnam. Los datos completos del vendedor figuran en el recuadro siguiente. Los datos aún no publicados se indican como tales en lugar de inventarse.",
           ],
         },
         {

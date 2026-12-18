@@ -3,18 +3,57 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db/client";
-import { getPublishedArticleBySlug, getRelatedArticles } from "@/lib/blog";
+import { eq } from "drizzle-orm";
+import { getPublishedArticleBySlug, getRelatedArticles, listAllPublishedArticles } from "@/lib/blog";
+import { destinations } from "@/lib/db/schema";
+import type { Database } from "@/lib/db/client";
+import {
+  BLOG_LANGS,
+  blogArticlePath,
+  buildFaqPageJsonLd,
+  demoteBodyH1,
+  loadBlogMeta,
+  type BlogArticleMeta,
+} from "@/lib/blog-meta";
 import { loadSeoSettings, buildArticleJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo";
 import { noIndex, siteUrl } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { localeIntl, locales, localeDescriptors } from "@/lib/i18n/config";
-import { getEditorialArticle } from "@/lib/editorial";
+import { EDITORIAL_ARTICLES, getEditorialArticle } from "@/lib/editorial";
 import { editorialArticleMetadata, EditorialArticlePage } from "@/components/blog/editorial-article-page";
+import { TRAVEL_GUIDES, getTravelGuide } from "@/lib/travel-guides";
+import { travelGuideMetadata, TravelGuidePage } from "@/components/blog/travel-guide-page";
 
 export const dynamic = "force-dynamic";
 
 function absoluteUrl(path: string): string {
   return `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/**
+ * hreflang for an admin article. An article is written in one language
+ * (meta.lang, English by default) and can name its translations. Without
+ * translations an English article keeps the old behaviour: every language
+ * points at the one English URL.
+ */
+async function articleLanguages(db: Database, slug: string, meta: BlogArticleMeta): Promise<Record<string, string>> {
+  const own = absoluteUrl(blogArticlePath(slug, meta.lang));
+  const entries = Object.entries(meta.translations) as [(typeof BLOG_LANGS)[number], string][];
+  if (entries.length === 0) {
+    if (meta.lang !== "en") return { [localeDescriptors[meta.lang].htmlLang]: own, "x-default": own };
+    const all: Record<string, string> = Object.fromEntries(locales.map((code) => [localeDescriptors[code].htmlLang, own]));
+    all["x-default"] = own;
+    return all;
+  }
+  const languages: Record<string, string> = { [localeDescriptors[meta.lang].htmlLang]: own };
+  for (const [code, otherSlug] of entries) {
+    // Only advertise translations that are really live.
+    if (await getPublishedArticleBySlug(db, otherSlug)) {
+      languages[localeDescriptors[code].htmlLang] = absoluteUrl(blogArticlePath(otherSlug, code));
+    }
+  }
+  languages["x-default"] = languages[localeDescriptors.en.htmlLang] ?? own;
+  return languages;
 }
 
 export async function generateMetadata({
@@ -25,31 +64,29 @@ export async function generateMetadata({
   const { slug } = await params;
   const editorial = getEditorialArticle(slug);
   if (editorial) return editorialArticleMetadata(editorial);
+  const guide = getTravelGuide(slug);
+  if (guide) return travelGuideMetadata(guide);
   const db = await getDb();
   const article = await getPublishedArticleBySlug(db, slug);
   if (!article) notFound();
 
   const { locale } = await getI18n();
+  const meta = await loadBlogMeta(db, article.id);
   const title = article.seoTitle || article.title;
   const description = article.seoDescription || article.excerpt;
-  const canonical = article.canonicalUrl || `/blog/${article.slug}`;
+  const canonical = article.canonicalUrl || blogArticlePath(article.slug, meta.lang);
+  // Open Graph image: the featured image when none is set.
   const image = article.ogImage || article.featuredImage;
 
-  // Blog content is English-only. Localised URLs (/fr/blog/…) keep translated
-  // navigation but must not compete with the canonical English article.
+  // An article lives at the URL of its own language (/blog/x for English,
+  // /es/blog/x for Spanish). The same article under another language prefix
+  // keeps translated navigation but must not compete with it.
   const robots: Metadata["robots"] =
-    locale !== "en"
+    locale !== meta.lang
       ? { index: false, follow: true }
       : parseRobots(article.robots);
 
-  // Blog is English-only. Point every hreflang variant at the same English URL
-  // so Google serves the English article to all language audiences. This matches
-  // the 5 entries (en, es, ar, fr, x-default) that other pages use.
-  const blogUrl = `${siteUrl}/blog/${article.slug}`;
-  const blogLanguages = Object.fromEntries(
-    locales.map((code) => [localeDescriptors[code].htmlLang, blogUrl]),
-  );
-  blogLanguages["x-default"] = blogUrl;
+  const blogLanguages = await articleLanguages(db, article.slug, meta);
 
   return {
     title,
@@ -62,7 +99,7 @@ export async function generateMetadata({
       url: canonical,
       type: "article",
       publishedTime: article.publishedAt?.toISOString(),
-      modifiedTime: article.updatedAt.toISOString(),
+      modifiedTime: (meta.updatedDate ? new Date(meta.updatedDate) : article.updatedAt).toISOString(),
       ...(image ? { images: [{ url: image, alt: article.featuredAlt || title }] } : {}),
     },
     twitter: {
@@ -93,6 +130,8 @@ export default async function BlogArticlePage({
   const { slug } = await params;
   const editorial = getEditorialArticle(slug);
   if (editorial) return <EditorialArticlePage article={editorial} />;
+  const guide = getTravelGuide(slug);
+  if (guide) return <TravelGuidePage guide={guide} />;
   const db = await getDb();
   const [article, settings] = await Promise.all([
     getPublishedArticleBySlug(db, slug),
@@ -109,17 +148,25 @@ export default async function BlogArticlePage({
     }).format(date);
   };
 
-  const related = await getRelatedArticles(db, article.id, article.categoryId, 3);
-  const canonical = article.canonicalUrl || absoluteUrl(`/blog/${article.slug}`);
+  const meta = await loadBlogMeta(db, article.id);
+  const authorName = meta.authorName || article.authorName;
+  const updatedAt = meta.updatedDate ? new Date(`${meta.updatedDate}T12:00:00Z`) : article.updatedAt;
+  const related = meta.relatedSlugs.length > 0 ? await pickedRelated(db, meta.relatedSlugs, article.id) : await getRelatedArticles(db, article.id, article.categoryId, 3);
+  const [country] = meta.countrySlug
+    ? await db.select({ slug: destinations.slug, name: destinations.name }).from(destinations).where(eq(destinations.slug, meta.countrySlug)).limit(1)
+    : [];
+  const faqJsonLd = buildFaqPageJsonLd(meta.faq);
+  const bodyDir = meta.lang === "ar" ? "rtl" : "ltr";
+  const canonical = article.canonicalUrl || absoluteUrl(blogArticlePath(article.slug, meta.lang));
   const articleJsonLd = buildArticleJsonLd(settings, {
     title: article.seoTitle || article.title,
     description: article.seoDescription || article.excerpt,
     url: canonical,
     image: article.ogImage || article.featuredImage || undefined,
     publishedAt: article.publishedAt,
-    updatedAt: article.updatedAt,
-    authorName: article.authorName ?? undefined,
-    inLanguage: "en",
+    updatedAt,
+    authorName: authorName ?? undefined,
+    inLanguage: meta.lang,
   });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: t("nav.home"), url: siteUrl },
@@ -142,6 +189,9 @@ export default async function BlogArticlePage({
         nonce={nonce}
         dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd }}
       />
+      {faqJsonLd ? (
+        <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: faqJsonLd }} />
+      ) : null}
 
       <nav aria-label="Breadcrumb" className="breadcrumbs">
         <Link href={href("/")}>{t("nav.home")}</Link>
@@ -157,7 +207,7 @@ export default async function BlogArticlePage({
         <span aria-current="page">{article.title}</span>
       </nav>
 
-      {locale !== "en" ? (
+      {locale !== meta.lang && meta.lang === "en" ? (
         <div className="callout section-tight">
           <p>{t("blog.contentNotice")}</p>
         </div>
@@ -169,18 +219,18 @@ export default async function BlogArticlePage({
           <h1>{article.title}</h1>
           {article.excerpt ? <p className="es-page-lead">{article.excerpt}</p> : null}
           <p className="small muted">
-            {article.authorName ? <>{t("blog.by", { author: article.authorName })} · </> : null}
+            {authorName ? <>{t("blog.by", { author: authorName })} · </> : null}
             {article.publishedAt ? (
               <time dateTime={article.publishedAt.toISOString()}>
                 {formatDate(article.publishedAt)}
               </time>
             ) : null}
-            {article.updatedAt.getTime() - (article.publishedAt?.getTime() ?? 0) > 86_400_000 ? (
+            {updatedAt.getTime() - (article.publishedAt?.getTime() ?? 0) > 86_400_000 ? (
               <>
                 {" "}
                 · {t("blog.updated")}{" "}
-                <time dateTime={article.updatedAt.toISOString()}>
-                  {formatDate(article.updatedAt)}
+                <time dateTime={updatedAt.toISOString()}>
+                  {formatDate(updatedAt)}
                 </time>
               </>
             ) : null}
@@ -198,10 +248,32 @@ export default async function BlogArticlePage({
 
         <div
           className="blog-article-body"
-          lang="en"
-          dir="ltr"
-          dangerouslySetInnerHTML={{ __html: article.bodyHtml }}
+          lang={meta.lang}
+          dir={bodyDir}
+          dangerouslySetInnerHTML={{ __html: demoteBodyH1(article.bodyHtml) }}
         />
+
+        {country ? (
+          <aside className="card blog-country-cta" aria-labelledby="country-cta-heading">
+            <h2 id="country-cta-heading">{t("blog.countryCtaTitle", { country: country.name })}</h2>
+            <p>{t("blog.countryCtaBody")}</p>
+            <Link className="btn btn-primary" href={href(`/destinations/${country.slug}`)}>
+              {t("blog.countryCtaButton", { country: country.name })}
+            </Link>
+          </aside>
+        ) : null}
+
+        {meta.faq.length > 0 ? (
+          <section className="blog-faq" aria-labelledby="faq-heading" lang={meta.lang} dir={bodyDir}>
+            <h2 id="faq-heading">{t("blog.faqTitle")}</h2>
+            {meta.faq.map((item, index) => (
+              <details key={index} className="blog-faq-item">
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </section>
+        ) : null}
 
         {article.tags.length > 0 ? (
           <footer className="blog-article-tags">
@@ -277,4 +349,25 @@ export default async function BlogArticlePage({
       ) : null}
     </div>
   );
+}
+
+type RelatedCard = { id: string; slug: string; title: string; excerpt: string; featuredImage: string; featuredAlt: string };
+
+/** The related articles the editor picked, in that order: admin articles or built-in guides. */
+async function pickedRelated(db: Database, slugs: string[], selfId: string): Promise<RelatedCard[]> {
+  const published = (await listAllPublishedArticles(db)).filter((a) => a.id !== selfId);
+  const builtIn = [...EDITORIAL_ARTICLES, ...TRAVEL_GUIDES];
+  const cards: RelatedCard[] = [];
+  for (const slug of slugs) {
+    const own = published.find((a) => a.slug === slug);
+    if (own) {
+      cards.push(own);
+      continue;
+    }
+    const guide = builtIn.find((a) => a.slug === slug);
+    if (guide) {
+      cards.push({ id: guide.slug, slug: guide.slug, title: guide.title, excerpt: "description" in guide ? String(guide.description ?? "") : "", featuredImage: "", featuredAlt: "" });
+    }
+  }
+  return cards;
 }

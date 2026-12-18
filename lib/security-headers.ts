@@ -24,6 +24,9 @@
  */
 
 import { postHogCspOrigins } from "./observability/posthog-config";
+import { TRUSTPILOT_WIDGET_ORIGIN } from "./trustpilot";
+import { CLARITY_CSP_SOURCE } from "./clarity";
+import { TURNSTILE_ORIGIN } from "./captcha";
 
 export interface ContentSecurityPolicyOptions {
   /** Fresh per-request nonce. A policy without a nonce blocks inline scripts. */
@@ -39,6 +42,12 @@ export interface ContentSecurityPolicyOptions {
    * payment page, never site-wide.
    */
   whopElements?: "sandbox" | "production";
+  /** Allow the Trustpilot review widget (script and iframe). Storefront pages, not the admin. */
+  trustpilot?: boolean;
+  /** Allow Microsoft Clarity. Only when a project id is set. */
+  clarity?: boolean;
+  /** Allow Cloudflare Turnstile (guest checkout CAPTCHA). Only when its keys are set. */
+  captcha?: boolean;
 }
 
 /**
@@ -163,9 +172,8 @@ export const PLAY_CHECKOUT_PAGE_SOURCES = [
 
 /**
  * The Android app's home pages, which also get PLAY_CHECKOUT_PERMISSIONS_POLICY:
- * the "Popular destinations" list reads Google Play prices with
- * `getDetails()`, which Chrome refuses under `payment=()`. Nothing is bought
- * here; the policy only lets the page ask Google Play for prices. Our own
+ * the Shop reads Google Play prices with `getDetails()` and its plan sheet
+ * buys with `PaymentRequest`, which Chrome refuses under `payment=()`. Our own
  * origin only. Every other page keeps `payment=()`.
  */
 export const APP_HOME_PAGE_SOURCES = ["/", "/:locale(fr|es|ar)"] as const;
@@ -232,6 +240,12 @@ export function buildContentSecurityPolicy(
     scriptSources.push(...whop.script, ...WHOP_FIRST_PARTY_ORIGINS);
     connectSources.push(...whop.connect, ...WHOP_FIRST_PARTY_ORIGINS);
   }
+  if (options.trustpilot) scriptSources.push(TRUSTPILOT_WIDGET_ORIGIN);
+  if (options.captcha) scriptSources.push(TURNSTILE_ORIGIN);
+  if (options.clarity) {
+    scriptSources.push(CLARITY_CSP_SOURCE);
+    connectSources.push(CLARITY_CSP_SOURCE);
+  }
   // The Android app's Google Play checkout: Chrome checks the payment method
   // identifier https://play.google.com/billing against connect-src before it
   // creates the PaymentRequest. Exact origin only, no wildcard.
@@ -243,6 +257,12 @@ export function buildContentSecurityPolicy(
 
   const mediaSources = ["'self'"];
   mediaSources.push(...(options.mediaHosts ?? configuredCspHosts("CSP_MEDIA_HOSTS")));
+
+  const frameSources = [
+    ...(whop ? [...whop.frame, ...WHOP_FIRST_PARTY_ORIGINS] : []),
+    ...(options.trustpilot ? [TRUSTPILOT_WIDGET_ORIGIN] : []),
+    ...(options.captcha ? [TURNSTILE_ORIGIN] : []),
+  ];
 
   const directives = [
     "default-src 'self'",
@@ -258,7 +278,7 @@ export function buildContentSecurityPolicy(
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    whop ? `frame-src ${[...whop.frame, ...WHOP_FIRST_PARTY_ORIGINS].join(" ")}` : "frame-src 'none'",
+    `frame-src ${frameSources.length > 0 ? frameSources.join(" ") : "'none'"}`,
     "manifest-src 'self'",
   ];
   if (options.upgradeInsecureRequests === true) {

@@ -11,6 +11,7 @@ import { formatData, formatMoney, isUnlimitedData } from "@/lib/money";
 import { siteUrl } from "@/lib/config";
 import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForDestination, editorialForRegion } from "@/lib/editorial";
+import { travelGuideForDestination } from "@/lib/travel-guides";
 import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
@@ -239,7 +240,10 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
         ])
       ).ok;
   // Pass readers (and link equity) from the plan to its in-depth travel guide.
-  const guide = editorialForDestination(plan.destinationSlug) ?? editorialForRegion(plan.regionSlug);
+  const guide =
+    editorialForDestination(plan.destinationSlug) ??
+    travelGuideForDestination(plan.destinationSlug) ??
+    editorialForRegion(plan.regionSlug);
   const planUrl = absoluteLocalizedUrl(`/plans/${plan.slug}`, locale, siteUrl);
   const ogImageUrl = `${siteUrl}/og/plan/${plan.slug}`;
   const productJsonLd = {
@@ -392,7 +396,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 <p>{t("demo.detailDescription")}</p>
               </div>
             ) : (
-              <div className="callout">
+              <div className="callout" data-app-trim="">
                 <ShieldIcon className="inline-icon" />
                 <p>
                   <AppText web={t("catalog.coverageNote")} app={t("appText.catalog.coverageNote")} />
@@ -420,7 +424,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 <h3>
                   <SignalIcon className="inline-icon" /> {t("catalog.checkDevice")}
                 </h3>
-                <p className="muted small">{t("catalog.checkDeviceBody")}</p>
+                <p className="muted small" data-app-trim="">{t("catalog.checkDeviceBody")}</p>
                 <Link
                   className="button button-ghost button-small"
                   href={href("/compatibility")}
@@ -432,7 +436,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
                 <h3>
                   <QrIcon className="inline-icon" /> {t("catalog.readGuide")}
                 </h3>
-                <p className="muted small">{t("catalog.readGuideBody")}</p>
+                <p className="muted small" data-app-trim="">{t("catalog.readGuideBody")}</p>
                 <Link className="button button-ghost button-small" href={href("/guides")}>
                   {t("catalog.openGuides")} <ArrowRight className="inline-icon" />
                 </Link>
@@ -449,7 +453,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
           </section>
 
           {planFaqs.length > 0 ? (
-            <section className="card form" aria-labelledby="plan-faqs">
+            <section className="card form" aria-labelledby="plan-faqs" data-app-trim="">
               <h2 id="plan-faqs">{t("plan.faqTitle")}</h2>
               <dl className="faq-list">
                 {planFaqs.map(({ question, answer, appQuestion, appAnswer }) => (
@@ -534,7 +538,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             <h2>
               <GlobeIcon className="inline-icon" /> {t("catalog.needDestination")}
             </h2>
-            <p className="muted small">{t("catalog.needDestinationBody")}</p>
+            <p className="muted small" data-app-trim="">{t("catalog.needDestinationBody")}</p>
             <Link className="button button-ghost button-small" href={href("/plans")}>
               {t("catalog.allPlans")} <ArrowRight className="inline-icon" />
             </Link>
@@ -547,7 +551,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
         <section className="section" aria-labelledby="related-plans" data-play-unlisted={relatedInApp ? undefined : ""}>
           <div className="section-heading">
             <div>
-              <p className="eyebrow">{t("catalog.sameDestination")}</p>
+              <p className="eyebrow" data-app-trim="">{t("catalog.sameDestination")}</p>
               <h2 id="related-plans">{t("catalog.compareOther")}</h2>
             </div>
           </div>

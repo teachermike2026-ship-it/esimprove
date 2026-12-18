@@ -32,7 +32,10 @@ export async function sendTransactionalEmail(
   const emailEventId = newId("email");
   // Guest orders may have no email address at all. Nothing is sent or logged;
   // the customer reads the same information on their secure order page.
-  if (!input.to.trim()) return { ok: false, emailEventId };
+  if (!input.to.trim()) {
+    console.warn(`[email] ${input.template} was not sent: no recipient address`);
+    return { ok: false, emailEventId };
+  }
   const safeBody = redactSensitiveEmailText(input.text);
   await db.insert(emailEvents).values({
     id: emailEventId,
@@ -66,6 +69,12 @@ export async function sendTransactionalEmail(
     const safeError = redactSensitiveEmailText(
       error instanceof Error ? error.message : String(error),
     ).slice(0, 500);
+    // Never fail silently: Netlify function logs are where a missing key, an
+    // unverified sender domain or a Resend rate limit becomes visible. The
+    // recipient and key are not logged; the email center keeps the full row.
+    console.error(
+      `[email] ${input.template} was not sent (event ${emailEventId}, transport ${getEmailTransport().key}): ${safeError}`,
+    );
     await db
       .update(emailEvents)
       .set({

@@ -9,11 +9,10 @@ export const en: LegalLanguagePack = {
     heading: "Seller information",
     rows: [
       ["Trading name", "ESIMPROVE"],
-      ["Who operates it", "ESIMPROVE is an online brand run by an individual operator. It is not a registered company."],
+      ["Who operates it", "ESIMPROVE is an online brand run by an individual operator."],
       ["Operator's legal name", "Not yet published. It will be added here before card payments are enabled."],
       ["Operating country", "Vietnam (provisional operating location)"],
       ["Postal address", "Not yet published. There is no public office; the service runs online."],
-      ["Company / VAT number", "None. ESIMPROVE does not hold or claim a company registration or VAT number."],
       ["Email (support, complaints, privacy)", "{email}"],
       ["Telephone", "No telephone line. Support is provided by email."],
     ],
@@ -33,7 +32,7 @@ export const en: LegalLanguagePack = {
           id: "who",
           heading: "1. Who we are and how to reach us",
           blocks: [
-            "ESIMPROVE is an online store for prepaid travel eSIM data plans. It is an online brand run by an individual operator from Vietnam, and it is not a registered company. The seller details we can currently publish are in the [legal notice](/legal/notice).",
+            "ESIMPROVE is an online store for prepaid travel eSIM data plans. It is an online brand run by an individual operator from Vietnam. The seller details we can currently publish are in the [legal notice](/legal/notice).",
             "You can contact us at {email}. We answer by email; there is no telephone line.",
           ],
         },
@@ -590,6 +589,9 @@ export const en: LegalLanguagePack = {
                   ["Whop (card payment provider)", "Processes card, Apple Pay and Google Pay payments", "Data you enter in its payment form (email, card and billing details), plus the order reference and amount. Whop's own privacy policy also applies."],
                   ["Google and Apple (optional sign-in)", "Sign you in when you choose Continue with Google or Apple", "Your account ID with that provider, verified email address and name"],
                   ["Resend (email delivery, when enabled)", "Sends optional order and eSIM emails", "Your email address and the message content"],
+                  ["Trustpilot (review widget)", "Shows the review button on our website; it is not used in the Android app", "Your IP address and browser details, as with any content loaded from another site. We do not send it your name, email or order."],
+                  ...(ctx.captchaConfigured ? [["Cloudflare (Turnstile)", "Checks that a guest checkout is made by a person, not a robot", "Your IP address and technical details of your browser and device. We do not send it your name, email or order."]] : []),
+                  ...(ctx.clarityConfigured ? [["Microsoft (Clarity)", "Optional analytics, only with consent", "Public pages viewed, clicks, scrolling and screen recordings of those pages, with typed text hidden. Never on sign-in, cart, checkout or order pages."]] : []),
                   ...(ctx.ga4Configured
                     ? [["Google (Google Analytics 4)", "Optional analytics, only with consent", "Analytics cookies and usage data"]]
                     : []),
@@ -707,6 +709,7 @@ export const en: LegalLanguagePack = {
                 rows: [
                   ["es_analytics_visitor", "Local storage", "Random pseudonymous visitor ID for our own analytics (stored by us only as a hash)", "Until you clear site data"],
                   ["es_analytics_session", "Session storage", "Groups page views within one visit", "Until you close the tab"],
+                  ...(ctx.clarityConfigured ? [["_clck, _clsk", "Cookies (Microsoft Clarity)", "Recognises a visit to show how public pages are used", "Up to 1 year"]] : []),
                   ...(ctx.ga4Configured
                     ? [["_ga, _ga_*", "Cookies (Google)", "Google Analytics 4 measurement, with advertising features turned off", "Up to 2 years"]]
                     : []),
@@ -719,6 +722,7 @@ export const en: LegalLanguagePack = {
             ctx.ga4Configured
               ? "Google Analytics 4 loads only after you accept analytics."
               : "Google Analytics is not currently used on this site.",
+            ...(ctx.clarityConfigured ? ["Microsoft Clarity loads only after you accept analytics. It records how public pages are used, and never runs on sign-in, cart, checkout or order pages."] : []),
             ...(ctx.posthogConfigured ? ["PostHog loads only after you accept analytics. Session recording and automatic click tracking are turned off."] : []),
             "We do not use advertising, remarketing or social media tracking cookies. If that ever changes, we will update this policy first and ask for your consent.",
           ],
@@ -750,7 +754,7 @@ export const en: LegalLanguagePack = {
           id: "seller",
           heading: "1. Seller",
           blocks: [
-            "ESIMPROVE is an online brand selling prepaid travel eSIM data plans. It is run by an individual operator from Vietnam, and it is not a registered company. It has no company registration or VAT number. The full seller details are in the box below. Details we have not yet published are marked as such rather than invented.",
+            "ESIMPROVE is an online brand selling prepaid travel eSIM data plans. It is run by an individual operator from Vietnam. The full seller details are in the box below. Details we have not yet published are marked as such rather than invented.",
           ],
         },
         {

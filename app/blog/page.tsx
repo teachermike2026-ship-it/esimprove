@@ -7,10 +7,9 @@ import { localeIntl } from "@/lib/i18n/config";
 import { blogMetadata, blogUrl } from "@/lib/blog-seo";
 import {
   editorialCard,
-  listBlogCards,
-  listBlogCategories,
   paginate,
 } from "@/lib/blog-public";
+import { listAllBlogCards, listAllBlogCategories } from "@/lib/travel-guides/listing";
 import { EDITORIAL_ARTICLES } from "@/lib/editorial";
 import { siteName } from "@/lib/config";
 import { BlogCardView } from "@/components/blog/blog-card";
@@ -31,7 +30,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const { page, query } = readParams(await searchParams);
   const title = page > 1 ? `${t("blog.metaTitle")}: travel eSIM guides — page ${page}` : `Travel eSIM Guides & Insights | ${siteName} Blog`;
   // Out-of-range pages render the last page, so they must not be indexed as duplicates.
-  const { pageCount } = paginate(await listBlogCards(await getDb(), {}), 1);
+  const { pageCount } = paginate(await listAllBlogCards(await getDb(), {}), 1);
   return blogMetadata({
     path: page > 1 ? `/blog?page=${page}` : "/blog",
     title,
@@ -47,7 +46,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: Se
   const { t, href, locale } = await getI18n();
   const { page, query } = readParams(await searchParams);
   const db = await getDb();
-  const [cards, categories] = await Promise.all([listBlogCards(db, { query }), listBlogCategories(db)]);
+  const [cards, categories] = await Promise.all([listAllBlogCards(db, { query }), listAllBlogCategories(db)]);
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const dateFormat = new Intl.DateTimeFormat(localeIntl(locale), { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const labels = {

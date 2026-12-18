@@ -321,7 +321,7 @@ async function deliverEmail(
     status = "failed";
     failure = redactSensitiveEmailText(error instanceof Error ? error.message : String(error));
     console.warn(
-      `eSIM email for order ${input.order.orderNumber} was not sent (${error instanceof Error ? error.name : "error"}); the QR code remains available on the order page.`,
+      `eSIM email for order ${input.order.orderNumber} was not sent (${error instanceof Error ? error.name : "error"}): ${failure.slice(0, 300)}; the QR code remains available on the order page.`,
     );
   }
 

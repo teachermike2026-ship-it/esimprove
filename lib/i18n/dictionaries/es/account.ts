@@ -181,6 +181,9 @@ export const account = {
   "guest.findOrderNumberLabel": "Número de pedido (solo con código de acceso)",
   "guest.findOrderNumberNote": "El código de acceso es la parte de tu enlace después de «token=».",
   "guest.findSubmit": "Abrir mi pedido",
+  "checkout.captchaRequired": "Completa la comprobación de seguridad e inténtalo de nuevo. No se ha cobrado nada.",
+  "checkout.captchaUnavailable": "No se pudo cargar la comprobación de seguridad. Desactiva el bloqueador de anuncios o recarga la página. También puedes iniciar sesión para pagar.",
+  "checkout.robotRefused": "No pudimos confirmar que eres una persona. Espera un momento e inténtalo de nuevo. No se ha cobrado nada.",
   "checkout.emailForOrder": "Correo para el pedido",
   "checkout.nameOnOrder": "Nombre en el pedido",
   "checkout.countryResidence": "País de residencia",
@@ -245,9 +248,9 @@ export const account = {
   "checkout.cardFieldsTitle":
     "Datos de la tarjeta",
   "checkout.cardFieldsComingSoon":
-    "Próximamente",
+    "No disponible temporalmente",
   "checkout.cardFieldsComingSoonBody":
-    "Los pagos con tarjeta se están conectando a través de Whop y aún no están disponibles. Ya puedes pagar con cripto (USDT BEP-20).",
+    "El pago con tarjeta no está disponible temporalmente. Inténtelo más tarde o pague con USDT (BEP-20).",
   "checkout.cardFieldsHostedBody":
     "Al continuar, el formulario de pago seguro de Whop se abre en el siguiente paso en este sitio. ESIMPROVE nunca ve ni guarda el número de tu tarjeta.",
   "checkout.cardNameLabel":
@@ -259,7 +262,7 @@ export const account = {
   "checkout.cardCvcLabel":
     "Código de seguridad (CVC)",
   "checkout.cardUnavailableSubmit":
-    "Pago con tarjeta próximamente",
+    "Pago con tarjeta no disponible temporalmente",
   "checkout.cardFieldsNote":
     "En esta vista previa no se recogen el número de tarjeta, la fecha de caducidad ni el código de seguridad.",
   "checkout.cryptoPreviewTitle": "Datos de pago en USDT (BEP-20)",

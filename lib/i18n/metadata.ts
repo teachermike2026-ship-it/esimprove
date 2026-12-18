@@ -20,11 +20,10 @@ interface LocalizedMetadataInput {
 /**
  * Builds page metadata for the active locale.
  *
- * Canonical always points at the English (unprefixed) URL regardless of locale.
- * Product data is English-only across all locales, so localized pages must
- * defer to English as the canonical to avoid "Duplicate without user-selected
- * canonical" in GSC. Hreflang tags still cover all four locales so Google can
- * serve the right language variant to each user.
+ * Each language version is its own canonical (/es/about points at /es/about):
+ * the pages are translated, and Google ignores translations whose canonical
+ * points at another language. Hreflang tags link the four versions together.
+ * English-only content (the blog) does not use this helper: see lib/blog-seo.ts.
  *
  * Open Graph and Twitter tags are emitted per page: a page-level `openGraph`
  * replaces the root layout's object wholesale, so anything left out here would
@@ -61,7 +60,7 @@ export async function localizedMetadata({
     ...(resolvedTitle !== undefined ? { title: resolvedTitle } : {}),
     ...(description ? { description } : {}),
     alternates: {
-      canonical: absoluteLocalizedUrl(path, "en", siteUrl),
+      canonical: absoluteLocalizedUrl(path, locale, siteUrl),
       languages,
     },
     ...(robots ? { robots } : {}),

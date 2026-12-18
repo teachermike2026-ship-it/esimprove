@@ -1,0 +1,489 @@
+/*
+ * Android app only: fixed bottom tab bar, and no website header or footer.
+ * Every visible rule is scoped to html[data-android-app="1"], set before the
+ * first paint (lib/android-app.ts), so the website never changes.
+ */
+html[data-android-app="1"] {
+  --app-tabs-height: 70px;
+  /* Gap between the floating bar and the bottom edge / the phone's home bar. */
+  --app-tabs-gap: 14px;
+  /* The phone's home bar / gesture area. */
+  --app-tabs-safe: env(safe-area-inset-bottom, 0px);
+  --app-tabs-space: calc(
+    var(--app-tabs-height) + var(--app-tabs-gap) + var(--app-tabs-safe)
+  );
+  scroll-padding-bottom: calc(var(--app-tabs-space) + 12px);
+}
+
+html[data-android-app="1"] .es-header,
+html[data-android-app="1"] .es-footer {
+  display: none !important;
+}
+
+/* The end of every page stays readable above the bar; content scrolls under it. */
+html[data-android-app="1"] body {
+  padding-bottom: calc(var(--app-tabs-space) + 36px);
+}
+
+/* The app demo's floating glass bar: a rounded pill with side margins. */
+html[data-android-app="1"] .es-app-tabbar[hidden] {
+  position: fixed !important;
+  inset-inline: 16px !important;
+  bottom: calc(var(--app-tabs-gap) + var(--app-tabs-safe)) !important;
+  z-index: 150;
+  display: grid !important;
+  grid-template-columns: repeat(var(--es-tab-count, 3), minmax(0, 1fr));
+  box-sizing: border-box;
+  max-width: 460px;
+  height: var(--app-tabs-height);
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: 35px;
+  background: var(--app-glass);
+  box-shadow:
+    var(--app-shadow),
+    inset 0 0 0 1px var(--app-glass-edge);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  transition: transform 420ms cubic-bezier(0.5, 0, 0.7, 0.4);
+}
+
+/* Out of the way while a plan page or the search panel is open. */
+html[data-android-app="1"][data-app-overlay] .es-app-tabbar[hidden] {
+  transform: translateY(160%);
+  transition-timing-function: cubic-bezier(0.3, 1.3, 0.45, 1);
+}
+
+/* The white pill behind the active tab. The tab bar slides it with a stretch. */
+html[data-android-app="1"] .es-app-tab-pill {
+  --es-tab-dir: 1;
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 6px;
+  width: calc((100% - 12px) / var(--es-tab-count, 3));
+  border-radius: 29px;
+  background: var(--app-pill);
+  box-shadow: 0 6px 16px -8px rgba(17, 24, 44, 0.35);
+  transform: translateX(
+    calc(var(--es-tab-index, 0) * 100% * var(--es-tab-dir))
+  );
+  pointer-events: none;
+}
+
+html[data-android-app="1"][dir="rtl"] .es-app-tab-pill {
+  --es-tab-dir: -1;
+}
+
+.es-app-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 4px;
+  border-radius: 29px;
+  color: var(--app-mut, #56627a);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.es-app-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.es-app-tab svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.es-app-tab[data-active] {
+  color: var(--app-gd, #1a56d6);
+}
+
+.es-app-tab[data-active] svg {
+  animation: es-app-tab-hop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes es-app-tab-hop {
+  40% {
+    transform: translateY(-5px) scale(1.12);
+  }
+}
+
+/* Liked plans count on My eSIMs. */
+.es-app-tab-badge {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: calc(50% + 6px);
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #ff4d6d;
+  color: #fff;
+  font-size: 11px;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.es-app-tab-badge[data-on] {
+  transform: scale(1);
+}
+
+.es-app-tab:focus-visible {
+  outline: 3px solid var(--app-g, #1d63ed);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-android-app="1"] .es-app-tabbar[hidden],
+  .es-app-tab,
+  .es-app-tab-badge {
+    transition: none;
+  }
+
+  .es-app-tab[data-active] svg {
+    animation: none;
+  }
+}
+
+/* Browsers without backdrop blur: a solid enough bar to stay readable. */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  html[data-android-app="1"] .es-app-tabbar[hidden] {
+    background: var(--app-card);
+  }
+}
+
+/* The cookie banner sits above the bar, never over it. */
+html[data-android-app="1"] .consent-banner,
+html[data-android-app="1"] .analytics-consent {
+  bottom: calc(var(--app-tabs-space) + 12px);
+}
+
+/* Account tab: cards from profile to app version. */
+.es-app-menu {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.es-app-card {
+  margin: 0 0 14px;
+  padding: 16px;
+  border: 1px solid #e3e9f2;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.es-app-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.es-app-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.es-app-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #1d63ed;
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.es-app-profile-text {
+  min-width: 0;
+}
+
+.es-app-profile-text h1 {
+  margin: 0;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.es-app-profile-text p {
+  margin: 2px 0 4px;
+  color: #56627a;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+[dir="rtl"] .es-app-profile-text p {
+  text-align: right;
+}
+
+.es-app-profile-text a,
+.es-app-more,
+.es-app-menu-list a.es-app-receipt-link {
+  color: #1d63ed;
+  font-weight: 700;
+}
+
+.es-app-profile-text a,
+.es-app-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: none;
+}
+
+.es-app-note {
+  margin: 6px 0 0;
+  color: #56627a;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.es-app-strong {
+  margin: 0;
+  font-weight: 700;
+}
+
+.es-app-order {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.es-app-menu-list .es-app-order a:first-child {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  min-height: 58px;
+}
+
+.es-app-menu-list .es-app-order a.es-app-receipt-link {
+  flex: none;
+  width: auto;
+}
+
+.es-app-order small {
+  color: #56627a;
+  font-weight: 500;
+}
+
+.es-app-switch {
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #b6c1d3;
+  appearance: none;
+  cursor: pointer;
+}
+
+.es-app-switch::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: inset-inline-start 0.15s;
+}
+
+.es-app-switch:checked {
+  background: #1d63ed;
+}
+
+.es-app-switch:checked::before {
+  inset-inline-start: 23px;
+}
+
+.es-app-switch:focus-visible {
+  outline: 2px solid #1d63ed;
+  outline-offset: 2px;
+}
+
+.es-app-menu-error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.86rem;
+}
+
+.es-app-menu-list summary {
+  min-height: 48px;
+  padding: 13px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.es-app-version {
+  margin: 4px 0 12px;
+  color: #7a859b;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+/* Receipt and delete-account pages (app and website). */
+.es-receipt {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.es-receipt h1 {
+  margin-bottom: 16px;
+}
+
+[dir="rtl"] .es-receipt .meta-list dd {
+  text-align: end;
+}
+
+.es-receipt-items {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-receipt-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid #e3e9f2;
+}
+
+.es-receipt-total {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.button.es-app-delete {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
+}
+
+.es-app-menu-languages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.es-app-menu-languages a {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border: 1px solid #d5deeb;
+  border-radius: 12px;
+  color: var(--ink, #11182c);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.es-app-menu-languages a[aria-current="true"] {
+  border-color: #1d63ed;
+  color: #1d63ed;
+}
+
+.es-app-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.es-app-menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-app-menu-list li + li,
+.es-app-menu-list .es-app-menu-list li {
+  border-top: 1px solid #e3e9f2;
+}
+
+.es-app-menu-list a,
+.es-app-menu-button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink, #11182c);
+  font: inherit;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.es-app-menu-list a.es-app-danger {
+  color: #b42318;
+}
+
+html[data-theme="dark"] .es-app-menu-languages a[aria-current="true"] {
+  border-color: #8ab4ff;
+  color: #8ab4ff;
+}
+
+html[data-theme="dark"] .es-app-menu-languages a,
+html[data-theme="dark"] .es-app-menu-list li,
+html[data-theme="dark"] .es-receipt-items li {
+  border-color: #2a3650;
+}
+
+html[data-theme="dark"] .es-app-card {
+  border-color: #2a3650;
+  background: #111a2e;
+}
+
+html[data-theme="dark"] .es-app-profile-text p,
+html[data-theme="dark"] .es-app-note,
+html[data-theme="dark"] .es-app-order small,
+html[data-theme="dark"] .es-app-version {
+  color: #a9b5cb;
+}
+
+html[data-theme="dark"] .es-app-profile-text a,
+html[data-theme="dark"] .es-app-more,
+html[data-theme="dark"] .es-app-menu-list a.es-app-receipt-link {
+  color: #8ab4ff;
+}
+
+html[data-theme="dark"] .es-app-menu-error,
+html[data-theme="dark"] .es-app-menu-list a.es-app-danger {
+  color: #ff9d94;
+}
+
+@media print {
+  .es-no-print {
+    display: none !important;
+  }
+
+  html[data-android-app="1"] .es-app-tabbar[hidden] {
+    display: none !important;
+  }
+}

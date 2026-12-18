@@ -13,7 +13,7 @@ export function EditorialGuideCard({
   linkLabel,
   intro,
 }: {
-  article: EditorialArticle;
+  article: Pick<EditorialArticle, "slug" | "title" | "excerpt">;
   href: (path: string) => string;
   eyebrow: string;
   linkLabel: string;

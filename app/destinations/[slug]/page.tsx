@@ -16,6 +16,7 @@ import { DestinationCard } from "@/components/destination-card";
 import { DestinationFlag } from "@/components/country-flag";
 import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForDestination } from "@/lib/editorial";
+import { travelGuideForDestination } from "@/lib/travel-guides";
 import { formatData, formatMoney } from "@/lib/money";
 import { siteUrl } from "@/lib/config";
 import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
@@ -26,6 +27,7 @@ import { AppUnlistedRedirect, PlayCount } from "@/components/app-play-list";
 import { AppUnlistedRedirectScript } from "@/components/app-play-redirect-script";
 import { countAppPlans, isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 import { androidPurchaseMode } from "@/lib/android-app";
+import { fitTitle, topCountryHeading, topCountrySeo } from "@/lib/destination-seo";
 
 export async function generateMetadata({
   params,
@@ -39,21 +41,31 @@ export async function generateMetadata({
   if (!row) notFound();
   const facts = destinationFacts(await getPlansForDestination(db, row.destination.id));
   const country = localizedCountryName(row.destination.countryCode, locale, row.destination.name);
+  const values = facts && {
+    count: facts.planCount,
+    price: formatMoney(facts.fromPriceMinor, facts.currency),
+    minData: formatData(facts.minDataMb, t("common.unlimited")),
+    maxData: formatData(facts.maxDataMb, t("common.unlimited")),
+    minDays: facts.minValidityDays,
+    maxDays: facts.maxValidityDays,
+  };
+  const top = values && topCountrySeo(slug, locale, values);
+  const { title, absolute } = fitTitle(
+    values
+      ? [
+          ...(top ? [top.title] : []),
+          t("dest.seoTitle", { country, price: values.price }),
+          t("dest.seoTitleShort", { country, price: values.price }),
+        ]
+      : [t("catalog.destinationTitle", { country })],
+    " | Esimprove",
+  );
   return localizedMetadata({
     path: `/destinations/${row.destination.slug}`,
-    title: facts
-      ? t("dest.seoTitle", { country, price: formatMoney(facts.fromPriceMinor, facts.currency) })
-      : t("catalog.destinationTitle", { country }),
-    description: facts
-      ? t("dest.metaDescription", {
-          country,
-          count: facts.planCount,
-          price: formatMoney(facts.fromPriceMinor, facts.currency),
-          minData: formatData(facts.minDataMb, t("common.unlimited")),
-          maxData: formatData(facts.maxDataMb, t("common.unlimited")),
-          minDays: facts.minValidityDays,
-          maxDays: facts.maxValidityDays,
-        })
+    title,
+    absoluteTitle: absolute,
+    description: values
+      ? (top?.description ?? t("dest.metaDescription", { country, ...values }))
       : row.destination.summary || t("catalog.destinationSummary", { country }),
     openGraph: {
       images: [
@@ -100,7 +112,7 @@ export default async function DestinationPage({
     locale === "en"
       ? row.destination.description
       : t("catalog.destinationDescription", { country });
-  const guide = editorialForDestination(row.destination.slug);
+  const guide = editorialForDestination(row.destination.slug) ?? travelGuideForDestination(row.destination.slug);
   const money = (minor: number) => formatMoney(minor, facts?.currency ?? "USD");
   const dayCount = (count: number) => (count === 1 ? t("dest.oneDay") : t("dest.daysSingle", { days: count }));
   const days = (min: number, max: number) => (min === max ? dayCount(min) : t("dest.daysRange", { min, max }));
@@ -127,6 +139,19 @@ export default async function DestinationPage({
       }),
       price: true,
     });
+    if (facts.forAWeek && facts.forAMonth && facts.bestValuePerGb) {
+      const withPrice = (plan: PlanPick) => `${planLabel(plan)} (${money(plan.priceMinor)})`;
+      faq.push({
+        q: t("dest.faqBestQ", { country }),
+        a: t("dest.faqBestA", {
+          country,
+          week: withPrice(facts.forAWeek),
+          month: withPrice(facts.forAMonth),
+          value: `${money(facts.bestValuePerGb.centsPerGb)} (${planLabel(facts.bestValuePerGb)})`,
+        }),
+        price: true,
+      });
+    }
     faq.push({
       q: t("dest.faqNetworkQ", { country }),
       a: `${
@@ -138,6 +163,12 @@ export default async function DestinationPage({
     faq.push({
       q: t("dest.faqPhoneQ", { country }),
       a: facts.allDataOnly ? t("dest.faqPhoneAAll") : t("dest.faqPhoneASome"),
+    });
+    const inChina =
+      row.destination.countryCode === "CN" || plans.some((plan) => plan.coverage?.includes("CN"));
+    faq.push({
+      q: t("dest.faqWhatsappQ", { country }),
+      a: inChina ? `${t("dest.faqWhatsappA")} ${t("dest.faqWhatsappChina")}` : t("dest.faqWhatsappA"),
     });
     const validity =
       facts.validityStartsOnConnection === facts.planCount
@@ -314,8 +345,8 @@ export default async function DestinationPage({
         </div>
         <div className="destination-hero-copy">
           <p className="eyebrow">{regionName}</p>
-          <h1>{t("catalog.destinationTitle", { country })}</h1>
-          <p className="lead">{destinationDescription}</p>
+          <h1>{topCountryHeading(row.destination.slug, locale) ?? t("catalog.destinationTitle", { country })}</h1>
+          <p className="lead" data-app-trim="">{destinationDescription}</p>
           <div className="pill-row">
             <span className="badge badge-neutral">
               <PlayCount
@@ -408,7 +439,7 @@ export default async function DestinationPage({
             { list: appPicks, marks: { "data-play-only": "block", hidden: true } },
           ].map(({ list, marks }, index) =>
             list.length ? (
-            <div key={index} className="card form" {...marks}>
+            <div key={index} className="card form" data-app-trim="" {...marks}>
               <h2>{t("dest.picksTitle", { country })}</h2>
               <ul className="dest-picks">
                 {list.map(([label, plan, extra]) => (
@@ -460,7 +491,7 @@ export default async function DestinationPage({
                   </tbody>
                 </table>
               </div>
-              <p className="muted">{t("dest.sizesNote")}</p>
+              <p className="muted" data-app-trim="">{t("dest.sizesNote")}</p>
             </div>
           ) : null}
         </section>
@@ -469,11 +500,11 @@ export default async function DestinationPage({
       <section className="section" aria-labelledby="destination-plans">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">{t("catalog.compare")}</p>
+            <p className="eyebrow" data-app-trim="">{t("catalog.compare")}</p>
             <h2 id="destination-plans">
               {t("catalog.plansFor", { country: row.destination.name })}
             </h2>
-            <p className="muted">{t("catalog.compareBody")}</p>
+            <p className="muted" data-app-trim="">{t("catalog.compareBody")}</p>
           </div>
           <Link
             className="button button-ghost"
@@ -498,7 +529,7 @@ export default async function DestinationPage({
           <div className="section-heading">
             <div>
               <h2 id="destination-regional">{t("dest.regionalTitle", { country })}</h2>
-              <p className="muted">{t("dest.regionalBody")}</p>
+              <p className="muted" data-app-trim="">{t("dest.regionalBody")}</p>
             </div>
           </div>
           <ul className="pill-row" data-play-web="">
@@ -532,7 +563,7 @@ export default async function DestinationPage({
 
       <section className="section dest-install" aria-labelledby="destination-install" data-dest-install="">
         <h2 id="destination-install">{t("dest.installTitle", { country })}</h2>
-        <p className="lead">{t("dest.installLead")}</p>
+        <p className="lead" data-app-trim="">{t("dest.installLead")}</p>
         <div className="grid grid-2">
           <div className="card form">
             <h3>{t("dest.installIphoneTitle")}</h3>
@@ -560,7 +591,7 @@ export default async function DestinationPage({
       </section>
 
       {faq.length ? (
-        <section className="section" aria-labelledby="destination-faq">
+        <section className="section" aria-labelledby="destination-faq" data-app-trim="">
           <h2 id="destination-faq">{t("dest.faqTitle", { country })}</h2>
           <div className="stack">
             {faq.map((item) => (

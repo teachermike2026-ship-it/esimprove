@@ -17,7 +17,18 @@ export function isAdminPath(pathname: string | null): boolean {
  * the admin, which uses the full viewport like the Reference B dashboard.
  * Header and footer stay server components; they are passed in as props.
  */
-export function SiteChrome({ header, footer, children }: { header: ReactNode; footer: ReactNode; children: ReactNode }) {
+export function SiteChrome({
+  header,
+  footer,
+  tabBar,
+  children,
+}: {
+  header: ReactNode;
+  footer: ReactNode;
+  /** Android app only: the bottom tab bar (hidden on the website). */
+  tabBar?: ReactNode;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   if (isAdminPath(pathname)) {
     return (
@@ -36,6 +47,7 @@ export function SiteChrome({ header, footer, children }: { header: ReactNode; fo
         {children}
       </main>
       {footer}
+      {tabBar}
     </>
   );
 }

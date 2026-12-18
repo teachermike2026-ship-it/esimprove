@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { CookieSettingsButton } from "@/components/analytics-tracker";
+import { TrustpilotWidget } from "@/components/trustpilot";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
 import { getI18n } from "@/lib/i18n/server";
@@ -91,6 +92,8 @@ export async function SiteFooter() {
             ))}
           </nav>
         </div>
+
+        <TrustpilotWidget className="es-trustpilot-footer" />
 
         <div className="es-footer-bottom">
           <div className="es-footer-legal">

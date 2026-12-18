@@ -58,6 +58,9 @@ export async function alertAdmin(
     });
   } catch (error) {
     // The timeline entry above is the durable record; email is best effort.
-    console.error("Admin alert email failed", error instanceof Error ? error.name : "unknown error");
+    console.error(
+      "Admin alert email failed",
+      error instanceof Error ? `${error.name}: ${error.message}` : "unknown error",
+    );
   }
 }

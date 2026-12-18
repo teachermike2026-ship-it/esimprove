@@ -46,6 +46,11 @@ function subscribe(listener: () => void): () => void {
 
 const getServerSnapshot = (): Theme => "light";
 
+/** The theme the page shows now; follows the header button and the device setting. */
+export function usePageTheme(): Theme {
+  return useSyncExternalStore(subscribe, currentTheme, getServerSnapshot);
+}
+
 /**
  * Sun / moon button in the header. The theme is applied before the first paint
  * by themeBootScript() (lib/theme.ts); this button only mirrors it and stores
@@ -53,7 +58,7 @@ const getServerSnapshot = (): Theme => "light";
  * the server HTML never has to guess the theme.
  */
 export function ThemeToggle({ toDarkLabel, toLightLabel }: { toDarkLabel: string; toLightLabel: string }) {
-  const theme = useSyncExternalStore(subscribe, currentTheme, getServerSnapshot);
+  const theme = usePageTheme();
 
   // Re-apply after React's development remount; a no-op in production.
   useLayoutEffect(() => {

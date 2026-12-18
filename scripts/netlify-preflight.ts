@@ -2,7 +2,7 @@ import { loadLocalEnv } from "./env";
 
 async function main(): Promise<void> {
   loadLocalEnv();
-  const { appEnv, getConfigurationProblems, isDeployed, isNetlify } = await import(
+  const { appEnv, flags, getConfigurationProblems, isDeployed, isNetlify, isProduction } = await import(
     "@/lib/config"
   );
 
@@ -29,6 +29,11 @@ async function main(): Promise<void> {
   }
 
   console.log("Deployment configuration checks passed (no database connection attempted).");
+  if (isProduction && !flags.emailLive) {
+    console.warn(
+      "Warning: EMAIL_LIVE_ENABLED is not true, so customer emails will be recorded as failed. Set EMAIL_LIVE_ENABLED=true, EMAIL_PROVIDER=resend, RESEND_API_KEY, EMAIL_FROM (verified domain) and EMAIL_REPLY_TO in Netlify.",
+    );
+  }
   if (!process.env.HEALTH_CHECK_TOKEN) {
     console.log(
       "Warning: HEALTH_CHECK_TOKEN is not set; /api/health will return only public status, not detailed diagnostics.",

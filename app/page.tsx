@@ -12,10 +12,9 @@ import { formatData, formatMoney } from "@/lib/money";
 import { CountryFlag } from "@/components/country-flag";
 import { DestinationExplorer, type ExplorerDestination } from "@/components/home/destination-explorer";
 import { DestinationSearch } from "@/components/home/destination-search";
-import { AppPopularDestinations } from "@/components/home/app-popular-destinations";
-import { AppCompatibilityLink, AppSimpleIntro } from "@/components/home/app-simple-home";
+import { AppShop } from "@/components/app-shop/app-shop";
 import { destinationSearchNames, type SearchDestination } from "@/lib/destination-search";
-import { playCountries, playCountryCodes, touristRank } from "@/lib/play-billing/app-destinations";
+import { playCountryCodes, touristRank } from "@/lib/play-billing/app-destinations";
 import {
   PhoneShowcase,
   type PhoneDestination,
@@ -43,6 +42,7 @@ import {
   HeadsetIcon,
 } from "@/components/icons";
 import { AppText } from "@/components/app-text";
+import { TrustpilotWidget } from "@/components/trustpilot";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -227,25 +227,6 @@ export default async function HomePage() {
       };
     });
 
-  // Android app home: the ten most visited countries sold in the app (Google Play prices load in the app).
-  const destinationByCode = new Map(
-    destinations
-      .filter((destination) => isCountryCode(destination.countryCode))
-      .map((destination) => [destination.countryCode.toUpperCase(), destination] as const),
-  );
-  const appPopular = playCountries()
-    .filter((country) => destinationByCode.has(country.code))
-    .slice(0, 10)
-    .map((country) => {
-      const destination = destinationByCode.get(country.code)!;
-      return {
-        code: country.code,
-        slug: destination.slug,
-        name: localizedCountryName(country.code, locale, destination.name),
-        productIds: country.productIds,
-      };
-    });
-
   // Answers 3, 5, 6 and 10 mention buying or paying; inside the Android app they show a neutral variant.
   const faqAppAnswers = new Set([3, 5, 6, 10]);
   const faqItems = Array.from({ length: 10 }, (_, index) => ({
@@ -255,6 +236,9 @@ export default async function HomePage() {
   }));
 
   return (
+    <>
+    {/* Android app only: the Shop tab replaces everything below (app/android-app-shop.css). */}
+    <AppShop />
     <div className="es-home">
       <section className="es-hero" aria-labelledby="hero-title">
         <div className="es-hero-orb es-hero-orb-one" aria-hidden="true" />
@@ -303,11 +287,7 @@ export default async function HomePage() {
                 {t("home.explorer.planOptions", { count: planCount })}
               </li>
             </ul>
-            {/* Android app only: one sentence, three steps and "Where are you going?" (hidden on the website). */}
-            <AppSimpleIntro />
             <DestinationSearch id="hero-search" destinations={searchDestinations} />
-            <AppPopularDestinations destinations={appPopular} />
-            <AppCompatibilityLink />
           </div>
 
           <div className="es-hero-visual" data-app-price="">
@@ -529,6 +509,8 @@ export default async function HomePage() {
             </Link>
           </div>
 
+          <TrustpilotWidget className="es-trustpilot-home" />
+
           <ul className="es-review-principles">
             <li>
               <span>01</span>
@@ -622,5 +604,6 @@ export default async function HomePage() {
 
       <HomeBlogSection />
     </div>
+    </>
   );
 }

@@ -188,6 +188,96 @@ function scene(theme: ArtTheme) {
           <path d="M 212 92 L 222 102 L 242 82" stroke={NAVY} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       );
+    case "umrah":
+      return (
+        <g>
+          <rect width={320} height={180} fill={NAVY} />
+          {[[26, 34], [70, 20], [214, 26], [226, 66]].map(([x, y], i) => (
+            <polygon key={i} points={star(x!, y!, 4)} fill={YELLOW} />
+          ))}
+          <path d="M 168 20 A 20 20 0 1 0 180 52 A 17 17 0 1 1 168 20 Z" fill={YELLOW} />
+          <rect x={58} y={62} width={14} height={92} fill={CREAM} />
+          <polygon points="56,62 65,38 74,62" fill={GREEN} />
+          <rect x={248} y={62} width={14} height={92} fill={CREAM} />
+          <polygon points="246,62 255,38 264,62" fill={GREEN} />
+          <path d="M 108 112 A 52 46 0 0 1 212 112 Z" fill={GREEN_DARK} />
+          <rect x={92} y={112} width={136} height={42} fill={CREAM} />
+          <path d="M 144 154 V 136 A 16 16 0 0 1 176 136 V 154 Z" fill={NAVY} />
+          <rect y={154} width={320} height={26} fill={GREEN_DARK} />
+          {signal(292, 46, GREEN)}
+        </g>
+      );
+    case "dubai":
+      return (
+        <g>
+          <rect width={320} height={180} fill="#ffe8c7" />
+          <circle cx={76} cy={62} r={24} fill={YELLOW} />
+          <rect x={26} y={104} width={26} height={50} fill={GREEN_DARK} />
+          <rect x={58} y={86} width={22} height={68} fill={NAVY} />
+          <rect x={86} y={112} width={30} height={42} fill={GREEN} />
+          <polygon points="160,14 165,60 176,60 176,98 188,98 188,154 132,154 132,98 144,98 144,60 155,60" fill={NAVY} />
+          <rect x={200} y={96} width={24} height={58} fill={GREEN_DARK} />
+          <path d="M 240 154 C 284 130, 284 92, 244 72 Z" fill={WHITE} stroke={NAVY} strokeWidth={3} />
+          <rect y={154} width={320} height={26} fill="#3aa6b9" />
+          {signal(288, 44, NAVY)}
+        </g>
+      );
+    case "morocco":
+      return (
+        <g>
+          <rect width={320} height={180} fill="#ffe1d2" />
+          <circle cx={240} cy={58} r={24} fill="#d94f45" />
+          <polygon points="0,180 0,140 70,118 150,146 230,112 320,142 320,180" fill="#c98a5e" />
+          <path d="M 40 160 V 60 H 140 V 160 H 116 V 104 A 26 30 0 0 0 64 104 V 160 Z" fill={GREEN_DARK} />
+          <path d="M 40 60 V 48 H 54 V 60 H 68 V 48 H 82 V 60 H 98 V 48 H 112 V 60 H 126 V 48 H 140 V 60 Z" fill={GREEN_DARK} />
+          <rect y={160} width={320} height={20} fill={NAVY} />
+          {signal(292, 46, NAVY)}
+        </g>
+      );
+    case "china":
+      return (
+        <g>
+          <rect width={320} height={180} fill={CREAM} />
+          {dots(NAVY)}
+          <circle cx={166} cy={50} r={24} fill="#d94f45" />
+          <polygon points="0,180 0,120 80,84 160,124 240,80 320,116 320,180" fill={GREEN} />
+          <path d="M 0 150 L 72 108 L 156 146 L 246 102 L 320 134" stroke={NAVY} strokeWidth={14} fill="none" />
+          <path d="M 0 141 L 72 99 L 156 137 L 246 93 L 320 125" stroke={NAVY} strokeWidth={6} fill="none" strokeDasharray="7 6" />
+          <rect x={56} y={74} width={32} height={40} fill={NAVY} />
+          <rect x={66} y={86} width={12} height={14} fill={YELLOW} />
+          <rect x={230} y={66} width={32} height={42} fill={NAVY} />
+          <rect x={240} y={78} width={12} height={14} fill={YELLOW} />
+          {signal(292, 46, NAVY)}
+        </g>
+      );
+    case "egypt":
+      return (
+        <g>
+          <rect width={320} height={180} fill="#ffe8c7" />
+          <circle cx={66} cy={48} r={22} fill={YELLOW} />
+          <polygon points="120,40 212,150 28,150" fill="#c98a5e" />
+          <polygon points="120,40 212,150 136,150" fill="#a86f47" />
+          <polygon points="226,78 292,150 160,150" fill="#c98a5e" />
+          <polygon points="226,78 292,150 238,150" fill="#a86f47" />
+          <rect y={150} width={320} height={30} fill={GREEN_DARK} />
+          <path d="M 20 164 H 110 M 160 170 H 290" stroke={WHITE} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+          {signal(284, 46, NAVY)}
+        </g>
+      );
+    case "bali":
+      return (
+        <g>
+          <rect width={320} height={180} fill={GREEN_SOFT} />
+          <circle cx={222} cy={52} r={22} fill={YELLOW} />
+          <polygon points="60,140 142,52 162,52 250,140" fill={NAVY} />
+          <polygon points="130,66 142,52 162,52 176,66 160,74 148,68" fill="#d94f45" />
+          <rect y={136} width={320} height={44} fill="#3aa6b9" />
+          <path d="M 110 152 H 180 M 160 164 H 280" stroke={WHITE} strokeWidth={3} strokeLinecap="round" opacity={0.8} />
+          <path d="M 44 172 C 48 130, 46 110, 54 92" stroke="#a86f47" strokeWidth={6} fill="none" />
+          <path d="M 54 92 C 34 74, 18 82, 12 96 M 54 92 C 40 66, 24 62, 14 68 M 54 92 C 60 66, 78 62, 90 70 M 54 92 C 74 80, 88 88, 92 102" stroke={GREEN_DARK} strokeWidth={7} fill="none" strokeLinecap="round" />
+          {signal(288, 60, GREEN_DARK)}
+        </g>
+      );
     case "whatsapp":
     default:
       return (

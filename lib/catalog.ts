@@ -4,7 +4,8 @@ import { cache as requestCache } from "react";
 import { getDb, type Database } from "@/lib/db/client";
 import { destinations, plans, regions, supplierConnections } from "@/lib/db/schema";
 import { isCountryCode, normalizeCoverage } from "@/lib/flags";
-import { UNLIMITED_DATA_MB } from "@/lib/money";
+import { isUnlimitedData, UNLIMITED_DATA_MB } from "@/lib/money";
+import { appPlanKind, type AppPlanKind } from "@/lib/app-plan-line";
 import { appPlanSlugs } from "@/lib/play-billing/app-listing";
 
 /*
@@ -615,6 +616,46 @@ async function readPlansForDestination(db: Database, destinationId: string): Pro
 export const getPlansForDestination = requestCache(
   cachedCatalogRead("plans-for-destination", readPlansForDestination),
 );
+
+/** A published plan, reduced to what the Android app's Shop screen needs. */
+export interface AppShopPlanRow {
+  id: string;
+  slug: string;
+  destinationId: string;
+  dataMb: number;
+  validityDays: number;
+  priceMinor: number;
+  currency: string;
+  networkSummary: string;
+  features: string[];
+  kind: AppPlanKind;
+}
+
+async function readAppShopPlans(db: Database, appOnly: boolean): Promise<AppShopPlanRow[]> {
+  const rows = await db
+    .select({
+      id: plans.id,
+      slug: plans.slug,
+      destinationId: plans.destinationId,
+      dataMb: plans.dataMb,
+      validityDays: plans.validityDays,
+      priceMinor: plans.priceMinor,
+      currency: plans.currency,
+      networkSummary: plans.networkSummary,
+      features: plans.features,
+    })
+    .from(plans)
+    .where(and(eq(plans.status, "published"), ...(appOnly ? [inArray(plans.slug, [...appPlanSlugs()])] : [])))
+    .orderBy(asc(plans.priceMinor));
+  return rows.map((row) => ({
+    ...row,
+    priceMinor: Number(row.priceMinor),
+    kind: appPlanKind({ unlimited: isUnlimitedData(row.dataMb), features: row.features }),
+  }));
+}
+
+/** Plans for the Android app's Shop screen; `appOnly` keeps only the Google Play list. */
+export const getAppShopPlans = cachedCatalogRead("app-shop-plans", readAppShopPlans);
 
 async function readPlanPriceRange(db: Database): Promise<{ min: number; max: number }> {
   const rows = await db

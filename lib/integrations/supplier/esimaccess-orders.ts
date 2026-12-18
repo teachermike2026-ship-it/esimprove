@@ -232,3 +232,44 @@ export class EsimAccessSupplierAdapter implements SupplierAdapter {
     return { ok: true, message: "eSIM Access ordering is configured", checkedAt: new Date() };
   }
 }
+
+export interface EsimAccessUsage {
+  inUse: boolean;
+  /** Data in total, not per day (documented dataType 1). */
+  totalPlan: boolean;
+  usedBytes: number;
+  totalBytes: number;
+  durationDays: number | null;
+  expiresAt: Date | null;
+}
+
+/**
+ * Current use of one eSIM (read-only). The supplier updates orderUsage every
+ * 2-3 hours. Null when the answer is not usable.
+ */
+export async function fetchEsimAccessUsage(
+  esimTranNo: string,
+  options: { credentials: EsimAccessCredentials; fetchImpl?: typeof fetch; timeoutMs?: number },
+): Promise<EsimAccessUsage | null> {
+  const obj = await esimAccessRequest<{ esimList?: Array<Record<string, unknown>> }>(
+    ESIM_ACCESS_QUERY_PATH,
+    { esimTranNo, orderNo: "", iccid: "", pager: { pageNum: 1, pageSize: 5 } },
+    options,
+  );
+  // Never use another eSIM's numbers, whatever the supplier returns.
+  const row = Array.isArray(obj?.esimList) ? obj.esimList.find((item) => item.esimTranNo === esimTranNo) : undefined;
+  if (!row) return null;
+  const usedBytes = Number(row.orderUsage);
+  const totalBytes = Number(row.totalVolume);
+  if (!Number.isFinite(usedBytes) || !Number.isFinite(totalBytes)) return null;
+  const expires = typeof row.expiredTime === "string" ? new Date(row.expiredTime.replace(/\+0000$/, "Z")) : null;
+  const duration = Number(row.totalDuration);
+  return {
+    inUse: row.esimStatus === "IN_USE",
+    totalPlan: Number(row.dataType) === 1,
+    usedBytes,
+    totalBytes,
+    durationDays: row.durationUnit === "DAY" && Number.isFinite(duration) ? duration : null,
+    expiresAt: expires && !Number.isNaN(expires.getTime()) ? expires : null,
+  };
+}

@@ -1,0 +1,29 @@
+/* Trustpilot Review Collector. The height is reserved, so the page does not move when it loads. */
+.es-trustpilot {
+  width: 100%;
+  min-height: 52px;
+}
+
+.es-trustpilot-home {
+  margin-top: 14px;
+}
+
+.es-trustpilot-order {
+  margin: 24px 0;
+}
+
+.es-trustpilot-footer {
+  padding-top: 18px;
+  box-sizing: content-box;
+}
+
+.es-trustpilot .trustpilot-widget > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+}
+
+.es-trustpilot-footer .trustpilot-widget > a {
+  color: #aab1bd;
+}

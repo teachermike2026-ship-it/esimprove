@@ -1,5 +1,7 @@
 // Android app strings live in their own file (see en-android.ts).
 import { enAndroid } from "./en-android";
+import { enAppShop } from "./app-shop";
+import { enAppStore } from "./app-store";
 
 /**
  * English source dictionary. Every other locale must provide the same keys.
@@ -146,7 +148,7 @@ export const en = {
     "Travel eSIM plans with clear data, validity, and pricing. Browse the catalogue, compare plans, and follow the complete customer journey.",
   "footer.badge": "English (EN)",
   "footer.legalText":
-    "© {year} ESIMPROVE. Online digital services platform · Vietnam. ESIMPROVE is an online platform and brand, not a registered company; no registration number or VAT number is held or claimed.",
+    "© {year} ESIMPROVE. Online digital services platform · Vietnam.",
   "footer.contactLabel": "Contact:",
   "footer.footerNav": "Footer navigation",
 
@@ -429,7 +431,13 @@ export const en = {
   "dest.faqValidityAMixed": "It depends on the plan: some start when the eSIM is installed, others on the first connection to a network. Each plan page states which rule applies.",
   "dest.faqActivationWindow": "Unused plans must be activated within {days} days of purchase.",
   "dest.faqDeliveryQ": "How quickly do I get my {country} eSIM?",
-  "dest.faqDeliveryA": "Once your payment is confirmed, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details. USDT payments are confirmed after 15 confirmations on BNB Smart Chain.",
+  "dest.faqDeliveryA": "You can pay by card, Apple Pay, Google Pay or USDT (crypto). Once your payment is confirmed, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details. A USDT payment is confirmed after 15 confirmations on BNB Smart Chain.",
+  "dest.seoTitleShort": "{country} eSIM from {price}",
+  "dest.faqBestQ": "What is the best eSIM for {country}?",
+  "dest.faqBestA": "There is no single best plan; it depends on your trip. At ESIMPROVE, the cheapest {country} plan for 7 days or more is {week}, the cheapest for 30 days or more is {month}, and the lowest price per GB is {value}.",
+  "dest.faqWhatsappQ": "Can I keep my WhatsApp number with a {country} eSIM?",
+  "dest.faqWhatsappA": "Yes. A travel eSIM does not change your WhatsApp account. Keep your usual SIM in the phone and, if WhatsApp asks, choose to keep your current number. WhatsApp then uses the eSIM's mobile data.",
+  "dest.faqWhatsappChina": "Some apps and websites are restricted in mainland China, so WhatsApp may not work there on every plan.",
   "dest.faqDeviceQ": "Will a {country} eSIM work on my phone?",
   "dest.faqDeviceA": "Your phone must support eSIM and be carrier-unlocked. Check the device compatibility guide before you buy. If your device turns out to be incompatible before you install the eSIM, you get a full refund.",
   "dest.sizesTitle": "{country} eSIM prices by data size",
@@ -790,6 +798,9 @@ export const en = {
   "guest.findOrderNumberLabel": "Order number (only needed with an access code)",
   "guest.findOrderNumberNote": "The access code is the part of your link after “token=”.",
   "guest.findSubmit": "Open my order",
+  "checkout.captchaRequired": "Please complete the security check, then try again. No payment was taken.",
+  "checkout.captchaUnavailable": "The security check could not load. Turn off your ad blocker or reload the page. You can also sign in to pay.",
+  "checkout.robotRefused": "We could not confirm that you are a person. Please wait a moment and try again. No payment was taken.",
   "checkout.emailForOrder": "Email for the order",
   "checkout.nameOnOrder": "Name on the order",
   "checkout.countryResidence": "Country of residence",
@@ -854,9 +865,9 @@ export const en = {
   "checkout.cardFieldsTitle":
     "Card details",
   "checkout.cardFieldsComingSoon":
-    "Coming soon",
+    "Temporarily unavailable",
   "checkout.cardFieldsComingSoonBody":
-    "Card payments are being connected through Whop and are not available yet. You can pay now with crypto (USDT BEP-20).",
+    "Card payment is temporarily unavailable. Try again later, or pay with USDT (BEP-20).",
   "checkout.cardFieldsHostedBody":
     "After you continue, Whop's secure payment form opens in the next step on this site. ESIMPROVE never sees or stores your card number.",
   "checkout.cardNameLabel":
@@ -868,7 +879,7 @@ export const en = {
   "checkout.cardCvcLabel":
     "Security code (CVC)",
   "checkout.cardUnavailableSubmit":
-    "Card payments coming soon",
+    "Card payment temporarily unavailable",
   "checkout.cardFieldsNote":
     "Card number, expiry, and security code fields are not collected in this preview.",
   "checkout.cryptoPreviewTitle": "USDT (BEP-20) payment details",
@@ -1291,7 +1302,7 @@ export const en = {
   "about.require3": "A visible source link when a third-party review platform is used.",
   "about.require4": "A correction or removal process for inaccurate or withdrawn reviews.",
   "about.reviewsNote":
-    "Until a review platform is connected and reviews are verified, no rating badge or “read more reviews” link is shown.",
+    "Customers can review us on Trustpilot, where anyone can read every review. We do not copy star ratings here until there are genuine reviews to show.",
   "about.companyTitle": "Questions about ESIMPROVE?",
   "about.companyBody":
     "The Contact page explains how to reach us and what to include in your message. We’ll help with orders, eSIM setup, refunds, and privacy requests.",
@@ -1395,6 +1406,9 @@ export const en = {
   "blog.updated": "Updated",
   "blog.by": "By {author}",
   "blog.related": "Related articles",
+  "blog.countryCtaTitle": "eSIM plans for {country}",
+  "blog.countryCtaBody": "Compare data plans, prices and validity for your trip.",
+  "blog.countryCtaButton": "See {country} plans",
   "blog.contentNotice":
     "Articles are authored in English. The surrounding interface and navigation are localized.",
   "blog.categoryTitle": "Category: {category}",
@@ -1455,7 +1469,6 @@ export const en = {
   "legal.customerSupport": "Customer support",
   "legal.privacyContact": "Privacy contact",
   "legal.governingJurisdiction": "Governing jurisdiction",
-  "legal.notRegistered": "Not a registered company.",
   "legal.supportTitle": "Support:",
   "legal.supportBody":
     "Customer support enquiries can be sent to {email}. Include your order reference where relevant. There is no telephone support line.",
@@ -2012,6 +2025,8 @@ export const en = {
   "search.suggestUS": "United States",
   "search.suggestThailand": "Thailand",
   ...enAndroid,
+  ...enAppShop,
+  ...enAppStore,
 } as const;
 
 export type TranslationKey = keyof typeof en;

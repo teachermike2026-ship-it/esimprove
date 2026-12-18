@@ -2,9 +2,8 @@
  * ESIMPROVE business profile used by every customer-facing legal document.
  *
  * These values are the single source of truth for the legal pages. ESIMPROVE
- * is an online digital services platform and brand — not a registered company.
- * No registration number, VAT number, telephone number, or registered office
- * is held or claimed, and none should be invented here.
+ * is an online digital services platform and brand. Never invent a registration
+ * number, VAT number, telephone number or registered office here.
  *
  * If a detail cannot be verified, keep this profile neutral and do not add it.
  */
@@ -44,13 +43,14 @@ export const LEGAL_PLATFORM_LINE =
  * billing details), Apple Pay / Google Pay, optional Google/Apple sign-in,
  * Resend email, guest-order and sign-in cookies. Set the effective date to
  * the actual deployment day before publishing.
+ * 2026-12-18: removed the company-registration sentences and the
+ * "Company / VAT number: None" rows. Same version (no new terms to accept);
+ * only the "last updated" date moves.
  */
 export const LEGAL_DOCUMENT_VERSION = "2.1";
 
-export const LEGAL_EFFECTIVE_DATE = "2026-11-28";
+export const LEGAL_EFFECTIVE_DATE = "2026-12-18";
 
 /** Display form of LEGAL_EFFECTIVE_DATE. */
-export const LEGAL_EFFECTIVE_DATE_LABEL = "28 November 2026";
+export const LEGAL_EFFECTIVE_DATE_LABEL = "18 December 2026";
 
-export const LEGAL_NOT_A_REGISTERED_ENTITY =
-  "ESIMPROVE is an online platform and brand. It is not a registered company and does not hold or claim a company registration number or VAT number.";

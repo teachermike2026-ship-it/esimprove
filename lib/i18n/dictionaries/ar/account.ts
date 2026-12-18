@@ -181,6 +181,9 @@ export const account = {
   "guest.findOrderNumberLabel": "رقم الطلب (مطلوب فقط مع رمز الوصول)",
   "guest.findOrderNumberNote": "رمز الوصول هو جزء الرابط الذي يلي «token=».",
   "guest.findSubmit": "فتح طلبي",
+  "checkout.captchaRequired": "أكمل التحقق الأمني ثم حاول مرة أخرى. لم يتم خصم أي مبلغ.",
+  "checkout.captchaUnavailable": "تعذّر تحميل التحقق الأمني. أوقف مانع الإعلانات أو أعد تحميل الصفحة. يمكنك أيضًا تسجيل الدخول للدفع.",
+  "checkout.robotRefused": "لم نتمكن من التأكد من أنك شخص حقيقي. انتظر لحظة ثم حاول مرة أخرى. لم يتم خصم أي مبلغ.",
   "checkout.emailForOrder": "البريد الإلكتروني للطلب",
   "checkout.nameOnOrder": "الاسم على الطلب",
   "checkout.countryResidence": "بلد الإقامة",
@@ -243,9 +246,9 @@ export const account = {
   "checkout.cardFieldsTitle":
     "بيانات البطاقة",
   "checkout.cardFieldsComingSoon":
-    "قريبًا",
+    "غير متاح مؤقتًا",
   "checkout.cardFieldsComingSoonBody":
-    "يجري ربط الدفع بالبطاقة عبر Whop وهو غير متاح بعد. يمكنك الدفع الآن بالعملات الرقمية (USDT BEP-20).",
+    "الدفع بالبطاقة غير متاح مؤقتًا. حاول لاحقًا أو ادفع بـ USDT (BEP-20).",
   "checkout.cardFieldsHostedBody":
     "بعد المتابعة، يظهر نموذج الدفع الآمن من Whop في الخطوة التالية على هذا الموقع. لا يرى ESIMPROVE رقم بطاقتك ولا يخزّنه أبداً.",
   "checkout.cardNameLabel":
@@ -257,7 +260,7 @@ export const account = {
   "checkout.cardCvcLabel":
     "رمز الأمان (CVC)",
   "checkout.cardUnavailableSubmit":
-    "الدفع بالبطاقة قريبًا",
+    "الدفع بالبطاقة غير متاح مؤقتًا",
   "checkout.cardFieldsNote":
     "لا يتم جمع رقم البطاقة أو تاريخ الانتهاء أو رمز الأمان في هذه المعاينة.",
   "checkout.cryptoPreviewTitle": "بيانات الدفع بـ USDT (BEP-20)",

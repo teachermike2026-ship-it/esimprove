@@ -25,6 +25,15 @@ type DigitalGoodsWindow = Window & {
   getDigitalGoodsService?: (serviceProvider: string) => Promise<DigitalGoodsService>;
 };
 
+/** Formats Google's price in the visitor's language. Falls back to "value currency". */
+export function formatPlayPrice(price: { currency: string; value: string }, locale: string): string {
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency: price.currency }).format(Number(price.value));
+  } catch {
+    return `${price.value} ${price.currency}`;
+  }
+}
+
 const memory = new Map<string, PlayPrice>();
 
 function readStore(): Record<string, PlayPrice> {

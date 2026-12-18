@@ -796,6 +796,12 @@ export function AnalyticsTracker({ consentVersion }: { consentVersion: string })
   return null;
 }
 
+/** True once the visitor has accepted analytics and no browser privacy signal blocks it. */
+export function useAnalyticsConsent(consentVersion: string): boolean {
+  const stored = useSyncExternalStore(subscribe, getConsentSnapshot, getServerSnapshot);
+  return consentIsAnalyticsGranted(stored, consentVersion) && !browserPrivacySignalsBlockAnalytics();
+}
+
 export function Ga4Loader({
   measurementId,
   consentVersion,

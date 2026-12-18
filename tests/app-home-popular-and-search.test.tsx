@@ -1,14 +1,11 @@
 /**
- * Android app home "Popular destinations" (Google Play prices only) and the
- * destination search dropdown (website and app). The website home page is
- * unchanged apart from the dropdown: the popular list renders nothing outside
- * the app.
+ * Countries sold in the Android app, Google Play prices read in batches, and
+ * the destination search dropdown (website and app).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppPopularDestinations } from "@/components/home/app-popular-destinations";
 import { DestinationAutocomplete } from "@/components/home/destination-autocomplete";
 import { I18nProvider } from "@/components/i18n-provider";
 import {
@@ -127,7 +124,7 @@ describe("destination search matching", () => {
   });
 });
 
-describe("Google Play prices for the popular list", () => {
+describe("Google Play prices", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -164,34 +161,8 @@ describe("Google Play prices for the popular list", () => {
   });
 });
 
-describe("home page wiring", () => {
-  const home = source("app/page.tsx");
-  const card = source("components/home/app-popular-destinations.tsx");
-
-  it("puts Popular destinations right under the hero search box", () => {
-    expect(home).toContain(
-      '<DestinationSearch id="hero-search" destinations={searchDestinations} />\n            <AppPopularDestinations destinations={appPopular} />',
-    );
-    expect(home).toMatch(/playCountries\(\)[\s\S]*?\.slice\(0, 10\)/);
-    expect(card).toContain('href={href("/destinations")}');
-    expect(card).toContain('t("appHome.viewAll")');
-  });
-
-  it("shows only Google Play prices: no website price in the popular list", () => {
-    expect(card).not.toMatch(/priceMinor|formatMoney|fromPrice\b(?!")/);
-    expect(home).not.toMatch(/appPopular[\s\S]{0,400}fromPriceMinor/);
-    expect(card).toContain("fetchPlayPrices(destination.productIds)");
-  });
-
+describe("search field", () => {
   for (const locale of LOCALES) {
-    it(`${locale}: the popular list renders nothing on the server (website unchanged)`, () => {
-      const html = render(
-        <AppPopularDestinations destinations={[{ code: "FR", slug: "france", name: "France", productIds: ["esim_fr_1_7"] }]} />,
-        locale,
-      );
-      expect(html).toBe("");
-    });
-
     it(`${locale}: the search field is an accessible combobox with a listbox`, () => {
       const html = render(<DestinationAutocomplete inputId="hero-search-input" placeholder="Search" destinations={LIST} />, locale);
       expect(html).toContain('role="combobox"');
@@ -207,9 +178,7 @@ describe("home page wiring", () => {
     it(`${locale}: has the new texts`, () => {
       const dict = getDictionary(locale) as Record<string, string>;
       for (const key of [
-        "appHome.popularTitle",
         "appHome.fromPrice",
-        "appHome.viewAll",
         "destinationSearch.listLabel",
         "destinationSearch.count",
         "destinationSearch.none",

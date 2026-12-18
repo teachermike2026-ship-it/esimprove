@@ -27,7 +27,6 @@ const SOURCES = [
   "app/android-app.css",
   "app/android-app-check.css",
   "app/android-app-legal.css",
-  "app/android-app-home.css",
   "app/android-app-simple.css",
   "app/destination-search.css",
   "app/header-controls.css",

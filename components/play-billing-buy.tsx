@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import { isAndroidAppSession } from "@/components/android-app-context";
 import { PLAY_BILLING_ATTRIBUTE, PLAY_CHECKOUT_RELOAD_KEY, shouldReloadForPlayCheckout } from "@/lib/android-app";
+import { formatPlayPrice } from "@/lib/play-billing/client-prices";
+
+export { formatPlayPrice };
 
 /** Payment method identifier of Google Play Billing for the Digital Goods and Payment Request APIs. */
 export const PLAY_BILLING_METHOD = "https://play.google.com/billing";
@@ -33,16 +36,7 @@ interface VerifyResponse {
   accessToken?: string | null;
 }
 
-/** Formats Google's price in the visitor's language. Falls back to "value currency". */
-export function formatPlayPrice(price: { currency: string; value: string }, locale: string): string {
-  try {
-    return new Intl.NumberFormat(locale, { style: "currency", currency: price.currency }).format(Number(price.value));
-  } catch {
-    return `${price.value} ${price.currency}`;
-  }
-}
-
-async function postVerify(productId: string, purchaseToken: string): Promise<VerifyResponse> {
+export async function postVerify(productId: string, purchaseToken: string): Promise<VerifyResponse> {
   let last: VerifyResponse = { ok: false };
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
@@ -68,8 +62,18 @@ async function postVerify(productId: string, purchaseToken: string): Promise<Ver
  * app without the play_billing attribute, it renders nothing. The price shown
  * is Google's (Digital Goods API); the purchase runs through the Payment
  * Request API and is verified on the server before anything is delivered.
+ * The Shop's plan sheet already shows the price, so it hides it here
+ * (`hidePrice`) and uses its own button text (`buyLabel`).
  */
-export function PlayBillingBuy({ productId }: { productId: string }) {
+export function PlayBillingBuy({
+  productId,
+  buyLabel,
+  hidePrice = false,
+}: {
+  productId: string;
+  buyLabel?: string;
+  hidePrice?: boolean;
+}) {
   const { t, href, locale } = useI18n();
   const [view, setView] = useState<View>("hidden");
   const [price, setPrice] = useState<string | null>(null);
@@ -165,7 +169,7 @@ export function PlayBillingBuy({ productId }: { productId: string }) {
   if (view === "hidden") return null;
   return (
     <div className="stack-sm play-billing" style={{ marginTop: "1rem" }} data-play-billing="">
-      {price ? (
+      {price && !hidePrice ? (
         <div className="summary-total">
           <span>{t("playBilling.priceLabel")}</span>
           <span dir="ltr">{price}</span>
@@ -175,7 +179,7 @@ export function PlayBillingBuy({ productId }: { productId: string }) {
       {view === "unavailable" ? <p className="form-note">{t("playBilling.unavailable")}</p> : null}
       {view === "ready" || view === "cancelled" || view === "error" ? (
         <button className="button button-wide" type="button" onClick={() => void buy()}>
-          {t("playBilling.buy")}
+          {buyLabel ?? t("playBilling.buy")}
         </button>
       ) : null}
       {view === "working" ? (

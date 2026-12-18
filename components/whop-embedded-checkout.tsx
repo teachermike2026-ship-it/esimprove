@@ -3,9 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Checkout, CheckoutElement, WhopElements } from "@whop/elements-react";
 import { loadWhop } from "@whop/elements";
+import { usePageTheme } from "@/components/theme-toggle";
 
 /** Whop Elements UI languages; anything else (for example Arabic) uses English. */
 const WHOP_LOCALES = new Set(["en", "es", "fr"]);
+
+/**
+ * Whop's frame is see-through, so its text must suit our card: light text on
+ * the dark card, dark text on the white one. Otherwise the price is invisible.
+ */
+const WHOP_APPEARANCE = {
+  light: { theme: { appearance: "light", accentColor: "green", grayColor: "sage" } },
+  dark: { theme: { appearance: "dark", accentColor: "green", grayColor: "slate" } },
+} as const;
 
 /**
  * Quiet retries inside one tap: a slow or dropped first response from Whop
@@ -58,6 +68,7 @@ export function WhopEmbeddedCheckout({
   labels: { continueToPay: string; loading: string; blockedHint: string; sandboxNotice: string };
 }) {
   const whopLocale = (WHOP_LOCALES.has(locale) ? locale : "en") as "en" | "es" | "fr";
+  const theme = usePageTheme();
   const [phase, setPhase] = useState<Phase>("idle");
   // The loader handed to <WhopElements>; null until the customer taps.
   const [elements, setElements] = useState<WhopLoader | null>(null);
@@ -161,8 +172,8 @@ export function WhopEmbeddedCheckout({
           elements={elements}
           environment={environment}
           locale={whopLocale}
-          // ESIMPROVE look: light theme, green accent, soft neutral grays.
-          appearance={{ theme: { appearance: "light", accentColor: "green", grayColor: "sage" } }}
+          // ESIMPROVE look, in the same light or dark theme as the page.
+          appearance={WHOP_APPEARANCE[theme]}
           // No Whop advertising pixel on our checkout (no ad tracking
           // without consent). Payment processing is unaffected.
           skipPixel

@@ -36,14 +36,35 @@ export interface ResendConfig {
   testRecipient?: string | null;
 }
 
+/**
+ * Resend's shared `onboarding@resend.dev` sender is only for the account
+ * owner's own tests. It cannot deliver to customers, so a deployment that
+ * still uses it is treated as not configured (and the sender is named in the
+ * preflight/runtime warning, never the key).
+ */
+export function isResendTestSender(from: string): boolean {
+  return /@resend\.dev(?:\s|>|$)/i.test(from.trim());
+}
+
+/** `"Name <address@host>"` -> `"address@host"`; null when no usable address. */
+export function senderAddress(from: string): string | null {
+  const match = /<([^<>\s]+@[^<>\s>]+)>/.exec(from);
+  const candidate = (match ? match[1]! : from).trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidate) ? candidate : null;
+}
+
 export function resendConfigFromEnv(): ResendConfig | null {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
-  if (!apiKey || !apiKey.startsWith("re_") || !from) return null;
+  if (!apiKey || !apiKey.startsWith("re_") || !from || isResendTestSender(from)) {
+    return null;
+  }
   return {
     apiKey,
     from,
-    replyTo: process.env.EMAIL_REPLY_TO?.trim() || null,
+    // Replies must reach a monitored inbox. Default to the sender address so
+    // a verified `hello@esimprove.com` sender does not lose customer replies.
+    replyTo: process.env.EMAIL_REPLY_TO?.trim() || senderAddress(from),
     testRecipient: process.env.EMAIL_TEST_RECIPIENT?.trim() || null,
   };
 }

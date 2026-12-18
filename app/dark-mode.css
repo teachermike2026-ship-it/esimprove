@@ -142,3 +142,15 @@ html[data-theme="dark"] .es-app-tabs > span.is-active {
 html[data-theme="dark"] .es-explorer-tabs button.is-active {
   color: #fff;
 }
+
+/* Yellow labels and status chips: the light theme's brown text is unreadable on dark yellow. */
+html[data-theme="dark"] .badge-warning,
+html[data-theme="dark"] .badge-demo,
+html[data-theme="dark"] .payment-status-chip,
+html[data-theme="dark"] .crypto-status-list li.is-current {
+  color: var(--gold);
+}
+
+html[data-theme="dark"] .crypto-status-list li.is-current {
+  border-color: #6b5520;
+}

@@ -274,7 +274,7 @@ describe("blog wiring", () => {
     expect(header).toContain('{ href: "/blog", label: t("nav.blog") }');
     const home = readFileSync(join(ROOT, "app/page.tsx"), "utf8");
     // The blog section is the last element of the homepage (the footer follows in the layout).
-    expect(home.trimEnd()).toMatch(/<HomeBlogSection \/>\s*<\/div>\s*\);\s*\}$/);
+    expect(home.trimEnd()).toMatch(/<HomeBlogSection \/>\s*<\/div>\s*<\/>\s*\);\s*\}$/);
     expect(en["nav.blog"]).toBe("Blog");
     expect(en["home.blog.cta"]).toBe("Explore all articles");
   });

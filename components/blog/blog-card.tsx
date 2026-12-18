@@ -52,7 +52,7 @@ export function BlogCardView({
   const url = href(`/blog/${card.slug}`);
   return (
     <article className={variant === "featured" ? "blog-tile blog-tile-featured" : "blog-tile"}>
-      <Link href={url} className="blog-tile-media" tabIndex={-1} aria-hidden="true" data-track={track}>
+      <Link href={url} className="blog-tile-media" tabIndex={-1} aria-hidden="true" aria-label={card.title} data-track={track}>
         <Thumb card={card} eager={eager} />
       </Link>
       <div className="blog-tile-body">

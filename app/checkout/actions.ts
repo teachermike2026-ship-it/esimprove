@@ -14,6 +14,9 @@ import { isCheckoutPaymentMethod } from "@/lib/checkout-payment";
 import { onlineCheckoutAvailable, paymentProviderKey } from "@/lib/config";
 import { checkRequestRateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
+import { BOT_CHECK_FIELDS, robotSign } from "@/lib/bot-check";
+import { captchaSiteKey, verifyCaptcha } from "@/lib/captcha";
+import { getTranslator } from "@/lib/i18n/server";
 import { APP_CONTEXT_FIELDS, androidPurchaseMode, appPaymentRefused } from "@/lib/android-app";
 
 type CheckoutState = { error?: string };
@@ -103,6 +106,17 @@ export async function createCheckoutAction(
     };
   }
   const user = await getCurrentUser();
+  if (!user) {
+    // Guests only: robots are stopped before an order or payment exists.
+    const sign = robotSign(formData, reqHeaders.get("user-agent"));
+    if (sign) {
+      console.warn(`[checkout] guest checkout refused, looks automated: ${sign}`);
+      return { error: (await getTranslator())("checkout.robotRefused") };
+    }
+    if (captchaSiteKey() && !(await verifyCaptcha(formString(formData, BOT_CHECK_FIELDS.captcha)))) {
+      return { error: (await getTranslator())("checkout.captchaRequired") };
+    }
+  }
   let redirectUrl: string;
   try {
     const result = await createCheckout(db, {
