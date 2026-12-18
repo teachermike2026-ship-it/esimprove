@@ -301,3 +301,23 @@ describe("app fixes after the first phone test", () => {
   });
 });
 
+describe("fonts", () => {
+  it("uses two families only: Inter, and Cairo for Arabic letters", () => {
+    const layout = source("app/layout.tsx");
+    expect(layout).toContain('import { Cairo, Inter } from "next/font/google";');
+    expect(layout.match(/= [A-Z][A-Za-z_]+\(\{/g)).toEqual(["= Inter({", "= Cairo({"]);
+    // Only the basic Latin file: it has every letter of English, Spanish and French.
+    expect(layout).toContain('subsets: ["latin"],');
+    // English, Spanish and French pages never download the Arabic font.
+    const arabic = layout.slice(layout.indexOf("Cairo({"));
+    expect(arabic.slice(0, arabic.indexOf("});"))).toContain("preload: false");
+    expect(layout).not.toMatch(/Manrope|manrope|Jakarta|jakarta/);
+    expect(source("app/globals.css")).toContain("--font-sans: var(--font-inter), var(--font-arabic)");
+    expect(source("app/android-app-ui.css")).toContain("--app-font: var(--font-inter), var(--font-arabic)");
+    // Arabic: Cairo before Inter and before any built-in font, on the website and in the app.
+    expect(source("app/globals.css")).toMatch(/html\[lang="ar"\] \{\s+--font-sans: var\(--font-arabic\), var\(--font-inter\)/);
+    expect(source("app/android-app-ui.css")).toContain('html[lang="ar"][data-android-app="1"] {\n  --app-font: var(--font-arabic), var(--font-inter)');
+    expect(arabic.slice(0, arabic.indexOf("});"))).toContain("adjustFontFallback: false");
+  });
+});
+

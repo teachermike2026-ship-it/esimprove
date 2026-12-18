@@ -30,8 +30,9 @@
   --radius: 18px;
   --radius-lg: 28px;
   --container: 1200px;
-  --font-sans: var(--font-manrope), "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
-    Roboto, Helvetica, Arial, sans-serif;
+  /* Inter for Latin letters; Arabic letters fall through to Cairo. */
+  --font-sans: var(--font-inter), var(--font-arabic), "Segoe UI", system-ui, -apple-system,
+    BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --es-green: #43b65b;
   --es-green-bright: #5acf70;
@@ -7617,9 +7618,15 @@ body:has(.es-home) .es-nav-home {
    inside right-to-left copy.
    --------------------------------------------------------------------------- */
 
+/* Arabic pages: Cairo first for Arabic letters (its file has no Latin), then
+   Inter for Latin words, prices and emails, before any built-in font. */
+html[lang="ar"] {
+  --font-sans: var(--font-arabic), var(--font-inter), Tahoma, "Geeza Pro", system-ui,
+    -apple-system, sans-serif;
+}
+
 html[lang="ar"] body {
-  font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Geeza Pro",
-    system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Letter spacing breaks Arabic joining, so reset it for translated copy while
