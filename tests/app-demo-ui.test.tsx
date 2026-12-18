@@ -263,3 +263,12 @@ describe("texts", () => {
     }
   });
 });
+
+describe("speed", () => {
+  it("lets Netlify's network keep the app's plan list, which is the same for everyone", () => {
+    const route = source("app/api/app-shop/route.ts");
+    expect(route).toContain('"Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=86400"');
+    // Nothing personal may be in a shared copy.
+    expect(route).not.toMatch(/cookies\(|getCurrentUser|headers\(\)/);
+  });
+});

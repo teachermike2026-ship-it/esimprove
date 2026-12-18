@@ -15,7 +15,15 @@ export async function GET(request: Request) {
     const [destinations, plans] = await Promise.all([getDestinations(db), getAppShopPlans(db, mode === "play_billing")]);
     return Response.json(
       { destinations: buildAppShop(destinations, plans, locale, mode) },
-      { headers: { "Cache-Control": "public, max-age=300", "X-Robots-Tag": "noindex" } },
+      // Same for every visitor (no cookies read): the phone keeps it 5 minutes and
+      // Netlify's network 10 minutes, then serves the old copy while it refreshes,
+      // so the Store opens without waiting for the database.
+      {
+        headers: {
+          "Cache-Control": "public, max-age=300, s-maxage=600, stale-while-revalidate=86400",
+          "X-Robots-Tag": "noindex",
+        },
+      },
     );
   } catch (error) {
     console.error("App shop catalogue could not be read", error instanceof Error ? error.name : "unknown");
