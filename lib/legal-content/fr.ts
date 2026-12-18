@@ -6,11 +6,10 @@ export const fr: LegalLanguagePack = {
     heading: "Informations sur le vendeur",
     rows: [
       ["Nom commercial", "ESIMPROVE"],
-      ["Exploitant", "ESIMPROVE est une marque en ligne exploitée par une personne physique. Ce n'est pas une société immatriculée."],
+      ["Exploitant", "ESIMPROVE est une marque en ligne exploitée par une personne physique."],
       ["Nom légal de l'exploitant", "Pas encore publié. Il sera ajouté ici avant l'activation des paiements par carte."],
       ["Pays d'exploitation", "Viêt Nam (lieu d'exploitation provisoire)"],
       ["Adresse postale", "Pas encore publiée. Il n'y a pas de bureau ouvert au public ; le service fonctionne en ligne."],
-      ["Numéro d'entreprise / de TVA", "Aucun. ESIMPROVE ne détient ni ne revendique de numéro d'immatriculation ou de TVA."],
       ["E-mail (assistance, réclamations, données personnelles)", "{email}"],
       ["Téléphone", "Pas de ligne téléphonique. L'assistance se fait par e-mail."],
     ],
@@ -30,7 +29,7 @@ export const fr: LegalLanguagePack = {
           id: "who",
           heading: "1. Qui sommes-nous et comment nous joindre",
           blocks: [
-            "ESIMPROVE est une boutique en ligne de forfaits de données eSIM prépayés pour les voyages. C'est une marque en ligne exploitée par une personne physique depuis le Viêt Nam, et non une société immatriculée. Les informations sur le vendeur que nous pouvons publier figurent dans les [mentions légales](/legal/notice).",
+            "ESIMPROVE est une boutique en ligne de forfaits de données eSIM prépayés pour les voyages. C'est une marque en ligne exploitée par une personne physique depuis le Viêt Nam. Les informations sur le vendeur que nous pouvons publier figurent dans les [mentions légales](/legal/notice).",
             "Vous pouvez nous écrire à {email}. Nous répondons par e-mail ; il n'y a pas de ligne téléphonique.",
           ],
         },
@@ -752,7 +751,7 @@ export const fr: LegalLanguagePack = {
           id: "seller",
           heading: "1. Vendeur",
           blocks: [
-            "ESIMPROVE est une marque en ligne qui vend des forfaits de données eSIM prépayés pour les voyages. Elle est exploitée par une personne physique depuis le Viêt Nam. Ce n'est pas une société immatriculée, et elle n'a ni numéro d'immatriculation ni numéro de TVA. Les informations complètes sur le vendeur figurent dans l'encadré ci-dessous. Les informations pas encore publiées y sont signalées comme telles plutôt qu'inventées.",
+            "ESIMPROVE est une marque en ligne qui vend des forfaits de données eSIM prépayés pour les voyages. Elle est exploitée par une personne physique depuis le Viêt Nam. Les informations complètes sur le vendeur figurent dans l'encadré ci-dessous. Les informations pas encore publiées y sont signalées comme telles plutôt qu'inventées.",
           ],
         },
         {

@@ -7,7 +7,6 @@ import {
   LEGAL_BUSINESS_TYPE,
   LEGAL_CONTACT_EMAIL,
   LEGAL_JURISDICTION,
-  LEGAL_NOT_A_REGISTERED_ENTITY,
   LEGAL_PLATFORM_LINE,
   LEGAL_PHYSICAL_OFFICE,
 } from "@/lib/legal-profile";
@@ -92,7 +91,6 @@ export async function BusinessDetails() {
           <dd>{LEGAL_JURISDICTION}</dd>
         </div>
       </dl>
-      <p className="small muted">{LEGAL_NOT_A_REGISTERED_ENTITY}</p>
     </section>
   );
 }

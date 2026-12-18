@@ -147,7 +147,7 @@ export const en = {
     "Travel eSIM plans with clear data, validity, and pricing. Browse the catalogue, compare plans, and follow the complete customer journey.",
   "footer.badge": "English (EN)",
   "footer.legalText":
-    "© {year} ESIMPROVE. Online digital services platform · Vietnam. ESIMPROVE is an online platform and brand, not a registered company; no registration number or VAT number is held or claimed.",
+    "© {year} ESIMPROVE. Online digital services platform · Vietnam.",
   "footer.contactLabel": "Contact:",
   "footer.footerNav": "Footer navigation",
 
@@ -1465,7 +1465,6 @@ export const en = {
   "legal.customerSupport": "Customer support",
   "legal.privacyContact": "Privacy contact",
   "legal.governingJurisdiction": "Governing jurisdiction",
-  "legal.notRegistered": "Not a registered company.",
   "legal.supportTitle": "Support:",
   "legal.supportBody":
     "Customer support enquiries can be sent to {email}. Include your order reference where relevant. There is no telephone support line.",

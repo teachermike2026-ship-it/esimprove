@@ -138,7 +138,7 @@ export const common = {
   "footer.myOrders": " طلبياتي",
   "footer.description": "خطط eSIM للسفر مع بيانات واضحة، صلاحية، وأسعار. استعرض الكتالوج، قارن الخطط، واتبع رحلة العميل الكاملة.",
   "footer.badge": "العربية (AR)",
-  "footer.legalText": "© {year} ESIMPROVE. منصة خدمات رقمية عبر الإنترنت · فيتنام. ESIMPROVE منصة وعلامة تجارية على الإنترنت، ليست شركة مسجلة؛ لا تحتفظ أو تدعي رقم تسجيل أو رقم ضريبي.",
+  "footer.legalText": "© {year} ESIMPROVE. منصة خدمات رقمية عبر الإنترنت · فيتنام.",
   "footer.contactLabel": "تواصل:",
   "footer.footerNav": "تنقل القدم",
 

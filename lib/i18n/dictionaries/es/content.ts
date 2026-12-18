@@ -161,7 +161,6 @@ export const content = {
   "legal.customerSupport": "Soporte al cliente",
   "legal.privacyContact": "Contacto de privacidad",
   "legal.governingJurisdiction": "Jurisdicción reguladora",
-  "legal.notRegistered": "No es una empresa registrada.",
   "legal.supportTitle": "Soporte:",
   "legal.supportBody": "Las consultas de soporte al cliente se pueden enviar a {email}. Incluye tu referencia de pedido cuando sea relevante. No hay línea de soporte telefónica.",
   "legal.footerVersion": "Versión {version} · Vigente {date}.",

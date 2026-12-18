@@ -9,11 +9,10 @@ export const en: LegalLanguagePack = {
     heading: "Seller information",
     rows: [
       ["Trading name", "ESIMPROVE"],
-      ["Who operates it", "ESIMPROVE is an online brand run by an individual operator. It is not a registered company."],
+      ["Who operates it", "ESIMPROVE is an online brand run by an individual operator."],
       ["Operator's legal name", "Not yet published. It will be added here before card payments are enabled."],
       ["Operating country", "Vietnam (provisional operating location)"],
       ["Postal address", "Not yet published. There is no public office; the service runs online."],
-      ["Company / VAT number", "None. ESIMPROVE does not hold or claim a company registration or VAT number."],
       ["Email (support, complaints, privacy)", "{email}"],
       ["Telephone", "No telephone line. Support is provided by email."],
     ],
@@ -33,7 +32,7 @@ export const en: LegalLanguagePack = {
           id: "who",
           heading: "1. Who we are and how to reach us",
           blocks: [
-            "ESIMPROVE is an online store for prepaid travel eSIM data plans. It is an online brand run by an individual operator from Vietnam, and it is not a registered company. The seller details we can currently publish are in the [legal notice](/legal/notice).",
+            "ESIMPROVE is an online store for prepaid travel eSIM data plans. It is an online brand run by an individual operator from Vietnam. The seller details we can currently publish are in the [legal notice](/legal/notice).",
             "You can contact us at {email}. We answer by email; there is no telephone line.",
           ],
         },
@@ -755,7 +754,7 @@ export const en: LegalLanguagePack = {
           id: "seller",
           heading: "1. Seller",
           blocks: [
-            "ESIMPROVE is an online brand selling prepaid travel eSIM data plans. It is run by an individual operator from Vietnam, and it is not a registered company. It has no company registration or VAT number. The full seller details are in the box below. Details we have not yet published are marked as such rather than invented.",
+            "ESIMPROVE is an online brand selling prepaid travel eSIM data plans. It is run by an individual operator from Vietnam. The full seller details are in the box below. Details we have not yet published are marked as such rather than invented.",
           ],
         },
         {

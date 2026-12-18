@@ -161,7 +161,6 @@ export const content = {
   "legal.customerSupport": "دعم العملاء",
   "legal.privacyContact": "اتصال الخصوصية",
   "legal.governingJurisdiction": "الولاية التنظيمية",
-  "legal.notRegistered": "ليس شركة مسجلة.",
   "legal.supportTitle": "الدعم:",
   "legal.supportBody": "استفسارات الدعم العمومي تُرسل إلى {email}. شمل مرجع الطلب عند الحاجة. لا يوجد خط هاتف مباشر.",
   "legal.footerVersion": "الإصدار {version} · مُعتمد {date}.",

@@ -6,11 +6,10 @@ export const es: LegalLanguagePack = {
     heading: "Información del vendedor",
     rows: [
       ["Nombre comercial", "ESIMPROVE"],
-      ["Quién lo gestiona", "ESIMPROVE es una marca en línea gestionada por una persona física. No es una sociedad registrada."],
+      ["Quién lo gestiona", "ESIMPROVE es una marca en línea gestionada por una persona física."],
       ["Nombre legal del titular", "Aún no publicado. Se añadirá aquí antes de activar los pagos con tarjeta."],
       ["País de operación", "Vietnam (ubicación operativa provisional)"],
       ["Dirección postal", "Aún no publicada. No hay oficina abierta al público; el servicio funciona en línea."],
-      ["Número de empresa / IVA", "Ninguno. ESIMPROVE no tiene ni declara número de registro mercantil ni de IVA."],
       ["Correo electrónico (soporte, reclamaciones, privacidad)", "{email}"],
       ["Teléfono", "No hay línea telefónica. El soporte se presta por correo electrónico."],
     ],
@@ -30,7 +29,7 @@ export const es: LegalLanguagePack = {
           id: "who",
           heading: "1. Quiénes somos y cómo contactarnos",
           blocks: [
-            "ESIMPROVE es una tienda en línea de planes de datos eSIM prepago para viajar. Es una marca en línea gestionada por una persona física desde Vietnam, y no una sociedad registrada. Los datos del vendedor que podemos publicar están en el [aviso legal](/legal/notice).",
+            "ESIMPROVE es una tienda en línea de planes de datos eSIM prepago para viajar. Es una marca en línea gestionada por una persona física desde Vietnam. Los datos del vendedor que podemos publicar están en el [aviso legal](/legal/notice).",
             "Puede escribirnos a {email}. Respondemos por correo electrónico; no hay línea telefónica.",
           ],
         },
@@ -752,7 +751,7 @@ export const es: LegalLanguagePack = {
           id: "seller",
           heading: "1. Vendedor",
           blocks: [
-            "ESIMPROVE es una marca en línea que vende planes de datos eSIM prepago para viajar. La gestiona una persona física desde Vietnam. No es una sociedad registrada y no tiene número de registro mercantil ni de IVA. Los datos completos del vendedor figuran en el recuadro siguiente. Los datos aún no publicados se indican como tales en lugar de inventarse.",
+            "ESIMPROVE es una marca en línea que vende planes de datos eSIM prepago para viajar. La gestiona una persona física desde Vietnam. Los datos completos del vendedor figuran en el recuadro siguiente. Los datos aún no publicados se indican como tales en lugar de inventarse.",
           ],
         },
         {
