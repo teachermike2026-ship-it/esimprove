@@ -15,7 +15,11 @@ import { RECEIPT_PAYMENT_STATUSES } from "@/lib/receipts";
 
 const ORDERS_SHOWN = 5;
 
+/** Help: what the app's former Help tab opened (contact) and where it led. */
 const HELP_LINKS = [
+  { href: "/contact", labelKey: "appAccount.contact" },
+  { href: "/guides", labelKey: "appAccount.guides" },
+  { href: "/compatibility", labelKey: "appAccount.compatibility" },
   { href: "/legal/faq", labelKey: "appAccount.faq" },
   { href: "/legal/refunds", labelKey: "deleteAccount.refundLink" },
   { href: "/legal/privacy", labelKey: "footer.privacy" },
@@ -143,7 +147,11 @@ export async function AppAccountMenu({ user }: { user: SessionUser | null }) {
               <Link href={href(link.href)}>{t(link.labelKey)}</Link>
             </li>
           ))}
-          {user ? null : (
+          {user ? (
+            <li>
+              <Link href={href("/portal/support")}>{t("appAccount.support")}</Link>
+            </li>
+          ) : (
             <li>
               <Link href={href("/orders")}>{t("appHub.findOrder")}</Link>
             </li>

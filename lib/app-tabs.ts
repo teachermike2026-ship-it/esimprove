@@ -1,15 +1,14 @@
 /** Bottom tab bar of the Android app (components/app-tab-bar.tsx). Never shown on the website. */
-export type AppTabId = "shop" | "esims" | "help" | "account";
+/** Store, My eSIMs and Profile. Help lives in the Profile tab (components/app-account-menu.tsx). */
+export type AppTabId = "shop" | "esims" | "account";
 
 export const APP_TABS = [
   { id: "shop", path: "/", labelKey: "appTabs.shop" },
   { id: "esims", path: "/portal", labelKey: "appTabs.esims" },
-  { id: "help", path: "/contact", labelKey: "appTabs.help" },
   { id: "account", path: "/portal/profile", labelKey: "appTabs.account" },
 ] as const satisfies readonly { id: AppTabId; path: string; labelKey: string }[];
 
-const HELP = ["/contact", "/guides", "/portal/support", "/compatibility", "/legal/faq", "/blog"];
-const ACCOUNT = ["/portal/profile", "/login", "/register", "/verify-email", "/delete-account", "/privacy", "/legal", "/about", "/unsubscribe"];
+const ACCOUNT = ["/contact", "/guides", "/portal/support", "/compatibility", "/blog", "/portal/profile", "/login", "/register", "/verify-email", "/delete-account", "/privacy", "/legal", "/about", "/unsubscribe"];
 const ESIMS = ["/portal", "/orders", "/checkout/success"];
 
 function under(path: string, bases: readonly string[]): boolean {
@@ -27,7 +26,6 @@ export function activeAppTab(pathname: string | null, next?: string | null): App
     const target = next.split(/[?#]/)[0] ?? "/";
     if (!under(target, ["/login", "/register"])) return activeAppTab(target);
   }
-  if (under(path, HELP)) return "help";
   // Receipts open from the Account tab.
   if (under(path, ACCOUNT) || /^\/portal\/orders\/[^/]+\/receipt$/.test(path)) return "account";
   if (under(path, ESIMS)) return "esims";
