@@ -331,9 +331,18 @@ html[data-android-app="1"] .es-home {
   white-space: nowrap;
 }
 
-.es-shop .es-shop-card-text b {
+/* The country name is never cut: long names wrap to a second line. */
+.es-shop .es-shop-card-text .es-shop-card-name {
   font-size: 19px;
+  line-height: 1.15;
   letter-spacing: -0.02em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.es-shop .es-shop-card-text .es-shop-price {
+  margin-top: 2px;
+  font-size: 13.5px;
 }
 
 .es-shop .es-shop-card-text small {

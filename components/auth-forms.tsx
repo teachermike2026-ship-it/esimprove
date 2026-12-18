@@ -68,7 +68,8 @@ export function LoginForm({ next = "" }: { next?: string }) {
           {t("auth.createCustomerAccount")}
         </Link>
         .{" "}
-        {t("auth.adminTotpNote")}
+        {/* Website only: the app's customers do not need to know how admin sign-in works. */}
+        <span data-web-only="">{t("auth.adminTotpNote")}</span>
       </p>
     </form>
   );

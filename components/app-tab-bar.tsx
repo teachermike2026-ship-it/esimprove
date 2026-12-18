@@ -146,12 +146,14 @@ export function AppTabBar() {
     if (!main) return;
     settlePage(main);
     const direction = (target > index ? 1 : -1) * rtlSign();
+    // A small nudge only: the page stays readable until the next one arrives,
+    // however long the network takes, so a tab switch never shows an empty page.
     main.animate(
       [
         { transform: "none", opacity: 1 },
-        { transform: `translateX(${-direction * 22}%) scale(.95)`, opacity: 0 },
+        { transform: `translateX(${-direction * 4}%)`, opacity: 0.6 },
       ],
-      { duration: 320, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" },
+      { duration: 220, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" },
     );
     window.clearTimeout(leaveTimer.current);
     leaveTimer.current = window.setTimeout(() => settlePage(document.getElementById("main")), LEAVE_SAFETY_MS);

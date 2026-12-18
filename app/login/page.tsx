@@ -50,7 +50,8 @@ export default async function LoginPage({
         <p className="eyebrow">{t("auth.customerAccount")}</p>
         <h1>{t("auth.loginTitle")}</h1>
         <p className="lead">{t("auth.loginLead")}</p>
-        <ul className="check-list">
+        {/* Website only: technical notes are not for the app's customers. */}
+        <ul className="check-list" data-web-only="">
           <li>
             <LockIcon className="inline-icon" /> {t("auth.passwordHash")}
           </li>

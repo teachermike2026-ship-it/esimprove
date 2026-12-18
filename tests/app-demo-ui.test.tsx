@@ -24,7 +24,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { AppTabBar, settlePage } from "@/components/app-tab-bar";
-import { APP_INTRO_KEY, shouldPlayIntro } from "@/components/app-shop/app-intro";
+import { shouldPlayIntro } from "@/components/app-shop/app-intro";
 
 const source = (file: string) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 const rule = (css: string, selector: string) => {
@@ -141,11 +141,13 @@ describe("colours and logo", () => {
     }
   });
 
-  it("plays the opening once per visit, or when asked again", () => {
-    expect(shouldPlayIntro("", null)).toBe(true);
-    expect(shouldPlayIntro("", "1")).toBe(false);
-    expect(shouldPlayIntro("?intro=1", "1")).toBe(true);
-    expect(source("components/app-shop/app-shop.tsx")).toContain(`INTRO_KEY = "${APP_INTRO_KEY}"`);
+  it("never plays the opening at app start, only when asked for", () => {
+    expect(shouldPlayIntro("")).toBe(false);
+    expect(shouldPlayIntro("?source=android-app")).toBe(false);
+    expect(shouldPlayIntro("?intro=1")).toBe(true);
+    const shop = source("components/app-shop/app-shop.tsx");
+    expect(shop).toContain('get("intro") === "1") setIntro(true)');
+    expect(shop).not.toContain("sessionStorage.getItem(INTRO_KEY)");
   });
 
   it("loads the plan page, search and opening only when the app opens them", () => {
@@ -272,3 +274,30 @@ describe("speed", () => {
     expect(route).not.toMatch(/cookies\(|getCurrentUser|headers\(\)/);
   });
 });
+
+describe("app fixes after the first phone test", () => {
+  it("keeps the page visible while a tab change loads, so it never goes blank", () => {
+    const bar = source("components/app-tab-bar.tsx");
+    const leave = bar.slice(bar.indexOf("const leave ="), bar.indexOf("return (\n    <nav"));
+    expect(leave).toContain("opacity: 0.6");
+    expect(leave).not.toMatch(/opacity: 0[,\s}]/);
+  });
+
+  it("shows the full country name on Store cards, with the price under it", () => {
+    const shop = source("components/app-shop/app-shop.tsx");
+    const card = shop.slice(shop.indexOf('<span className="es-shop-card-text">'), shop.indexOf('<span className="es-shop-card-end">'));
+    expect(card).toContain("es-shop-card-name");
+    expect(card).toContain("<CountedPrice");
+    const css = source("app/android-app-shop.css");
+    const rule = css.slice(css.indexOf(".es-shop .es-shop-card-text .es-shop-card-name {"));
+    expect(rule.slice(0, rule.indexOf("}"))).toContain("white-space: normal");
+  });
+
+  it("hides technical sign-in notes in the app (website unchanged)", () => {
+    const login = source("app/login/page.tsx");
+    expect(login).toContain('<ul className="check-list" data-web-only="">');
+    expect(source("components/auth-forms.tsx")).toContain('<span data-web-only="">{t("auth.adminTotpNote")}</span>');
+    expect(source("app/android-app-simple.css")).toMatch(/html\[data-android-app="1"\] \[data-web-only\]/);
+  });
+});
+
