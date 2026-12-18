@@ -303,6 +303,18 @@ export function safeNextPath(value: string | null | undefined, fallback: string)
   return value;
 }
 
+/**
+ * Where to go after signing in. Staff (admin, support, finance) go straight to
+ * the Admin area unless they were sent to sign in from a specific page; the
+ * customer area ("/portal", the sign-in page's default) counts as no page.
+ * Customers keep their flow: the page they came from, else "/portal".
+ */
+export function signInDestination(next: string | null | undefined, staff: boolean): string {
+  const path = safeNextPath(next, "");
+  if (staff && (path === "" || /^\/(?:[a-z]{2}\/)?portal\/?$/.test(path))) return "/admin";
+  return path || "/portal";
+}
+
 export function formString(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { LoginForm } from "@/components/auth-forms";
-import { safeNextPath } from "@/lib/validation";
-import { isAdminRole } from "@/lib/auth/roles";
+import { safeNextPath, signInDestination } from "@/lib/validation";
+import { isStaffRole } from "@/lib/auth/roles";
 import { AlertIcon, CheckIcon, LockIcon } from "@/components/icons";
 import { OAuthButtons, OAuthLegalNote, oauthOffered } from "@/components/oauth-buttons";
 import type { TranslationKey } from "@/lib/i18n/dictionaries/en";
@@ -41,7 +41,7 @@ export default async function LoginPage({
   const { next, verified, oauth_error: oauthError } = await searchParams;
   const { t, href } = await getI18n();
   const user = await getCurrentUser();
-  if (user) redirect(safeNextPath(next, isAdminRole(user.role) ? "/admin" : "/portal"));
+  if (user) redirect(signInDestination(next, isStaffRole(user.role)));
   const nextPath = safeNextPath(next, "/portal");
 
   return (

@@ -1,6 +1,6 @@
 /**
- * Admin console icons: inline SVG in the Lucide style (24px grid, 2px round
- * strokes, currentColor). Inline so the console needs no icon dependency.
+ * Admin console icons: inline SVG outline icons (24px grid, 1.8px round
+ * strokes, currentColor), the same style as the public site (components/icons.tsx). Inline so the console needs no icon dependency.
  */
 import type { SVGProps } from "react";
 
@@ -39,7 +39,14 @@ export type AdminIconName =
   | "clock"
   | "more"
   | "sun"
-  | "moon";
+  | "moon"
+  | "eye"
+  | "globe"
+  | "smartphone"
+  | "pie"
+  | "bulb"
+  | "arrowUp"
+  | "arrowDown";
 
 const PATHS: Record<AdminIconName, string[]> = {
   home: ["M3 10.5 12 3l9 7.5", "M5 9.5V21h14V9.5", "M9.5 21v-6h5v6"],
@@ -80,6 +87,13 @@ const PATHS: Record<AdminIconName, string[]> = {
   more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"],
   sun: ["M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z", "M12 1v2", "M12 21v2", "M4.2 4.2l1.4 1.4", "M18.4 18.4l1.4 1.4", "M1 12h2", "M21 12h2", "M4.2 19.8l1.4-1.4", "M18.4 5.6l1.4-1.4"],
   moon: ["M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"],
+  eye: ["M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"],
+  globe: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", "M3 12h18", "M12 3a14 14 0 0 1 0 18", "M12 3a14 14 0 0 0 0 18"],
+  smartphone: ["M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5Z", "M11 18h2"],
+  pie: ["M21 12A9 9 0 1 1 12 3", "M21 12A9 9 0 0 0 12 3v9Z"],
+  bulb: ["M9 18h6", "M10 21h4", "M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"],
+  arrowUp: ["M12 19V5", "m5 12 7-7 7 7"],
+  arrowDown: ["M12 5v14", "m19 12-7 7-7-7"],
 };
 
 export function AdminIcon({ name, size = 18, ...props }: { name: AdminIconName; size?: number } & SVGProps<SVGSVGElement>) {
@@ -90,7 +104,7 @@ export function AdminIcon({ name, size = 18, ...props }: { name: AdminIconName; 
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={1.8}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

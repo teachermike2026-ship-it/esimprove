@@ -14,6 +14,12 @@ export function DashboardAutoRefresh({ intervalMs = 60_000 }: { intervalMs?: num
 
 type DonutSegment = { label: string; value: number; color: string };
 
+/**
+ * Ring chart with its legend. Each part is a dashed circle, so a single part of
+ * 100% still draws a full ring (an arc from a point back to the same point is
+ * drawn as nothing). The ring keeps its size inside the card; the legend sits
+ * beside it and moves below when the card is narrow (see admin.css).
+ */
 export function DonutChart({
   segments,
   total,
@@ -28,57 +34,47 @@ export function DonutChart({
   size?: number;
 }) {
   const sum = total ?? segments.reduce((acc, s) => acc + s.value, 0);
-  const radius = size * 0.38;
-  const strokeWidth = size * 0.14;
-  const center = size / 2;
-  let cumulativePercent = 0;
-
-  function segmentPath(percent: number, offset: number): string {
-    const start = offset * 2 * Math.PI - Math.PI / 2;
-    const end = (offset + percent) * 2 * Math.PI - Math.PI / 2;
-    const largeArc = percent > 0.5 ? 1 : 0;
-    const x1 = center + radius * Math.cos(start);
-    const y1 = center + radius * Math.sin(start);
-    const x2 = center + radius * Math.cos(end);
-    const y2 = center + radius * Math.sin(end);
-    return `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}`;
-  }
-
+  const radius = 15.915; // circumference 100: dash lengths are percentages
+  const stroke = 5.2;
+  const visible = segments.filter((s) => s.value > 0);
+  const gap = visible.length > 1 ? 0.8 : 0;
+  let offset = 25; // start at 12 o'clock
   const formatted = sum >= 1000 ? `${(sum / 1000).toFixed(1)}K` : sum.toLocaleString();
 
   return (
     <div className="donut-chart">
-      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={ariaLabel}>
+      <svg className="donut-ring" viewBox="0 0 42 42" style={{ width: size, height: size }} role="img" aria-label={ariaLabel}>
         <title>{ariaLabel}</title>
-        {sum === 0 ? (
-          <circle cx={center} cy={center} r={radius} fill="none" stroke="var(--a-border)" strokeWidth={strokeWidth} />
-        ) : (
-          segments
-            .filter((s) => s.value > 0)
-            .map((segment) => {
-              const percent = segment.value / sum;
-              const offset = cumulativePercent;
-              cumulativePercent += percent;
-              return (
-                <path
+        <circle cx="21" cy="21" r={radius} fill="none" stroke="var(--a-border)" strokeWidth={stroke} />
+        {sum > 0
+          ? visible.map((segment) => {
+              const percent = (segment.value / sum) * 100;
+              const length = Math.max(0.6, percent - gap);
+              const circle = (
+                <circle
                   key={segment.label}
-                  d={segmentPath(Math.max(percent, 0.005), offset)}
+                  cx="21"
+                  cy="21"
+                  r={radius}
                   fill="none"
                   stroke={segment.color}
-                  strokeWidth={strokeWidth}
-                  strokeLinecap="round"
+                  strokeWidth={stroke}
+                  strokeDasharray={`${length} ${100 - length}`}
+                  strokeDashoffset={offset}
                 >
-                  <title>{`${segment.label}: ${segment.value.toLocaleString()} (${(percent * 100).toFixed(1)}%)`}</title>
-                </path>
+                  <title>{`${segment.label}: ${segment.value.toLocaleString()} (${percent.toFixed(1)}%)`}</title>
+                </circle>
               );
+              offset -= percent;
+              return circle;
             })
-        )}
+          : null}
         {centerLabel ? (
           <>
-            <text x={center} y={center - 4} textAnchor="middle" fontSize={size * 0.14} fontWeight="700" fill="var(--a-text)">
+            <text x="21" y="21.5" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="var(--a-text)">
               {formatted}
             </text>
-            <text x={center} y={center + size * 0.09} textAnchor="middle" fontSize={size * 0.075} fill="var(--a-muted)">
+            <text x="21" y="27.5" textAnchor="middle" fontSize="3.6" fill="var(--a-muted)">
               {centerLabel}
             </text>
           </>

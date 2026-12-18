@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/guards";
 import { demoMode } from "@/lib/config";
@@ -46,6 +47,9 @@ import {
 import { postHogAdminConfig, type PostHogQueryFailure } from "@/lib/observability/posthog-query";
 import { postHogConfig } from "@/lib/observability/posthog-config";
 import { ArrowRight } from "@/components/icons";
+import { AdminIcon, type AdminIconName } from "@/components/admin/admin-icons";
+import { CountryFlag } from "@/components/country-flag";
+import { AnalyticsTabs } from "@/components/admin/analytics-tabs";
 
 export const metadata: Metadata = {
   title: "Analytics",
@@ -178,17 +182,18 @@ export default async function AdminAnalyticsPage({
           <button type="submit" className="btn btn-secondary">Apply</button>
           <span className="small muted">{rangeLabel}</span>
         </form>
-        <nav className="analytics-tabs" aria-label="Analytics sections">
+        <AnalyticsTabs>
           {TABS.map((entry) => (
             <Link
               key={entry.key}
               href={`/admin/analytics?tab=${entry.key}&range=${rangeForChips}${country ? `&country=${country}` : ""}`}
               className={`chip ${tab === entry.key ? "chip-active" : ""}`}
+              aria-current={tab === entry.key ? "page" : undefined}
             >
               {entry.label}
             </Link>
           ))}
-        </nav>
+        </AnalyticsTabs>
       </section>
 
       {tab === "dashboard" ? (
@@ -246,12 +251,6 @@ function EmptyState() {
 type Db = Awaited<ReturnType<typeof getDb>>;
 type Range = ReturnType<typeof resolveAnalyticsRange>;
 
-function countryFlag(code: string | null): string {
-  if (!code || code.length !== 2) return "";
-  return String.fromCodePoint(
-    ...code.toUpperCase().split("").map((c) => 0x1f1e6 + c.charCodeAt(0) - 65),
-  );
-}
 
 const DEVICE_COLORS: Record<string, string> = {
   desktop: "#2563eb",
@@ -269,12 +268,22 @@ const SOURCE_COLORS: Record<string, string> = {
   unknown: "#94a3b8",
 };
 
-const KPI_ICONS = [
-  { emoji: "👥", bg: "#dbeafe", fg: "#2563eb" },
-  { emoji: "👁", bg: "#f3e8ff", fg: "#7c3aed" },
-  { emoji: "🛒", bg: "#dcfce7", fg: "#16a34a" },
-  { emoji: "✓", bg: "#fff7ed", fg: "#f59e0b" },
+const KPI_ICONS: { icon: AdminIconName; bg: string; fg: string }[] = [
+  { icon: "users", bg: "#dbeafe", fg: "#2563eb" },
+  { icon: "eye", bg: "#f3e8ff", fg: "#7c3aed" },
+  { icon: "cart", bg: "#dcfce7", fg: "#16a34a" },
+  { icon: "check", bg: "#fff7ed", fg: "#f59e0b" },
 ];
+
+/** A card title with its outline icon (no emoji). */
+function CardTitle({ icon, children }: { icon: AdminIconName; children: ReactNode }) {
+  return (
+    <h2 className="dash-card-title">
+      <AdminIcon name={icon} size={18} />
+      {children}
+    </h2>
+  );
+}
 
 async function DashboardView({ db, range }: { db: Db; range: Range }) {
   const [overview, geo, pages, sources, funnel] = await Promise.all([
@@ -308,6 +317,23 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
   }));
 
   const totalSessions = sources.devices.reduce((sum, d) => sum + d.sessions, 0);
+
+  // Top 8 countries plus "Other countries", each with visitors and their share of all visitors.
+  const geoVisitors = geo.reduce((sum, row) => sum + Number(row.visitors), 0);
+  const shareOf = (visitors: number) => (geoVisitors > 0 ? (visitors / geoVisitors) * 100 : 0);
+  const otherVisitors = geo.slice(8).reduce((sum, row) => sum + Number(row.visitors), 0);
+  const geoRows = [
+    ...geo.slice(0, 8).map((row) => ({
+      key: row.countryCode ?? "unknown",
+      code: row.countryCode && row.countryCode.length === 2 ? row.countryCode : null,
+      name: countryName(row.countryCode),
+      visitors: Number(row.visitors),
+      share: shareOf(Number(row.visitors)),
+    })),
+    ...(otherVisitors > 0
+      ? [{ key: "other", code: null, name: "Other countries", visitors: otherVisitors, share: shareOf(otherVisitors) }]
+      : []),
+  ];
   const checkoutRate = c.visitors > 0 ? ((checkoutStarts / c.visitors) * 100).toFixed(1) : "0";
 
   return (
@@ -332,7 +358,7 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
           const icon = KPI_ICONS[i]!;
           return (
             <article className="dash-kpi-card" key={kpi.label}>
-              <span className="dash-kpi-icon" style={{ background: icon.bg, color: icon.fg }}>{icon.emoji}</span>
+              <span className="dash-kpi-icon" style={{ background: icon.bg, color: icon.fg }}><AdminIcon name={icon.icon} size={22} /></span>
               <div className="dash-kpi-body">
                 <span className="dash-kpi-value">{kpi.value}</span>
                 <span className="dash-kpi-label">{kpi.label}</span>
@@ -340,7 +366,8 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
               <div className="dash-kpi-right">
                 {kpi.change !== null ? (
                   <span className={`dash-kpi-change ${kpi.change >= 0 ? "is-up" : "is-down"}`}>
-                    ↑ {kpi.change >= 0 ? "+" : ""}{kpi.change}%
+                    <AdminIcon name={kpi.change >= 0 ? "arrowUp" : "arrowDown"} size={12} />
+                    {kpi.change >= 0 ? "+" : ""}{kpi.change}%
                   </span>
                 ) : null}
                 {kpi.trend.length > 1 ? <MiniSparkline data={kpi.trend} color={icon.fg} /> : null}
@@ -354,37 +381,48 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
       <div className="dash-row-map">
         <section className="card section-tight">
           <div className="dash-card-head">
-            <h2>🌐 Visitors by Country</h2>
+            <CardTitle icon="globe">Visitors by Country</CardTitle>
             <Link className="dash-view-all" href={`/admin/analytics?tab=geo&range=${range.key}`}>View all →</Link>
           </div>
           {geo.length === 0 ? (
             <p className="muted">No country data available yet. Country headers depend on the hosting platform.</p>
           ) : (
-            <div className="dash-geo-list">
-              {geo.slice(0, 8).map((row) => (
-                <div className="dash-geo-row" key={row.countryCode ?? "unknown"}>
-                  <span className="dash-geo-flag">{countryFlag(row.countryCode)}</span>
-                  <Link className="dash-geo-name link" href={`/admin/analytics?tab=geo&range=${range.key}&country=${row.countryCode ?? ""}`}>
-                    {countryName(row.countryCode)}
-                  </Link>
-                  <span className="dash-geo-pct">{row.percentage}%</span>
-                </div>
+            <ul className="dash-geo-list">
+              {geoRows.map((row) => (
+                <li className="dash-geo-row" key={row.key}>
+                  {row.code ? (
+                    <CountryFlag code={row.code} label={row.name} />
+                  ) : (
+                    <span className="dash-geo-flag-blank"><AdminIcon name="globe" size={16} /></span>
+                  )}
+                  <div className="dash-geo-main">
+                    <div className="dash-geo-line">
+                      {row.code ? (
+                        <Link className="dash-geo-name link" href={`/admin/analytics?tab=geo&range=${range.key}&country=${row.code}`}>
+                          {row.name}
+                        </Link>
+                      ) : (
+                        <span className="dash-geo-name">{row.name}</span>
+                      )}
+                      <span className="dash-geo-count">
+                        {row.visitors.toLocaleString()} {row.visitors === 1 ? "visitor" : "visitors"}
+                      </span>
+                    </div>
+                    <span className="dash-geo-track" aria-hidden="true">
+                      <span style={{ width: `${Math.max(2, row.share)}%` }} />
+                    </span>
+                  </div>
+                  <span className="dash-geo-pct">{row.share.toFixed(row.share >= 10 || row.share === 0 ? 0 : 1)}%</span>
+                </li>
               ))}
-              {geo.length > 8 ? (
-                <div className="dash-geo-row">
-                  <span className="dash-geo-flag">🌍</span>
-                  <span className="dash-geo-name muted">Other Countries</span>
-                  <span className="dash-geo-pct">{(100 - geo.slice(0, 8).reduce((s, r) => s + r.percentage, 0)).toFixed(1)}%</span>
-                </div>
-              ) : null}
-            </div>
+            </ul>
           )}
         </section>
 
         <div className="dash-right-col">
           <section className="card section-tight">
             <div className="dash-card-head">
-              <h2>📱 Visitors by Device</h2>
+              <CardTitle icon="smartphone">Visitors by Device</CardTitle>
               <Link className="dash-view-all" href={`/admin/analytics?tab=sources&range=${range.key}`}>View details →</Link>
             </div>
             <DonutChart
@@ -398,7 +436,7 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
 
           <section className="card section-tight">
             <div className="dash-card-head">
-              <h2>📊 Traffic Sources</h2>
+              <CardTitle icon="pie">Traffic Sources</CardTitle>
               <Link className="dash-view-all" href={`/admin/analytics?tab=sources&range=${range.key}`}>View details →</Link>
             </div>
             <DonutChart
@@ -416,7 +454,7 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
       <div className="dash-row-bottom">
         <section className="card section-tight">
           <div className="dash-card-head">
-            <h2>📄 Top Pages</h2>
+            <CardTitle icon="file">Top Pages</CardTitle>
             <Link className="dash-view-all" href={`/admin/analytics?tab=pages&range=${range.key}`}>View all →</Link>
           </div>
           {pages.length === 0 ? (
@@ -445,7 +483,7 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
 
         <section className="card section-tight">
           <div className="dash-card-head">
-            <h2>📈 Visitor Trend</h2>
+            <CardTitle icon="trending">Visitor Trend</CardTitle>
           </div>
           <LineChart
             ariaLabel={`Visitors per day for ${range.label}`}
@@ -456,11 +494,11 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
 
         <section className="card section-tight">
           <div className="dash-card-head">
-            <h2>💡 Key Insights</h2>
+            <CardTitle icon="bulb">Key Insights</CardTitle>
           </div>
           <div className="dash-insights-list">
             <div className="dash-insight">
-              <span className="dash-insight-icon" style={{ background: "#dbeafe", color: "#2563eb" }}>📈</span>
+              <span className="dash-insight-icon" style={{ background: "#dbeafe", color: "#2563eb" }}><AdminIcon name="trending" size={18} /></span>
               <div>
                 <strong>
                   {percentChange(c.visitors, p.visitors) !== null
@@ -472,7 +510,7 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
             </div>
             {geo[0] ? (
               <div className="dash-insight">
-                <span className="dash-insight-icon" style={{ background: "#dcfce7", color: "#16a34a" }}>🌍</span>
+                <span className="dash-insight-icon" style={{ background: "#dcfce7", color: "#16a34a" }}><AdminIcon name="globe" size={18} /></span>
                 <div>
                   <strong>Top country: {countryName(geo[0].countryCode)}</strong>
                   <span className="muted small">{geo[0].percentage}% of all visitors</span>
@@ -480,7 +518,7 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
               </div>
             ) : null}
             <div className="dash-insight">
-              <span className="dash-insight-icon" style={{ background: "#f3e8ff", color: "#7c3aed" }}>🛒</span>
+              <span className="dash-insight-icon" style={{ background: "#f3e8ff", color: "#7c3aed" }}><AdminIcon name="cart" size={18} /></span>
               <div>
                 <strong>Checkout rate: {checkoutRate}%</strong>
                 <span className="muted small">
@@ -489,7 +527,7 @@ async function DashboardView({ db, range }: { db: Db; range: Range }) {
               </div>
             </div>
             <div className="dash-insight">
-              <span className="dash-insight-icon" style={{ background: "#fff7ed", color: "#f59e0b" }}>⏱</span>
+              <span className="dash-insight-icon" style={{ background: "#fff7ed", color: "#f59e0b" }}><AdminIcon name="clock" size={18} /></span>
               <div>
                 <strong>Avg session: {formatDuration(c.avgSessionSeconds)}</strong>
                 <span className="muted small">{c.pagesPerSession ?? "—"} pages/session</span>

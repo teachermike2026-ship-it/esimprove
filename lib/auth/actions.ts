@@ -34,11 +34,12 @@ import {
   changePasswordSchema,
   ownerFirstLoginPasswordSchema,
   safeNextPath,
+  signInDestination,
   zodMessage,
   emailSchema,
 } from "@/lib/validation";
 import { recordAudit } from "@/lib/audit";
-import { isAdminRole } from "@/lib/auth/roles";
+import { isAdminRole, isStaffRole } from "@/lib/auth/roles";
 import { flags, sessionCookieName, siteUrl } from "@/lib/config";
 import { recordConsent } from "@/lib/consents";
 import { loadLegalSettings } from "@/lib/legal";
@@ -78,7 +79,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   }
 
   const adminAccount = isAdminRole(user.role);
-  const nextPath = safeNextPath(parsed.data.next, adminAccount ? "/admin" : "/portal");
+  const nextPath = signInDestination(parsed.data.next, isStaffRole(user.role));
   const mustChangePassword = user.passwordChangeRequired && adminAccount;
 
   // When 2FA is not required (local dev), skip the TOTP gate entirely — both
