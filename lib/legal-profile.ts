@@ -43,11 +43,14 @@ export const LEGAL_PLATFORM_LINE =
  * billing details), Apple Pay / Google Pay, optional Google/Apple sign-in,
  * Resend email, guest-order and sign-in cookies. Set the effective date to
  * the actual deployment day before publishing.
+ * 2026-12-18: removed the company-registration sentences and the
+ * "Company / VAT number: None" rows. Same version (no new terms to accept);
+ * only the "last updated" date moves.
  */
 export const LEGAL_DOCUMENT_VERSION = "2.1";
 
-export const LEGAL_EFFECTIVE_DATE = "2026-11-28";
+export const LEGAL_EFFECTIVE_DATE = "2026-12-18";
 
 /** Display form of LEGAL_EFFECTIVE_DATE. */
-export const LEGAL_EFFECTIVE_DATE_LABEL = "28 November 2026";
+export const LEGAL_EFFECTIVE_DATE_LABEL = "18 December 2026";
 
