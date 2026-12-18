@@ -1,5 +1,5 @@
 /**
- * Android app only: the fixed bottom tab bar (Shop, My eSIMs, Help, Account),
+ * Android app only: the floating bottom tab bar (Store, My eSIMs, Profile),
  * and no website header or footer inside the app.
  */
 import { readFileSync } from "node:fs";
@@ -36,15 +36,15 @@ beforeEach(() => {
 
 describe("app tab bar", () => {
   it.each([
-    ["en", ["Shop", "My eSIMs", "Help", "Account"], ["/", "/portal", "/contact", "/portal/profile"]],
-    ["es", ["Tienda", "Mis eSIMs", "Ayuda", "Cuenta"], ["/es", "/es/portal", "/es/contact", "/es/portal/profile"]],
-    ["fr", ["Boutique", "Mes eSIMs", "Aide", "Compte"], ["/fr", "/fr/portal", "/fr/contact", "/fr/portal/profile"]],
-    ["ar", ["المتجر", "شرائحي", "المساعدة", "الحساب"], ["/ar", "/ar/portal", "/ar/contact", "/ar/portal/profile"]],
-  ] as const)("has four translated tabs in %s", (locale, names, hrefs) => {
+    ["en", ["Store", "My eSIMs", "Profile"], ["/", "/my-esims", "/portal/profile"]],
+    ["es", ["Tienda", "Mis eSIMs", "Perfil"], ["/es", "/es/my-esims", "/es/portal/profile"]],
+    ["fr", ["Boutique", "Mes eSIMs", "Profil"], ["/fr", "/fr/my-esims", "/fr/portal/profile"]],
+    ["ar", ["المتجر", "شرائحي", "الملف الشخصي"], ["/ar", "/ar/my-esims", "/ar/portal/profile"]],
+  ] as const)("has three translated tabs in %s", (locale, names, hrefs) => {
     const html = render(locale);
-    expect([...html.matchAll(/<span>([^<]*)<\/span>/g)].map((match) => match[1])).toEqual(names);
+    expect([...html.matchAll(/<span class="es-app-tab-label">([^<]*)<\/span>/g)].map((match) => match[1])).toEqual(names);
     expect([...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual(hrefs);
-    expect(html.match(/<svg/g)).toHaveLength(4);
+    expect(html.match(/<svg/g)).toHaveLength(3);
   });
 
   it("is hidden in the HTML, so the website never shows it", () => {
@@ -60,8 +60,8 @@ describe("app tab bar", () => {
 
   it.each([
     ["/", "shop"], ["/es", "shop"], ["/ar/destinations/japan", "shop"], ["/plans/esim-jp-5-30", "shop"],
-    ["/portal", "esims"], ["/fr/portal/orders/ES-1", "esims"], ["/orders", "esims"],
-    ["/contact", "help"], ["/es/guides/install-ios", "help"], ["/portal/support/1", "help"],
+    ["/my-esims", "esims"], ["/portal", "esims"], ["/fr/portal/orders/ES-1", "esims"], ["/orders", "esims"],
+    ["/contact", "account"], ["/es/guides/install-ios", "account"], ["/portal/support/1", "account"],
     ["/portal/profile", "account"], ["/ar/legal/terms", "account"], ["/login", "account"],
   ])("%s belongs to %s", (path, tab) => {
     expect(activeAppTab(path)).toBe(tab);
@@ -77,11 +77,11 @@ describe("app tab bar", () => {
 });
 
 describe("app tab bar styles", () => {
-  it("is fixed to the bottom, above the phone's home bar, never at the top", () => {
+  it("floats at the bottom, above the phone's home bar, never at the top", () => {
     const rule = css.match(/html\[data-android-app="1"\] \.es-app-tabbar\[hidden\] \{([^}]*)\}/)?.[1] ?? "";
     expect(rule).toContain("position: fixed !important");
-    expect(rule).toContain("inset: auto 0 0 0 !important");
-    expect(rule).toContain("padding: 0 0 var(--app-tabs-safe)");
+    expect(rule).toContain("inset-inline: 16px !important");
+    expect(rule).toContain("bottom: calc(var(--app-tabs-gap) + var(--app-tabs-safe)) !important");
     expect(css).toContain("--app-tabs-safe: env(safe-area-inset-bottom, 0px)");
     expect(css).not.toMatch(/position:\s*sticky|\btop:\s*0/);
   });

@@ -36,7 +36,7 @@ interface VerifyResponse {
   accessToken?: string | null;
 }
 
-async function postVerify(productId: string, purchaseToken: string): Promise<VerifyResponse> {
+export async function postVerify(productId: string, purchaseToken: string): Promise<VerifyResponse> {
   let last: VerifyResponse = { ok: false };
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {

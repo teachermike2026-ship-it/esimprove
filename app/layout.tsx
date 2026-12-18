@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { headers } from "next/headers";
 import { cache } from "react";
@@ -17,6 +18,7 @@ import "./dark-mode.generated.css";
 import "./dark-mode.css";
 import "./android-app-tabs.css";
 import "./android-app-shop.css";
+import "./android-app-ui.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
@@ -64,6 +66,16 @@ const manrope = localFont({
   display: "swap",
   variable: "--font-manrope",
   fallback: ["Segoe UI", "system-ui", "sans-serif"],
+});
+
+// Android app only (app/android-app-ui.css). Not preloaded: the website never uses it.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-jakarta",
+  preload: false,
+  fallback: ["system-ui", "sans-serif"],
 });
 
 
@@ -193,7 +205,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={descriptor.htmlLang}
       dir={descriptor.dir}
-      className={manrope.variable}
+      className={`${manrope.variable} ${jakarta.variable}`}
       suppressHydrationWarning
     >
       <body>

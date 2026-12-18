@@ -4,20 +4,14 @@
  * first paint (lib/android-app.ts), so the website never changes.
  */
 html[data-android-app="1"] {
-  --app-tabs-height: 66px;
+  --app-tabs-height: 70px;
   /* Gap between the floating bar and the bottom edge / the phone's home bar. */
-  --app-tabs-gap: 12px;
+  --app-tabs-gap: 14px;
   /* The phone's home bar / gesture area. */
   --app-tabs-safe: env(safe-area-inset-bottom, 0px);
-  --app-tabs-space: calc(var(--app-tabs-height) + var(--app-tabs-gap) + var(--app-tabs-safe));
-  /* Brand colours: navy text, the app's blue for the active tab. */
-  --app-tabs-ink: #4f5665;
-  --app-tabs-active: #1d63ed;
-  --app-tabs-tint: rgba(255, 255, 255, 0.62);
-  --app-tabs-edge: rgba(255, 255, 255, 0.7);
-  --app-tabs-shadow: 0 18px 50px rgba(17, 24, 44, 0.18), 0 4px 14px rgba(17, 24, 44, 0.08);
-  --app-tabs-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.7));
-  --app-tabs-pill-tint: rgba(29, 99, 237, 0.1);
+  --app-tabs-space: calc(
+    var(--app-tabs-height) + var(--app-tabs-gap) + var(--app-tabs-safe)
+  );
   scroll-padding-bottom: calc(var(--app-tabs-space) + 12px);
 }
 
@@ -28,13 +22,13 @@ html[data-android-app="1"] .es-footer {
 
 /* The end of every page stays readable above the bar; content scrolls under it. */
 html[data-android-app="1"] body {
-  padding-bottom: calc(var(--app-tabs-space) + 16px);
+  padding-bottom: calc(var(--app-tabs-space) + 36px);
 }
 
-/* A rounded glass pill floating above the bottom edge, with side margins. */
+/* The app demo's floating glass bar: a rounded pill with side margins. */
 html[data-android-app="1"] .es-app-tabbar[hidden] {
   position: fixed !important;
-  inset-inline: 14px !important;
+  inset-inline: 16px !important;
   bottom: calc(var(--app-tabs-gap) + var(--app-tabs-safe)) !important;
   z-index: 150;
   display: grid !important;
@@ -44,48 +38,35 @@ html[data-android-app="1"] .es-app-tabbar[hidden] {
   height: var(--app-tabs-height);
   margin: 0 auto;
   padding: 6px;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid var(--app-tabs-edge);
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04)),
-    var(--app-tabs-tint);
+  border-radius: 35px;
+  background: var(--app-glass);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    var(--app-tabs-shadow);
-  -webkit-backdrop-filter: blur(24px) saturate(1.3);
-  backdrop-filter: blur(24px) saturate(1.3);
+    var(--app-shadow),
+    inset 0 0 0 1px var(--app-glass-edge);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  transition: transform 420ms cubic-bezier(0.5, 0, 0.7, 0.4);
 }
 
-/* Faint grain over the glass. */
-html[data-android-app="1"] .es-app-tabbar[hidden]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.05;
-  pointer-events: none;
+/* Out of the way while a plan page or the search panel is open. */
+html[data-android-app="1"][data-app-overlay] .es-app-tabbar[hidden] {
+  transform: translateY(160%);
+  transition-timing-function: cubic-bezier(0.3, 1.3, 0.45, 1);
 }
 
-/* The lighter pill behind the active tab; slides with a spring. */
+/* The white pill behind the active tab. The tab bar slides it with a stretch. */
 html[data-android-app="1"] .es-app-tab-pill {
   --es-tab-dir: 1;
   position: absolute;
   inset-block: 6px;
   inset-inline-start: 6px;
-  z-index: 0;
   width: calc((100% - 12px) / var(--es-tab-count, 3));
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 999px;
-  background: var(--app-tabs-pill), var(--app-tabs-pill-tint);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 4px 14px rgba(17, 24, 44, 0.1);
-  transform: translateX(calc(var(--es-tab-index, 0) * 100% * var(--es-tab-dir)));
-  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  border-radius: 29px;
+  background: var(--app-pill);
+  box-shadow: 0 6px 16px -8px rgba(17, 24, 44, 0.35);
+  transform: translateX(
+    calc(var(--es-tab-index, 0) * 100% * var(--es-tab-dir))
+  );
   pointer-events: none;
 }
 
@@ -95,25 +76,24 @@ html[data-android-app="1"][dir="rtl"] .es-app-tab-pill {
 
 .es-app-tab {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   min-width: 0;
-  padding: 0 6px;
-  border-radius: 999px;
-  color: var(--app-tabs-ink, #4f5665);
-  font-size: 0.75rem;
-  font-weight: 650;
+  padding: 0 4px;
+  border-radius: 29px;
+  color: var(--app-mut, #56627a);
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
-  transition: color 200ms ease;
+  transition: color 0.3s;
   -webkit-tap-highlight-color: transparent;
 }
 
-.es-app-tab span {
+.es-app-tab-label {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,54 +107,64 @@ html[data-android-app="1"][dir="rtl"] .es-app-tab-pill {
 }
 
 .es-app-tab[data-active] {
-  color: var(--app-tabs-active, #1d63ed);
-  font-weight: 800;
+  color: var(--app-gd, #1a56d6);
 }
 
 .es-app-tab[data-active] svg {
-  stroke-width: 2.2;
+  animation: es-app-tab-hop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-/* The tapped icon bounces once. */
-.es-app-tab svg.es-app-tab-bounce {
-  animation: es-app-tab-bounce 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+@keyframes es-app-tab-hop {
+  40% {
+    transform: translateY(-5px) scale(1.12);
+  }
 }
 
-@keyframes es-app-tab-bounce {
-  0% {
-    transform: scale(1);
-  }
-  35% {
-    transform: translateY(-3px) scale(1.16);
-  }
-  70% {
-    transform: translateY(0) scale(0.95);
-  }
-  100% {
-    transform: scale(1);
-  }
+/* Liked plans count on My eSIMs. */
+.es-app-tab-badge {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: calc(50% + 6px);
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #ff4d6d;
+  color: #fff;
+  font-size: 11px;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.es-app-tab-badge[data-on] {
+  transform: scale(1);
 }
 
 .es-app-tab:focus-visible {
-  outline: 2px solid var(--app-tabs-active, #1d63ed);
-  outline-offset: -2px;
+  outline: 3px solid var(--app-g, #1d63ed);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-android-app="1"] .es-app-tab-pill,
-  .es-app-tab {
+  html[data-android-app="1"] .es-app-tabbar[hidden],
+  .es-app-tab,
+  .es-app-tab-badge {
     transition: none;
   }
 
-  .es-app-tab svg.es-app-tab-bounce {
+  .es-app-tab[data-active] svg {
     animation: none;
   }
 }
 
 /* Browsers without backdrop blur: a solid enough bar to stay readable. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html[data-android-app="1"] {
-    --app-tabs-tint: rgba(255, 255, 255, 0.96);
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  html[data-android-app="1"] .es-app-tabbar[hidden] {
+    background: var(--app-card);
   }
 }
 
@@ -452,39 +442,6 @@ html[data-android-app="1"] .analytics-consent {
 
 .es-app-menu-list a.es-app-danger {
   color: #b42318;
-}
-
-html[data-theme="dark"][data-android-app="1"] {
-  --app-tabs-ink: #a9b5cb;
-  --app-tabs-active: #8ab4ff;
-  --app-tabs-tint: rgba(17, 26, 46, 0.62);
-  --app-tabs-edge: rgba(255, 255, 255, 0.12);
-  --app-tabs-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.3);
-  --app-tabs-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
-  --app-tabs-pill-tint: rgba(138, 180, 255, 0.12);
-}
-
-html[data-theme="dark"][data-android-app="1"] .es-app-tabbar[hidden] {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    var(--app-tabs-shadow);
-}
-
-html[data-theme="dark"][data-android-app="1"] .es-app-tab-pill {
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 4px 14px rgba(0, 0, 0, 0.3);
-}
-
-html[data-theme="dark"][data-android-app="1"] .es-app-tabbar[hidden]::after {
-  opacity: 0.07;
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  html[data-theme="dark"][data-android-app="1"] {
-    --app-tabs-tint: rgba(17, 26, 46, 0.97);
-  }
 }
 
 html[data-theme="dark"] .es-app-menu-languages a[aria-current="true"] {

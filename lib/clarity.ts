@@ -19,6 +19,7 @@ const CLARITY_PRIVATE_PREFIXES = [
   "/verify-email",
   "/unsubscribe",
   "/delete-account",
+  "/my-esims",
 ];
 
 export function clarityProjectId(env: Record<string, string | undefined> = process.env): string {

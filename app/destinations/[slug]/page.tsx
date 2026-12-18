@@ -346,7 +346,7 @@ export default async function DestinationPage({
         <div className="destination-hero-copy">
           <p className="eyebrow">{regionName}</p>
           <h1>{topCountryHeading(row.destination.slug, locale) ?? t("catalog.destinationTitle", { country })}</h1>
-          <p className="lead">{destinationDescription}</p>
+          <p className="lead" data-app-trim="">{destinationDescription}</p>
           <div className="pill-row">
             <span className="badge badge-neutral">
               <PlayCount
@@ -439,7 +439,7 @@ export default async function DestinationPage({
             { list: appPicks, marks: { "data-play-only": "block", hidden: true } },
           ].map(({ list, marks }, index) =>
             list.length ? (
-            <div key={index} className="card form" {...marks}>
+            <div key={index} className="card form" data-app-trim="" {...marks}>
               <h2>{t("dest.picksTitle", { country })}</h2>
               <ul className="dest-picks">
                 {list.map(([label, plan, extra]) => (
@@ -491,7 +491,7 @@ export default async function DestinationPage({
                   </tbody>
                 </table>
               </div>
-              <p className="muted">{t("dest.sizesNote")}</p>
+              <p className="muted" data-app-trim="">{t("dest.sizesNote")}</p>
             </div>
           ) : null}
         </section>
@@ -500,11 +500,11 @@ export default async function DestinationPage({
       <section className="section" aria-labelledby="destination-plans">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">{t("catalog.compare")}</p>
+            <p className="eyebrow" data-app-trim="">{t("catalog.compare")}</p>
             <h2 id="destination-plans">
               {t("catalog.plansFor", { country: row.destination.name })}
             </h2>
-            <p className="muted">{t("catalog.compareBody")}</p>
+            <p className="muted" data-app-trim="">{t("catalog.compareBody")}</p>
           </div>
           <Link
             className="button button-ghost"
@@ -529,7 +529,7 @@ export default async function DestinationPage({
           <div className="section-heading">
             <div>
               <h2 id="destination-regional">{t("dest.regionalTitle", { country })}</h2>
-              <p className="muted">{t("dest.regionalBody")}</p>
+              <p className="muted" data-app-trim="">{t("dest.regionalBody")}</p>
             </div>
           </div>
           <ul className="pill-row" data-play-web="">
@@ -563,7 +563,7 @@ export default async function DestinationPage({
 
       <section className="section dest-install" aria-labelledby="destination-install" data-dest-install="">
         <h2 id="destination-install">{t("dest.installTitle", { country })}</h2>
-        <p className="lead">{t("dest.installLead")}</p>
+        <p className="lead" data-app-trim="">{t("dest.installLead")}</p>
         <div className="grid grid-2">
           <div className="card form">
             <h3>{t("dest.installIphoneTitle")}</h3>
@@ -591,7 +591,7 @@ export default async function DestinationPage({
       </section>
 
       {faq.length ? (
-        <section className="section" aria-labelledby="destination-faq">
+        <section className="section" aria-labelledby="destination-faq" data-app-trim="">
           <h2 id="destination-faq">{t("dest.faqTitle", { country })}</h2>
           <div className="stack">
             {faq.map((item) => (

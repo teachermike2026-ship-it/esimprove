@@ -1,6 +1,7 @@
 // Android app strings live in their own file (see en-android.ts).
 import { enAndroid } from "./en-android";
 import { enAppShop } from "./app-shop";
+import { enAppStore } from "./app-store";
 
 /**
  * English source dictionary. Every other locale must provide the same keys.
@@ -2025,6 +2026,7 @@ export const en = {
   "search.suggestThailand": "Thailand",
   ...enAndroid,
   ...enAppShop,
+  ...enAppStore,
 } as const;
 
 export type TranslationKey = keyof typeof en;

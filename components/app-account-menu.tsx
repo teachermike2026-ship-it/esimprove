@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { CookieSettingsButton } from "@/components/analytics-tracker";
+import { AppCount } from "@/components/app-count";
 import { PlanAlertSwitches } from "@/components/app-account-forms";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { appStats } from "@/lib/app-my-esims";
 import { ANDROID_APP_VERSION, ANDROID_PACKAGE_NAME, androidPurchaseMode } from "@/lib/android-app";
 import { logoutAction } from "@/lib/auth/actions";
 import type { SessionUser } from "@/lib/auth/session";
@@ -15,24 +17,37 @@ import { RECEIPT_PAYMENT_STATUSES } from "@/lib/receipts";
 
 const ORDERS_SHOWN = 5;
 
-/** Help: what the app's former Help tab opened (contact) and where it led. */
+/** The website footer's links, in short groups (the app hides the footer). */
 const HELP_LINKS = [
-  { href: "/contact", labelKey: "appAccount.contact" },
-  { href: "/guides", labelKey: "appAccount.guides" },
-  { href: "/compatibility", labelKey: "appAccount.compatibility" },
-  { href: "/legal/faq", labelKey: "appAccount.faq" },
-  { href: "/legal/refunds", labelKey: "deleteAccount.refundLink" },
-  { href: "/legal/privacy", labelKey: "footer.privacy" },
-  { href: "/legal/terms", labelKey: "footer.terms" },
-] as const;
-
-const MORE_LINKS = [
-  { href: "/about", labelKey: "footer.about" },
-  { href: "/legal/esim-service", labelKey: "footer.esimService" },
-  { href: "/legal/cookies", labelKey: "footer.cookies" },
-  { href: "/legal/notice", labelKey: "footer.notice" },
-  { href: "/legal/accessibility", labelKey: "footer.accessibility" },
-  { href: "/privacy/request", labelKey: "footer.privacyRequest" },
+  {
+    titleKey: "appStore.groupMore",
+    links: [
+      { href: "/about", labelKey: "footer.about" },
+      { href: "/about#how-it-works", labelKey: "footer.howItWorks" },
+      { href: "/compatibility", labelKey: "footer.deviceCompatibility" },
+      { href: "/legal/faq", labelKey: "footer.faq" },
+    ],
+  },
+  {
+    titleKey: "appStore.groupHelp",
+    links: [
+      { href: "/contact", labelKey: "footer.contactSupport" },
+      { href: "/guides", labelKey: "footer.installationGuide" },
+      { href: "/legal/refunds", labelKey: "footer.refunds" },
+      { href: "/legal/esim-service", labelKey: "footer.esimService" },
+    ],
+  },
+  {
+    titleKey: "appStore.groupLegal",
+    links: [
+      { href: "/legal/terms", labelKey: "footer.terms" },
+      { href: "/legal/privacy", labelKey: "footer.privacy" },
+      { href: "/legal/cookies", labelKey: "footer.cookies" },
+      { href: "/legal/notice", labelKey: "footer.notice" },
+      { href: "/legal/accessibility", labelKey: "footer.accessibility" },
+      { href: "/privacy/request", labelKey: "footer.privacyRequest" },
+    ],
+  },
 ] as const;
 
 /**
@@ -50,21 +65,40 @@ export async function AppAccountMenu({ user }: { user: SessionUser | null }) {
       ? (await listOrdersForUser(db, user.id)).filter((order) => RECEIPT_PAYMENT_STATUSES.includes(order.paymentStatus))
       : [];
   const alerts = db && user ? await getPlanAlertChoices(db, user.id) : null;
+  const stats = db && user ? await appStats(db, user.id) : null;
 
   return (
     <div className="es-app-menu" data-app-only="block" hidden>
       {user ? (
         <>
-          <section className="es-app-card es-app-profile" aria-labelledby="app-profile-name">
-            <span className="es-app-avatar" aria-hidden="true">
-              {(user.name || user.email).trim().charAt(0).toUpperCase()}
-            </span>
-            <div className="es-app-profile-text">
-              <h1 id="app-profile-name">{user.name}</h1>
-              <p dir="ltr">{user.email}</p>
-              <Link href={href("/portal/profile/edit")}>{t("appAccount.editProfile")}</Link>
+          <section className="es-app-hero" aria-labelledby="app-profile-name">
+            <div className="es-app-hero-photo" aria-hidden="true">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="46" />
+              </svg>
+              <span className="es-app-avatar-big">{(user.name || user.email).trim().charAt(0).toUpperCase()}</span>
             </div>
+            <h1 id="app-profile-name">{user.name}</h1>
+            <p dir="ltr">{user.email}</p>
+            <Link href={href("/portal/profile/edit")}>{t("appAccount.editProfile")}</Link>
           </section>
+
+          {stats ? (
+            <div className="es-app-stats">
+              <div className="es-app-stat">
+                <AppCount value={stats.esims} />
+                {t("appStore.statEsims")}
+              </div>
+              <div className="es-app-stat">
+                <AppCount value={stats.countries} />
+                {t("appStore.statCountries")}
+              </div>
+              <div className="es-app-stat">
+                <AppCount value={stats.gigabytes} />
+                {t("appStore.statData")}
+              </div>
+            </div>
+          ) : null}
 
           <section className="es-app-card" aria-labelledby="app-orders-title">
             <h2 id="app-orders-title">{t("appAccount.orders")}</h2>
@@ -139,37 +173,50 @@ export async function AppAccountMenu({ user }: { user: SessionUser | null }) {
         </section>
       ) : null}
 
-      <section className="es-app-card" aria-labelledby="app-help-title">
-        <h2 id="app-help-title">{t("appTabs.help")}</h2>
+      {HELP_LINKS.map((group, index) => (
+        <section key={group.titleKey} className="es-app-card" aria-labelledby={`app-links-${index}`}>
+          <h2 id={`app-links-${index}`}>{t(group.titleKey)}</h2>
+          <ul className="es-app-menu-list">
+            {group.links.map((link) => (
+              <li key={link.labelKey}>
+                <Link href={href(link.href)}>{t(link.labelKey)}</Link>
+              </li>
+            ))}
+            {group.titleKey === "appStore.groupHelp" && user ? (
+              <li>
+                <Link href={href("/portal/support")}>{t("appAccount.support")}</Link>
+              </li>
+            ) : null}
+            {group.titleKey === "appStore.groupLegal" ? (
+              <li>
+                <CookieSettingsButton className="es-app-menu-button" />
+              </li>
+            ) : null}
+          </ul>
+        </section>
+      ))}
+
+      <section className="es-app-card" aria-labelledby="app-account-links">
+        <h2 id="app-account-links">{t("appStore.groupAccount")}</h2>
         <ul className="es-app-menu-list">
-          {HELP_LINKS.map((link) => (
-            <li key={link.href}>
-              <Link href={href(link.href)}>{t(link.labelKey)}</Link>
-            </li>
-          ))}
           {user ? (
             <li>
-              <Link href={href("/portal/support")}>{t("appAccount.support")}</Link>
+              <Link href={href("/portal")}>{t("footer.myOrders")}</Link>
             </li>
           ) : (
-            <li>
-              <Link href={href("/orders")}>{t("appHub.findOrder")}</Link>
-            </li>
+            <>
+              <li>
+                <Link href={href("/login")}>{t("appStore.signInOrCreate")}</Link>
+              </li>
+              <li>
+                <Link href={href("/orders")}>{t("appHub.findOrder")}</Link>
+              </li>
+            </>
           )}
           <li>
-            <details>
-              <summary>{t("appAccount.more")}</summary>
-              <ul className="es-app-menu-list">
-                {MORE_LINKS.map((link) => (
-                  <li key={link.href}>
-                    <Link href={href(link.href)}>{t(link.labelKey)}</Link>
-                  </li>
-                ))}
-                <li>
-                  <CookieSettingsButton className="es-app-menu-button" />
-                </li>
-              </ul>
-            </details>
+            <a className="es-app-replay" href={href("/?intro=1")}>
+              {t("appStore.replay")}
+            </a>
           </li>
         </ul>
       </section>

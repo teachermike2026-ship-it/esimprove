@@ -4,15 +4,20 @@ export type AppTabId = "shop" | "esims" | "account";
 
 export const APP_TABS = [
   { id: "shop", path: "/", labelKey: "appTabs.shop" },
-  { id: "esims", path: "/portal", labelKey: "appTabs.esims" },
+  { id: "esims", path: "/my-esims", labelKey: "appTabs.esims" },
   { id: "account", path: "/portal/profile", labelKey: "appTabs.account" },
 ] as const satisfies readonly { id: AppTabId; path: string; labelKey: string }[];
 
 const ACCOUNT = ["/contact", "/guides", "/portal/support", "/compatibility", "/blog", "/portal/profile", "/login", "/register", "/verify-email", "/delete-account", "/privacy", "/legal", "/about", "/unsubscribe"];
-const ESIMS = ["/portal", "/orders", "/checkout/success"];
+const ESIMS = ["/my-esims", "/portal", "/orders", "/checkout/success"];
 
 function under(path: string, bases: readonly string[]): boolean {
   return bases.some((base) => path === base || path.startsWith(`${base}/`));
+}
+
+/** Position of a tab in the bar (0 = Store). */
+export function appTabIndex(id: AppTabId): number {
+  return APP_TABS.findIndex((tab) => tab.id === id);
 }
 
 /**

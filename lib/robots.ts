@@ -10,6 +10,7 @@ export const ROBOTS_DISALLOW = [
   "/cart",
   "/checkout",
   "/orders",
+  "/my-esims",
   "/api",
   "/api/",
 ];
