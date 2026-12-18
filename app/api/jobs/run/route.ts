@@ -5,6 +5,10 @@ import { safeEqual } from "@/lib/crypto";
 import { runOutboxAndJobs } from "@/lib/fulfillment";
 import { recordAudit } from "@/lib/audit";
 import { publishDueScheduledArticles } from "@/lib/blog-schedule";
+import { blogArticlePath, loadAllBlogMeta } from "@/lib/blog-meta";
+import { submitToIndexNow } from "@/lib/indexnow";
+import { blogArticles } from "@/lib/db/schema";
+import { inArray } from "drizzle-orm";
 import { cleanupAnalytics } from "@/lib/retention";
 import { runPlanAlerts } from "@/lib/plan-alerts";
 import { cleanupExpiredRateLimitCounters } from "@/lib/rate-limit";
@@ -91,6 +95,19 @@ export async function POST(request: NextRequest) {
       planAlerts = { ran: false, error: "alerts_failed" };
     }
     const scheduled = await publishDueScheduledArticles(db);
+    // Articles that just went live on schedule: tell Bing through IndexNow.
+    if (scheduled.slugs.length > 0) {
+      try {
+        const meta = await loadAllBlogMeta(db);
+        const rows = await db
+          .select({ id: blogArticles.id, slug: blogArticles.slug })
+          .from(blogArticles)
+          .where(inArray(blogArticles.slug, scheduled.slugs));
+        await submitToIndexNow([...rows.map((row) => blogArticlePath(row.slug, meta.get(row.id)?.lang ?? "en")), "/blog"]);
+      } catch (error) {
+        console.error("IndexNow after scheduled publish failed", error instanceof Error ? error.name : "unknown error");
+      }
+    }
     // Retention is owned by data_retention_settings (see lib/retention.ts), not
     // by an environment variable that can drift from the reviewed policy.
     const analyticsCleanup = await cleanupAnalytics(db);

@@ -16,6 +16,7 @@ import { absoluteLocalizedUrl, languageAlternates } from "@/lib/i18n/config";
 import { guides } from "@/lib/guides";
 import { EDITORIAL_ARTICLES, EDITORIAL_CATEGORIES, MIN_INDEXABLE_CATEGORY_ARTICLES } from "@/lib/editorial";
 import { TRAVEL_GUIDES } from "@/lib/travel-guides";
+import { blogArticlePath, loadAllBlogMeta } from "@/lib/blog-meta";
 
 /** Blog content is English-only: no hreflang alternates (see lib/blog-seo.ts). */
 function isBlogPath(path: string): boolean {
@@ -102,9 +103,10 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
   const editorialSlugs = new Set([...EDITORIAL_ARTICLES, ...TRAVEL_GUIDES].map((article) => article.slug));
   const editorialCategorySlugs = new Set(EDITORIAL_CATEGORIES.map((category) => category.slug));
 
-  const [publishedArticles, categoriesWithArticles, tagsWithArticles, planUpdates] = await Promise.all([
+  const [publishedArticles, categoriesWithArticles, tagsWithArticles, planUpdates, blogMeta] = await Promise.all([
     db
       .select({
+        id: blogArticles.id,
         slug: blogArticles.slug,
         updatedAt: blogArticles.updatedAt,
       })
@@ -160,6 +162,7 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
       .innerJoin(destinationsTable, eq(destinationsTable.id, plans.destinationId))
       .where(eq(plans.status, "published"))
       .groupBy(plans.destinationId, destinationsTable.regionId),
+    loadAllBlogMeta(db),
   ]);
 
   const destinationLastMod = new Map<string, Date>();
@@ -231,8 +234,9 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
       changeFrequency: "weekly" as const,
       priority: 0.5,
     })),
+    // Each admin article at the URL of its own language (/blog/x or /es/blog/x).
     ...publishedArticles.filter((article) => !editorialSlugs.has(article.slug)).map((article) => ({
-      url: `${base}/blog/${article.slug}`,
+      url: `${base}${blogArticlePath(article.slug, blogMeta.get(article.id)?.lang ?? "en")}`,
       lastModified: article.updatedAt,
       changeFrequency: "monthly" as const,
       priority: 0.6,

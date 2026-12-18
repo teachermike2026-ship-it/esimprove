@@ -94,3 +94,6 @@ android/build/
 *.apk
 *.aab
 *.idsig
+
+# Blog images uploaded in local development (on Netlify they go to Netlify Blobs)
+.blog-media/

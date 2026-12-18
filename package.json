@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@electric-sql/pglite": "0.5.11",
+    "@netlify/blobs": "^11.1.14",
     "@sentry/nextjs": "11.22.0",
     "@whop/elements": "1.10.0",
     "@whop/elements-react": "1.10.0",

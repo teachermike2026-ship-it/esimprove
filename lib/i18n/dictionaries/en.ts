@@ -1405,6 +1405,9 @@ export const en = {
   "blog.updated": "Updated",
   "blog.by": "By {author}",
   "blog.related": "Related articles",
+  "blog.countryCtaTitle": "eSIM plans for {country}",
+  "blog.countryCtaBody": "Compare data plans, prices and validity for your trip.",
+  "blog.countryCtaButton": "See {country} plans",
   "blog.contentNotice":
     "Articles are authored in English. The surrounding interface and navigation are localized.",
   "blog.categoryTitle": "Category: {category}",

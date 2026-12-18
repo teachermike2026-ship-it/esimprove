@@ -10250,3 +10250,8 @@ details.dest-faq > :not(summary) {
     text-align: start;
   }
 }
+
+/* Admin-written articles: link to the related country eSIM page. */
+.blog-country-cta { display: grid; gap: 10px; justify-items: start; margin: 28px 0; padding: 20px 22px; border: 1px solid var(--es-line); border-radius: 16px; background: var(--es-soft); }
+.blog-country-cta h2 { margin: 0; font-size: 1.15rem; }
+.blog-country-cta p { margin: 0; color: var(--ink-soft); }
