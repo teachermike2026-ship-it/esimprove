@@ -1536,14 +1536,7 @@ export const en = {
     "Please try again. If the problem continues, contact support with the reference below.",
   "errors.reference": "Reference {reference}",
 
-  "consent.title": "Your privacy choices",
-  "consent.description":
-    "We use strictly necessary storage to run the site. With your permission, we may also use analytics storage to understand how the site is used. You can change your choice at any time.",
-  "consent.reject": "Reject non-essential",
-  "consent.accept": "Accept all",
-  "consent.customize": "Customize",
   "consent.cookiePolicy": "Cookie policy",
-  "consent.privacyPolicy": "Privacy policy",
   "consent.dialogTitle": "Cookie and tracking preferences",
   "consent.closeAria": "Close cookie preferences",
   "consent.dialogDescription":

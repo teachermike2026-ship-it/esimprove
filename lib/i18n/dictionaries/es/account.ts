@@ -643,13 +643,7 @@ export const account = {
   "order.statusFailed": "Fallido",
   "order.statusRefunded": "Reembolsado",
 
-  "consent.title": "Tus opciones de privacidad",
-  "consent.description": "Usamos almacenamiento estrictamente necesario para ejecutar el sitio. Con tu permiso, también podemos usar almacenamiento de analíticas para entender cómo se usa el sitio. Puedes cambiar tu elección en cualquier momento.",
-  "consent.reject": "Rechazar no esenciales",
-  "consent.accept": "Aceptar todo",
-  "consent.customize": "Personalizar",
   "consent.cookiePolicy": "Política de cookies",
-  "consent.privacyPolicy": "Política de privacidad",
   "consent.dialogTitle": "Preferencias de cookies y seguimiento",
   "consent.closeAria": "Cerrar preferencias de cookies",
   "consent.dialogDescription": "Elige qué categorías opcionales permites. El almacenamiento estrictamente necesario está siempre activo porque el sitio no funciona sin él.",

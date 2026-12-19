@@ -669,7 +669,7 @@ export const fr: LegalLanguagePack = {
           id: "consent",
           heading: "1. Fonctionnement du consentement",
           blocks: [
-            "Lors de votre première visite, un bandeau vous permet de **refuser** les stockages facultatifs, de les **accepter** ou de **choisir** par catégorie ; les trois options sont aussi faciles d'accès l'une que l'autre. La mesure d'audience facultative ne se charge pas avant votre accord, et la refuser n'affecte ni le panier, ni le paiement, ni votre compte. Vous pouvez modifier votre choix à tout moment via **Paramètres des cookies** en bas de page.",
+            "Nous n'affichons pas de bandeau de cookies. La mesure d'audience facultative est désactivée et ne se charge que si vous l'activez vous-même. Vous pouvez l'activer ou la désactiver à tout moment avec **Paramètres des cookies** en bas de page. Cela n'affecte ni le panier, ni le paiement, ni votre compte.",
             "Votre choix est enregistré dans votre navigateur avec la version de la politique. Nous en conservons aussi une trace pseudonyme côté serveur afin de le respecter. Un choix absent ou obsolète n'est jamais considéré comme un consentement. Le consentement à la mesure d'audience expire après 180 jours.",
           ],
         },

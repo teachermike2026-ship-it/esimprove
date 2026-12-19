@@ -672,7 +672,7 @@ export const en: LegalLanguagePack = {
           id: "consent",
           heading: "1. How consent works",
           blocks: [
-            "On your first visit, a banner lets you **reject** optional storage, **accept** it, or **choose** categories. All three options are equally easy. Optional analytics does not load until you agree. Refusing it does not affect the cart, checkout or your account. You can change your choice at any time with **Cookie settings** in the footer.",
+            "We do not show a cookie banner. Optional analytics is off and does not load unless you turn it on yourself. You can turn it on or off at any time with **Cookie settings** in the footer. This does not affect the cart, checkout or your account.",
             "Your choice is stored in your browser with the policy version. We also keep a pseudonymous server-side record of it so we can honour it. A missing or outdated choice is never treated as consent. Analytics consent expires after 180 days.",
           ],
         },
