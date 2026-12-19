@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Box } from "@/components/app-shop/app-plan-page";
 import { AppLogoMark, AppWordmark, BuyButton, CardArt, DestinationFlags, HeartButton } from "@/components/app-shop/store-parts";
@@ -9,6 +9,7 @@ import { isAndroidAppSession } from "@/components/android-app-context";
 import { useI18n } from "@/components/i18n-provider";
 import { APP_CHECK_EVENT } from "@/lib/android-app";
 import { useLikes } from "@/lib/app-likes";
+import { loadShop, rememberedShop, storedShop } from "@/lib/app-shop-data";
 import { appDaysPhrase } from "@/lib/app-plan-line";
 import { planDataText, plansPhrase, type PlayPrices } from "@/lib/app-shop-view";
 import { APP_SHOP_SCOPES, type AppShopDestination, type AppShopScope } from "@/lib/app-shop-types";
@@ -24,6 +25,30 @@ const AppIntro = dynamic(() => import("@/components/app-shop/app-intro").then((m
 const PRICE_CHUNK = 5;
 /** Big swipeable cards at the top of the Store; every destination is in the list below. */
 const CARDS = 8;
+/** Rows drawn at once; the rest of the list follows while the phone is idle, ahead of the scrolling. */
+const FIRST_ROWS = 12;
+const MORE_ROWS = 30;
+/**
+ * Rows are kept in groups, and a group off the screen is not drawn. One group
+ * at a time costs the phone far less while scrolling than one row at a time.
+ */
+const ROW_GROUP = 10;
+
+function inGroups<T>(items: T[]): T[][] {
+  const groups: T[][] = [];
+  for (let index = 0; index < items.length; index += ROW_GROUP) groups.push(items.slice(index, index + ROW_GROUP));
+  return groups;
+}
+
+/** Runs when the phone has nothing else to do. Returns the cancel. */
+function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(run, { timeout: 400 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(run, 60);
+  return () => window.clearTimeout(id);
+}
 
 /** A price that counts up from zero the first time it is known, like the demo. */
 function CountedPrice({ price, label }: { price: CountingPrice | null; label?: (text: string) => string }) {
@@ -165,7 +190,11 @@ type Open = { destination: AppShopDestination; from: Box; fromCard: boolean };
  */
 export function AppShop() {
   const { t, href, locale } = useI18n();
-  const [load, setLoad] = useState<Load>({ state: "loading" });
+  // Back from another tab: the list is still in memory and shows at once.
+  const [load, setLoad] = useState<Load>(() => {
+    const destinations = rememberedShop(locale);
+    return destinations ? { state: "ready", destinations } : { state: "loading" };
+  });
   const [attempt, setAttempt] = useState(0);
   const [scope, setScope] = useState<AppShopScope>("countries");
   const [prices, setPrices] = useState<PlayPrices>(() => new Map());
@@ -173,6 +202,7 @@ export function AppShop() {
   const [search, setSearch] = useState<Box | null>(null);
   const [intro, setIntro] = useState(false);
   const [slide, setSlide] = useState(0);
+  const [rows, setRows] = useState(FIRST_ROWS);
   const likes = useLikes();
   const liked = useMemo(() => new Set(likes), [likes]);
   const root = useRef<HTMLElement>(null);
@@ -189,16 +219,18 @@ export function AppShop() {
       // at app start the Android splash already shows the logo, and playing it
       // again over the Store looked like a second load and hid the cookie bar.
       if (new URLSearchParams(window.location.search).get("intro") === "1") setIntro(true);
-      void (async () => {
-        try {
-          const response = await fetch(`/api/app-shop?lang=${locale}`, { credentials: "omit" });
-          if (!response.ok) throw new Error("unavailable");
-          const data = (await response.json()) as { destinations: AppShopDestination[] };
-          if (!cancelled) setLoad({ state: "ready", destinations: data.destinations });
-        } catch {
-          if (!cancelled) setLoad({ state: "error" });
-        }
-      })();
+      const show = (destinations: AppShopDestination[]) =>
+        setLoad((now) => (now.state === "ready" && now.destinations === destinations ? now : { state: "ready", destinations }));
+      const before = storedShop(locale);
+      if (before) show(before);
+      void loadShop(locale).then(
+        (destinations) => {
+          if (!cancelled) show(destinations);
+        },
+        () => {
+          if (!cancelled && !before) setLoad({ state: "error" });
+        },
+      );
     };
     start();
     // The app can also be recognised a moment later (Google Play checkout check).
@@ -212,6 +244,12 @@ export function AppShop() {
   const all = useMemo(() => (load.state === "ready" ? load.destinations : []), [load]);
   const shown = useMemo(() => all.filter((destination) => destination.scope === scope), [all, scope]);
   const cards = useMemo(() => shown.slice(0, CARDS), [shown]);
+
+  // The long list is drawn in steps, so opening the Store never freezes the screen.
+  useEffect(() => {
+    if (rows >= shown.length) return;
+    return whenIdle(() => startTransition(() => setRows((count) => count + MORE_ROWS)));
+  }, [rows, shown]);
 
   // Google Play's prices, a few destinations at a time from the top of the list.
   useEffect(() => {
@@ -241,6 +279,7 @@ export function AppShop() {
   useEffect(() => {
     const track = carousel.current;
     if (!track) return;
+    const still = reducedMotion();
     let frame = 0;
     const tilt = () => {
       frame = 0;
@@ -248,10 +287,12 @@ export function AppShop() {
       const centre = middle.left + middle.width / 2;
       let nearest = 0;
       let best = Infinity;
-      const still = reducedMotion();
-      track.querySelectorAll<HTMLElement>(".es-shop-card").forEach((card, index) => {
-        const box = card.getBoundingClientRect();
-        const offset = (box.left + box.width / 2 - centre) / box.width;
+      // Read every position first, then write: mixing them makes the phone lay out the page 8 times a frame.
+      const deck = [...track.querySelectorAll<HTMLElement>(".es-shop-card")];
+      const boxes = deck.map((card) => ({ left: card.offsetLeft - track.scrollLeft, width: card.offsetWidth }));
+      deck.forEach((card, index) => {
+        const box = boxes[index]!;
+        const offset = (middle.left + box.left + box.width / 2 - centre) / box.width;
         if (Math.abs(offset) < best) {
           best = Math.abs(offset);
           nearest = index;
@@ -363,6 +404,7 @@ export function AppShop() {
             onClick={() => {
               setScope(id);
               setSlide(0);
+              setRows(FIRST_ROWS);
             }}
           >
             {t(`appShop.${id}`)}
@@ -422,17 +464,21 @@ export function AppShop() {
             </div>
           ) : null}
           <h2 className="es-shop-heading es-shop-rise">{t("appStore.allPlans")}</h2>
-          <ul className="es-shop-rows es-shop-rise">
-            {shown.map((destination) => (
-              <StoreRow
-                key={destination.slug}
-                destination={destination}
-                liked={liked.has(destination.slug)}
-                prices={prices}
-                onOpen={openPlan}
-              />
+          <div className="es-shop-rise">
+            {inGroups(shown.slice(0, rows)).map((group) => (
+              <ul key={group[0].slug} className="es-shop-rows">
+                {group.map((destination) => (
+                  <StoreRow
+                    key={destination.slug}
+                    destination={destination}
+                    liked={liked.has(destination.slug)}
+                    prices={prices}
+                    onOpen={openPlan}
+                  />
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         </>
       ) : null}
 

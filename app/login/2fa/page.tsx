@@ -6,6 +6,7 @@ import { isAdminRole } from "@/lib/auth/roles";
 import { safeNextPath } from "@/lib/validation";
 import { LockIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
+import { AppAuthBar } from "@/components/app-auth-bar";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +33,8 @@ export default async function TwoFactorPage({
   const nextPath = safeNextPath(next, "/admin");
 
   return (
-    <div className="auth-layout auth-layout-narrow">
+    <div className="auth-layout auth-layout-narrow" data-app-auth="step">
+      <AppAuthBar />
       <section className="auth-copy">
         <p className="eyebrow">{t("auth.twoFactorTitle")}</p>
         <h1>{t("auth.twoFactorHeading")}</h1>

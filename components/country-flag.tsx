@@ -1,12 +1,13 @@
 import { GlobeIcon } from "@/components/icons";
-import { flagScope, flagSrc, hasFlag } from "@/lib/flags";
+import { flagScope, flagSrc, hasFlag, smallFlagSrc } from "@/lib/flags";
 
 /**
  * A national flag for one ISO 3166-1 alpha-2 code. The image is decorative:
  * every caller shows the country name next to it, so it is hidden from
- * assistive technology and only carries a tooltip.
+ * assistive technology and only carries a tooltip. `small` uses the light copy
+ * made for the Android app's long lists (scripts/app-flags.mjs).
  */
-export function CountryFlag({ code, label, eager }: { code: string; label?: string; eager?: boolean }) {
+export function CountryFlag({ code, label, eager, small }: { code: string; label?: string; eager?: boolean; small?: boolean }) {
   const normalized = code.trim().toUpperCase();
   if (!hasFlag(normalized)) {
     return (
@@ -19,7 +20,7 @@ export function CountryFlag({ code, label, eager }: { code: string; label?: stri
     <span className="es-flag" aria-hidden="true" title={label}>
       {/* Static SVG flags from /public/flags: next/image adds nothing for these tiny vectors. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={flagSrc(normalized)} alt="" width={32} height={24} loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
+      <img src={small ? smallFlagSrc(normalized) : flagSrc(normalized)} alt="" width={32} height={24} loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
     </span>
   );
 }

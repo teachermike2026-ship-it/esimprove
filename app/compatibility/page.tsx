@@ -23,7 +23,7 @@ export default async function CompatibilityPage() {
         <div>
           <p className="eyebrow">{t("compatibility.eyebrow")}</p>
           <h1>{t("compatibility.title")}</h1>
-          <p className="lead">{t("compatibility.lead")}</p>
+          <p className="lead" data-app-trim="">{t("compatibility.lead")}</p>
         </div>
       </div>
       <CompatibilityChecker />

@@ -13,6 +13,8 @@ import { CountryFlag } from "@/components/country-flag";
 import { DestinationExplorer, type ExplorerDestination } from "@/components/home/destination-explorer";
 import { DestinationSearch } from "@/components/home/destination-search";
 import { AppShop } from "@/components/app-shop/app-shop";
+import { ANDROID_APP_SOURCE_PARAM, androidPurchaseMode } from "@/lib/android-app";
+import { isAppStoreRequest } from "@/lib/app-store-link";
 import { destinationSearchNames, type SearchDestination } from "@/lib/destination-search";
 import { playCountryCodes, touristRank } from "@/lib/play-billing/app-destinations";
 import {
@@ -55,7 +57,31 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function HomePage() {
+/**
+ * The Android app opens this address with its start parameter and then shows
+ * the Store only, so the website home page below is neither read from the
+ * database nor sent to the phone. Without the parameter (the website, search
+ * engines) the page is complete, as always.
+ */
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
+  if (androidPurchaseMode() !== "in_app" && isAppStoreRequest(query[ANDROID_APP_SOURCE_PARAM])) {
+    return (
+      <>
+        <AppShop />
+        {/* Keeps the home page's full-width layout (globals.css, .page-main:has(> .es-home)). */}
+        <div className="es-home" hidden />
+      </>
+    );
+  }
+  return <WebsiteHome />;
+}
+
+async function WebsiteHome() {
   const { t, href, locale } = await getI18n();
   const db = await getDb();
   const [regions, destinations, plans] = await Promise.all([

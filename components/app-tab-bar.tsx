@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { APP_STORE_OPENING_EVENT } from "@/components/app-home-full-load";
 import { useI18n } from "@/components/i18n-provider";
 import { useLikes } from "@/lib/app-likes";
+import { appStoreUrl, pageAllowsPlayPrices } from "@/lib/app-store-link";
 import { APP_TABS, activeAppTab, appTabIndex, type AppTabId } from "@/lib/app-tabs";
 
 const ICONS: Record<AppTabId, ReactNode> = {
@@ -38,6 +40,10 @@ const EASE_OUT = "cubic-bezier(.2,.9,.25,1)";
 const PILL_EASE = "cubic-bezier(.3,.8,.3,1)";
 /** A page that started leaving but was not replaced is put back after this long. */
 const LEAVE_SAFETY_MS = 1500;
+/** A tapped tab whose page never came gives its highlight back after this long. */
+const TAP_SAFETY_MS = 10_000;
+
+const never = () => () => undefined;
 
 function inApp(): boolean {
   return document.documentElement.getAttribute("data-android-app") === "1";
@@ -98,35 +104,57 @@ export function AppTabBar() {
   const pill = useRef<HTMLSpanElement>(null);
   const shown = useRef<number | null>(null);
   const leaveTimer = useRef<number | undefined>(undefined);
+  const tapTimer = useRef<number | undefined>(undefined);
+  const pillAt = useRef<number | null>(null);
+  // In the app the Store link asks for the Store alone, and opens it in place
+  // where the open page allows Google Play prices. The server HTML keeps "/".
+  const app = useSyncExternalStore(never, inApp, () => false);
+  const inPlace = useSyncExternalStore(never, () => inApp() && pageAllowsPlayPrices(), () => false);
+  // The tapped tab lights up at once, like in any app, not when its page arrives.
+  const [tapped, setTapped] = useState<number | null>(null);
+  const lit = tapped ?? index;
 
-  // A new page: move the pill from the last tab and bring the page in.
+  // The pill slides to the lit tab.
   useLayoutEffect(() => {
-    const from = shown.current ?? readMemory();
-    shown.current = index;
-    writeMemory(index);
-    window.clearTimeout(leaveTimer.current);
-    const main = document.getElementById("main");
-    settlePage(main);
-    if (!inApp() || from === null || from === index || !Number.isInteger(from)) return;
+    const from = pillAt.current ?? readMemory();
+    pillAt.current = lit;
+    if (!inApp() || from === null || from === lit || !Number.isInteger(from)) return;
     const quick = reducedMotion();
     const sign = rtlSign();
     const at = (position: number) => `translateX(${position * 100 * sign}%)`;
     pill.current?.animate(
       [
         { transform: at(from) },
-        { transform: `${at((from + index) / 2)} scaleX(1.3) scaleY(.92)`, offset: 0.45 },
-        { transform: at(index) },
+        { transform: `${at((from + lit) / 2)} scaleX(1.3) scaleY(.92)`, offset: 0.45 },
+        { transform: at(lit) },
       ],
-      { duration: quick ? 1 : 560, easing: PILL_EASE },
+      { duration: quick ? 1 : 420, easing: PILL_EASE },
     );
+  }, [lit]);
+
+  // A new page: bring it in from the side of its tab.
+  useLayoutEffect(() => {
+    const from = shown.current ?? readMemory();
+    shown.current = index;
+    writeMemory(index);
+    window.clearTimeout(leaveTimer.current);
+    window.clearTimeout(tapTimer.current);
+    // The page arrived: the highlight follows the page again.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTapped(null);
+    const main = document.getElementById("main");
+    settlePage(main);
+    if (!inApp() || from === null || from === index || !Number.isInteger(from)) return;
+    const quick = reducedMotion();
+    const sign = rtlSign();
     if (quick || !main) return;
     const direction = (index > from ? 1 : -1) * sign;
     main.animate(
       [
-        { transform: `translateX(${direction * 22}%) scale(.95)`, opacity: 0 },
+        { transform: `translateX(${direction * 12}%)`, opacity: 0 },
         { transform: "none", opacity: 1 },
       ],
-      { duration: 520, easing: EASE_OUT },
+      { duration: 320, easing: EASE_OUT },
     );
   }, [index]);
 
@@ -137,11 +165,16 @@ export function AppTabBar() {
     return () => {
       window.removeEventListener("pageshow", restore);
       window.clearTimeout(leaveTimer.current);
+      window.clearTimeout(tapTimer.current);
     };
   }, []);
 
   const leave = (target: number) => {
-    if (target === index || !inApp() || reducedMotion()) return;
+    if (target === index || !inApp()) return;
+    setTapped(target);
+    window.clearTimeout(tapTimer.current);
+    tapTimer.current = window.setTimeout(() => setTapped(null), TAP_SAFETY_MS);
+    if (reducedMotion()) return;
     const main = document.getElementById("main");
     if (!main) return;
     settlePage(main);
@@ -159,12 +192,23 @@ export function AppTabBar() {
     leaveTimer.current = window.setTimeout(() => settlePage(document.getElementById("main")), LEAVE_SAFETY_MS);
   };
 
+  // The Store opened with a full page load (the click never reaches its link).
+  const leaveRef = useRef(leave);
+  useEffect(() => {
+    leaveRef.current = leave;
+  });
+  useEffect(() => {
+    const opening = () => leaveRef.current(appTabIndex("shop"));
+    window.addEventListener(APP_STORE_OPENING_EVENT, opening);
+    return () => window.removeEventListener(APP_STORE_OPENING_EVENT, opening);
+  }, []);
+
   return (
     <nav
       className="es-app-tabbar"
       aria-label={t("appTabs.label")}
       data-app-tabs=""
-      style={{ "--es-tab-index": index, "--es-tab-count": APP_TABS.length } as CSSProperties}
+      style={{ "--es-tab-index": lit, "--es-tab-count": APP_TABS.length } as CSSProperties}
       hidden
     >
       <span ref={pill} className="es-app-tab-pill" aria-hidden="true" />
@@ -172,10 +216,11 @@ export function AppTabBar() {
         <Link
           key={tab.id}
           className="es-app-tab"
-          href={href(tab.path)}
-          prefetch={false}
+          href={app && tab.id === "shop" ? appStoreUrl(href(tab.path)) : href(tab.path)}
+          // The Store holds nothing personal, so it can be ready before the tap.
+          prefetch={inPlace && tab.id === "shop" && active !== "shop"}
           aria-current={tab.id === active ? "page" : undefined}
-          data-active={tab.id === active ? "" : undefined}
+          data-active={position === lit ? "" : undefined}
           onClick={() => leave(position)}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">

@@ -36,7 +36,7 @@ export default async function DestinationsPage({
         <div>
           <p className="eyebrow">{t("catalog.destinationsEyebrow")}</p>
           <h1>{t("catalog.destinationsTitle")}</h1>
-          <p className="lead">{t("catalog.destinationsLead")}</p>
+          <p className="lead" data-app-trim="">{t("catalog.destinationsLead")}</p>
         </div>
         <SearchForm />
       </div>

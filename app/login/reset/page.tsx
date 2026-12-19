@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ResetPasswordForm } from "@/components/auth-forms";
 import { LockIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
+import { AppAuthBar } from "@/components/app-auth-bar";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +25,8 @@ export default async function ResetPasswordPage({
   const tokenValue = token ?? "";
 
   return (
-    <div className="auth-layout auth-layout-narrow">
+    <div className="auth-layout auth-layout-narrow" data-app-auth="step">
+      <AppAuthBar />
       <section className="auth-copy">
         <p className="eyebrow">{t("auth.securityEyebrow")}</p>
         <h1>{t("auth.resetTitle")}</h1>

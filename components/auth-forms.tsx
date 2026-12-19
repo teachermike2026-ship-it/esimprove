@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth/actions";
 import { LEGAL_DOCUMENT_VERSION } from "@/lib/legal-profile";
 import { AlertIcon, LockIcon } from "@/components/icons";
+import { AppShowPassword } from "@/components/app-auth-bar";
 import { useI18n } from "@/components/i18n-provider";
 
 type AuthState = { error?: string };
@@ -57,12 +58,13 @@ export function LoginForm({ next = "" }: { next?: string }) {
           minLength={1}
           maxLength={200}
         />
+        <AppShowPassword inputId="login-password" />
       </div>
       <button className="button" type="submit" disabled={pending}>
         <LockIcon className="inline-icon" />
         {pending ? t("auth.signingIn") : t("auth.signIn")}
       </button>
-      <p className="form-note">
+      <p className="form-note es-auth-web-note">
         {t("auth.newHere")}{" "}
         <Link href={next ? `${href("/register")}?next=${encodeURIComponent(next)}` : href("/register")}>
           {t("auth.createCustomerAccount")}
@@ -154,6 +156,7 @@ export function RegisterForm({ next = "" }: { next?: string }) {
           maxLength={200}
           aria-describedby="register-password-help"
         />
+        <AppShowPassword inputId="register-password" />
         <p id="register-password-help" className="form-note">
           {t("auth.passwordHelp")}
         </p>
@@ -169,6 +172,7 @@ export function RegisterForm({ next = "" }: { next?: string }) {
           minLength={10}
           maxLength={200}
         />
+        <AppShowPassword inputId="register-confirm" />
       </div>
       <label className="checkbox">
         <input type="checkbox" name="terms" required />
@@ -290,6 +294,7 @@ export function ResetPasswordForm({
           maxLength={200}
           aria-describedby="reset-password-help"
         />
+        <AppShowPassword inputId="reset-password" />
         <p id="reset-password-help" className="form-note">
           {t("auth.resetHelp")}
         </p>
@@ -305,6 +310,7 @@ export function ResetPasswordForm({
           minLength={10}
           maxLength={200}
         />
+        <AppShowPassword inputId="reset-confirm" />
       </div>
       <button className="button" type="submit" disabled={pending}>
         <LockIcon className="inline-icon" />
@@ -338,6 +344,7 @@ export function ChangePasswordForm() {
           required
           maxLength={200}
         />
+        <AppShowPassword inputId="change-current" />
       </div>
       <div className="field">
         <label htmlFor="change-new">{t("auth.changeNew")}</label>
@@ -351,6 +358,7 @@ export function ChangePasswordForm() {
           maxLength={200}
           aria-describedby="change-new-help"
         />
+        <AppShowPassword inputId="change-new" />
         <p id="change-new-help" className="form-note">
           {t("auth.resetHelp")}
         </p>
@@ -366,6 +374,7 @@ export function ChangePasswordForm() {
           minLength={10}
           maxLength={200}
         />
+        <AppShowPassword inputId="change-confirm" />
       </div>
       <button className="button" type="submit" disabled={pending}>
         <LockIcon className="inline-icon" />

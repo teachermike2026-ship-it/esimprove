@@ -181,6 +181,10 @@ html[data-android-app="1"] .es-home {
 
 /* ---------- Swipeable cards ---------- */
 .es-shop .es-shop-cards {
+  position: relative;
+  /* Asleep while the list below is being scrolled. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 390px;
   display: flex;
   gap: 14px;
   margin: 0 -16px;
@@ -295,12 +299,10 @@ html[data-android-app="1"] .es-home {
   inset-inline-start: 16px;
   padding: 7px 12px;
   border-radius: 14px;
-  background: var(--app-glass);
+  background: var(--app-glass-solid);
   color: var(--app-ink);
   font-size: 12px;
   font-weight: 700;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 
 .es-shop .es-shop-card-info {
@@ -313,9 +315,8 @@ html[data-android-app="1"] .es-home {
   padding: 12px 10px;
   padding-inline-start: 16px;
   border-radius: 22px;
-  background: var(--app-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  backdrop-filter: blur(18px) saturate(1.5);
+  /* No live blur on moving cards: it made swiping stutter on phones. */
+  background: var(--app-glass-solid);
 }
 
 .es-shop .es-shop-card-text {
@@ -405,10 +406,8 @@ html[data-android-app="1"] .es-home {
 .es-shop-heart.es-shop-heart-glass {
   width: 44px;
   height: 44px;
-  background: var(--app-glass);
+  background: var(--app-glass-solid);
   color: var(--app-ink);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 
 .es-shop-heart.es-shop-heart-glass[data-on] {
@@ -434,6 +433,8 @@ html[data-android-app="1"] .es-home {
 /* ---------- Dots ---------- */
 .es-shop .es-shop-dots {
   display: flex;
+  height: 7px;
+  contain: layout;
   justify-content: center;
   gap: 6px;
   margin: 0 0 18px;
@@ -470,6 +471,8 @@ html[data-android-app="1"] .es-home {
   margin: 0;
   padding: 0;
   list-style: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 740px;
 }
 
 .es-shop .es-shop-row {
@@ -481,8 +484,6 @@ html[data-android-app="1"] .es-home {
   padding-inline-start: 12px;
   border-radius: 22px;
   background: var(--app-card);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 64px;
 }
 
 .es-shop .es-shop-row-open {
@@ -508,7 +509,6 @@ html[data-android-app="1"] .es-home {
   justify-content: center;
   width: 46px;
   height: 32px;
-  overflow: hidden;
   border-radius: 8px;
   background: var(--app-gl);
   box-shadow: 0 0 0 1px var(--app-line);
@@ -523,6 +523,8 @@ html[data-android-app="1"] .es-home {
   flex: 1;
   width: 100%;
   height: 100%;
+  overflow: visible;
+  border-radius: 8px;
   object-fit: cover;
 }
 
@@ -565,7 +567,6 @@ html[data-android-app="1"] .es-home {
   width: var(--es-buy-w);
   height: var(--es-buy-h);
   padding: 0;
-  overflow: hidden;
   border: 0;
   border-radius: calc(var(--es-buy-h) / 2);
   background: var(--app-g);
@@ -609,10 +610,11 @@ html[data-android-app="1"] .es-home {
 .es-shop-buy .es-shop-buy-check {
   width: 22px;
   height: 22px;
-  opacity: 0;
+  visibility: hidden;
 }
 
 .es-shop-buy[data-view] {
+  overflow: hidden;
   width: var(--es-buy-h);
 }
 
@@ -621,7 +623,7 @@ html[data-android-app="1"] .es-home {
 }
 
 .es-shop-buy[data-view="load"] .es-shop-buy-ring {
-  opacity: 1;
+  visibility: visible;
   animation: es-shop-spin 0.7s linear infinite;
 }
 
@@ -631,7 +633,7 @@ html[data-android-app="1"] .es-home {
 }
 
 .es-shop-buy[data-view="done"] .es-shop-buy-check {
-  opacity: 1;
+  visibility: visible;
 }
 
 .es-shop-buy[data-view="done"] .es-shop-buy-check path {
@@ -739,11 +741,9 @@ html[data-android-app="1"] .es-home {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--app-glass);
+  background: var(--app-glass-solid);
   color: var(--app-ink);
   cursor: pointer;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 }
 
 .es-shop-pp .es-shop-glass-button svg {
@@ -989,10 +989,8 @@ html[data-android-app="1"] .es-home {
   align-items: center;
   gap: 12px;
   padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 14px);
-  background: var(--app-glass);
+  background: var(--app-card);
   box-shadow: 0 -10px 30px -20px rgba(17, 24, 44, 0.5);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  backdrop-filter: blur(20px) saturate(1.6);
 }
 
 .es-shop-pp .es-shop-pp-bar > div {
@@ -1024,9 +1022,7 @@ html[data-android-app="1"] .es-home {
   position: fixed;
   inset: 0;
   z-index: 190;
-  background: rgba(10, 16, 30, 0.25);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(10, 16, 30, 0.42);
 }
 
 .es-shop-search {

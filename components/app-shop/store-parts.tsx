@@ -85,7 +85,7 @@ export function DestinationFlags({ destination, eager }: { destination: AppShopD
   return (
     <>
       {destination.flags.slice(0, 2).map((code) => (
-        <CountryFlag key={code} code={code} eager={eager} />
+        <CountryFlag key={code} code={code} eager={eager} small />
       ))}
     </>
   );

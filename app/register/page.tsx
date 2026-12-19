@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { RegisterForm } from "@/components/auth-forms";
 import { safeNextPath } from "@/lib/validation";
+import { AppAuthBar } from "@/components/app-auth-bar";
 import { UserIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
@@ -29,7 +30,8 @@ export default async function RegisterPage({
   if (user) redirect(nextPath || "/portal");
 
   return (
-    <div className="auth-layout">
+    <div className="auth-layout" data-app-auth="register">
+      <AppAuthBar />
       <section className="auth-copy">
         <p className="eyebrow">{t("auth.customerAccount")}</p>
         <h1>{t("auth.registerTitle")}</h1>

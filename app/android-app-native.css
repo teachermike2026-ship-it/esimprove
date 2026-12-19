@@ -1,0 +1,460 @@
+/*
+ * Android app only: the parts that still felt like a browser. The cookie
+ * banner, the sign-in screens, touch behaviour and long lists. Every rule is
+ * scoped to html[data-android-app="1"] (set before the first paint), so the
+ * website never changes; the one exception hides a cookie banner that was
+ * already answered. Colours come from app/android-app-ui.css.
+ */
+html[data-consent-set] .consent-banner {
+  display: none;
+}
+
+/* ---------- Touch, like an app ---------- */
+html[data-android-app="1"] {
+  /* No pull-to-refresh and no bounce of the page itself. */
+  overscroll-behavior-y: none;
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html[data-android-app="1"] body {
+  overflow-x: clip;
+}
+
+html[data-android-app="1"] :is(a, button, summary, label, input, select, textarea) {
+  /* Taps answer at once: no waiting for a double tap. */
+  touch-action: manipulation;
+}
+
+/* A long press on a control does not select its text like on a web page. */
+html[data-android-app="1"] :is(button, summary, label, nav, .button, .es-app-tab, .es-app-menu-list a, .es-auth-bar) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html[data-android-app="1"] :is(.button, .oauth-button, .es-app-small-button, .es-auth-second):active {
+  opacity: 0.86;
+  transform: scale(0.98);
+}
+
+/* Below 16px the phone zooms into a field when it is tapped. */
+html[data-android-app="1"] :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+  font-size: 16px;
+}
+
+/* ---------- Long lists: only what is near the screen is drawn ---------- */
+html[data-android-app="1"] :is(.plan-card, .destination-card, .blog-card, .legal-doc-card) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+
+/* ---------- Privacy ---------- */
+/*
+ * The app never shows the cookie banner (owner's decision). That is the same
+ * as "Reject": without a stored yes, analytics stays off. Cookie settings in
+ * the Profile tab open this sheet for anyone who wants to choose.
+ */
+html[data-android-app="1"] .consent-banner {
+  display: none;
+}
+
+html[data-android-app="1"] .consent-dialog {
+  width: 100%;
+  max-width: 560px;
+  margin: auto auto 0;
+  padding: 20px 18px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--app-card);
+  color: var(--app-ink);
+}
+
+html[data-android-app="1"] .consent-dialog[open] {
+  animation: es-app-sheet-up 0.32s var(--app-ease);
+}
+
+@keyframes es-app-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ---------- Sign in, register and the other account steps ---------- */
+html[data-android-app="1"] [data-app-auth] {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 0;
+  max-width: 460px;
+  min-height: calc(100svh - 14px - env(safe-area-inset-top, 0px) - var(--app-tabs-space) - 36px);
+  padding: 0 4px;
+}
+
+/* Register and the other steps are full screens of their own: no tab bar. */
+html[data-android-app="1"]:has([data-app-auth]:not([data-app-auth="login"])) .es-app-tabbar[hidden] {
+  display: none !important;
+}
+
+html[data-android-app="1"]:has([data-app-auth]:not([data-app-auth="login"])) body {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+html[data-android-app="1"] .es-auth-bar[hidden] {
+  display: grid !important;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  min-height: 48px;
+  margin-inline: -6px;
+}
+
+.es-auth-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--app-card);
+  color: var(--app-ink);
+}
+
+.es-auth-back svg {
+  width: 22px;
+  height: 22px;
+}
+
+[dir="rtl"] .es-auth-back svg {
+  transform: scaleX(-1);
+}
+
+.es-auth-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--app-ink);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.es-auth-brand .es-shop-mark {
+  width: 30px;
+  height: 30px;
+}
+
+.es-auth-brand .es-shop-word-end {
+  color: var(--app-gd);
+}
+
+html[data-android-app="1"] [data-app-auth] .auth-copy {
+  display: block;
+  margin: 26px 0 18px;
+}
+
+html[data-android-app="1"] [data-app-auth] .auth-copy h1 {
+  margin: 0;
+  color: var(--app-ink);
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+html[data-android-app="1"] [data-app-auth] .auth-copy :is(.eyebrow, .check-list),
+html[data-android-app="1"] [data-app-auth]:is([data-app-auth="login"], [data-app-auth="register"]) .auth-copy .lead,
+html[data-android-app="1"] [data-app-auth] .es-auth-web-note {
+  display: none;
+}
+
+html[data-android-app="1"] [data-app-auth] .auth-copy :is(.lead, .callout) {
+  margin: 8px 0 0;
+  color: var(--app-mut);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+html[data-android-app="1"] [data-app-auth] .auth-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+}
+
+html[data-android-app="1"] [data-app-auth] .form.card {
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+html[data-android-app="1"] [data-app-auth] .field {
+  position: relative;
+  gap: 6px;
+}
+
+html[data-android-app="1"] [data-app-auth] .field label {
+  padding-inline-start: 4px;
+  color: var(--app-mut);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+html[data-android-app="1"] [data-app-auth] .field input {
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--app-line);
+  border-radius: 18px;
+  background: var(--app-card);
+  color: var(--app-ink);
+}
+
+/* Email addresses and passwords are always written left to right. */
+html[data-android-app="1"][dir="rtl"] [data-app-auth] .field input:is([type="email"], [type="password"]) {
+  direction: ltr;
+  text-align: end;
+}
+
+html[data-android-app="1"] [data-app-auth] .field input:focus-visible {
+  border-color: var(--app-g);
+  outline: 3px solid color-mix(in srgb, var(--app-g) 22%, transparent);
+  outline-offset: 0;
+}
+
+/* The eye sits in the field: label (14px * line) + gap above a 56px input. */
+html[data-android-app="1"] [data-app-auth] .field:has(.es-auth-eye) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-android-app="1"] [data-app-auth] .field:has(.es-auth-eye) input {
+  grid-area: 2 / 1;
+  padding-inline-end: 54px;
+}
+
+html[data-android-app="1"] [data-app-auth] .es-auth-eye[hidden] {
+  display: grid !important;
+  grid-area: 2 / 1;
+  place-items: center;
+  place-self: center end;
+  width: 48px;
+  height: 48px;
+  margin-inline-end: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--app-mut);
+}
+
+.es-auth-eye svg {
+  width: 22px;
+  height: 22px;
+}
+
+html[data-android-app="1"] [data-app-auth] :is(.button, .oauth-button, .es-auth-second) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  border-radius: 28px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+html[data-android-app="1"] [data-app-auth] .form.card .button {
+  margin-top: 6px;
+  border: 0;
+  background: var(--app-g);
+  box-shadow: 0 10px 22px -12px var(--app-g);
+  color: #fff;
+}
+
+html[data-android-app="1"] [data-app-auth] .oauth-button {
+  border: 1px solid var(--app-line);
+  background: var(--app-card);
+  color: var(--app-ink);
+}
+
+html[data-android-app="1"] [data-app-auth] .form-note {
+  margin: 0;
+  color: var(--app-mut);
+  font-size: 13px;
+}
+
+html[data-android-app="1"] [data-app-auth] .oauth-legal {
+  margin-top: 8px;
+  padding-inline: 8px;
+  font-size: 12px;
+  text-align: center;
+}
+
+html[data-android-app="1"] [data-app-auth] .oauth-divider {
+  margin: 16px 0 4px;
+}
+
+/* These forms already end with the link back to the sign-in screen. */
+html[data-android-app="1"] [data-app-auth="step"] .form:has(.form-note a) ~ .form-note {
+  display: none;
+}
+
+/* Consent boxes: the whole row is the tap target. */
+html[data-android-app="1"] [data-app-auth] .checkbox {
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px;
+}
+
+html[data-android-app="1"] [data-app-auth] .checkbox input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--app-g);
+}
+
+html[data-android-app="1"] [data-app-auth] .checkbox span {
+  color: var(--app-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+html[data-android-app="1"] [data-app-auth] .checkbox a {
+  color: var(--app-gd);
+}
+
+html[data-android-app="1"] .es-auth-actions[hidden] {
+  display: grid !important;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.es-auth-link {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  color: var(--app-gd);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html[data-android-app="1"] [data-app-auth] .es-auth-second {
+  background: var(--app-gl);
+  color: var(--app-gd);
+}
+
+/* Language, theme and help: one tap away, below the sign-in screen. */
+html[data-android-app="1"] .es-auth-more {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.es-auth-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  color: var(--app-mut);
+  font-size: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.es-auth-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.es-auth-more > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.es-auth-more[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+/* ---------- Other pages ---------- */
+/* Small capital labels above titles are website style. */
+html[data-android-app="1"] .page-main :is(.eyebrow, .es-eyebrow, .blog-topics-label) {
+  display: none;
+}
+
+/* The phone's own back and the tab bar replace the breadcrumb trail. */
+html[data-android-app="1"] .page-main .breadcrumbs {
+  display: none;
+}
+
+/* Filters: one row that slides under the finger, not a block of small links. */
+html[data-android-app="1"] :is(nav.pill-row, .blog-topics .chip-row) {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  /* As wide as the screen, and never wider: its content must not stretch the page. */
+  width: 0;
+  min-width: calc(100% + 32px);
+  box-sizing: border-box;
+  margin-inline: -16px;
+  padding: 2px 16px 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+html[data-android-app="1"] :is(nav.pill-row, .blog-topics .chip-row)::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-android-app="1"] :is(nav.pill-row .badge, .blog-topics .chip) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Plan filters: two per row, so the plans start on the first screen. */
+html[data-android-app="1"] .filter-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+html[data-android-app="1"] .filter-grid > :is(:first-child, .filter-actions) {
+  grid-column: 1 / -1;
+}
+
+html[data-android-app="1"] .filter-grid :is(input, select) {
+  min-height: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-android-app="1"] .consent-dialog[open] {
+    animation: none;
+  }
+}
+
+/* Wide tables scroll inside their card; they must not widen the whole page. */
+html[data-android-app="1"] .page-main :is(.legal-header, .legal-toc, .legal-body) {
+  min-width: 0;
+  max-width: calc(100vw - 32px);
+}

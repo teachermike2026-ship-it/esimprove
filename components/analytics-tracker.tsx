@@ -18,6 +18,7 @@ import { capturePostHogEvent, setPostHogConsent } from "@/lib/observability/post
 import { minimizedReferrer, attributionReferrer } from "@/lib/referrer";
 import { splitLocalePath } from "@/lib/i18n/config";
 import { useI18n } from "@/components/i18n-provider";
+import { CONSENT_SET_ATTRIBUTE } from "@/lib/consent-boot";
 import { AppText } from "@/components/app-text";
 
 const CONSENT_ACTIONS = new Set<ConsentAction>([
@@ -349,6 +350,13 @@ export function ConsentManager({ consentVersion }: { consentVersion: string }) {
     dialog.addEventListener("cancel", handleClose);
     return () => dialog.removeEventListener("cancel", handleClose);
   }, []);
+
+  // The boot script hid the banner for a stored choice; show it when a new one is needed.
+  // (The Android app never shows it: see app/android-app-native.css.)
+  const needed = !active;
+  useEffect(() => {
+    if (needed) document.documentElement.removeAttribute(CONSENT_SET_ATTRIBUTE);
+  }, [needed]);
 
   function decide(action: ConsentAction) {
     const categories: ConsentCategories = {

@@ -90,7 +90,7 @@ export default async function PlansPage({
         <div>
           <p className="eyebrow">{t("catalog.plansEyebrow")}</p>
           <h1>{t("catalog.plansTitle")}</h1>
-          <p className="lead">{t("catalog.plansLead")}</p>
+          <p className="lead" data-app-trim="">{t("catalog.plansLead")}</p>
         </div>
       </div>
 

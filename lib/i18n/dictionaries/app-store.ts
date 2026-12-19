@@ -44,6 +44,10 @@ export const enAppStore = {
   "appStore.groupLegal": "Legal",
   "appStore.groupAccount": "Account",
   "appStore.signInOrCreate": "Sign in or create account",
+  "appStore.showPassword": "Show password",
+  "appStore.hidePassword": "Hide password",
+  "appStore.authMore": "Language, settings and help",
+  "appStore.createAccount": "Create account",
 } as const;
 
 type AppStoreTexts = Record<keyof typeof enAppStore, string>;
@@ -93,6 +97,10 @@ export const esAppStore: AppStoreTexts = {
   "appStore.groupLegal": "Legal",
   "appStore.groupAccount": "Cuenta",
   "appStore.signInOrCreate": "Inicia sesión o crea una cuenta",
+  "appStore.showPassword": "Mostrar contraseña",
+  "appStore.hidePassword": "Ocultar contraseña",
+  "appStore.authMore": "Idioma, ajustes y ayuda",
+  "appStore.createAccount": "Crear cuenta",
 };
 
 export const frAppStore: AppStoreTexts = {
@@ -140,6 +148,10 @@ export const frAppStore: AppStoreTexts = {
   "appStore.groupLegal": "Mentions légales",
   "appStore.groupAccount": "Compte",
   "appStore.signInOrCreate": "Se connecter ou créer un compte",
+  "appStore.showPassword": "Afficher le mot de passe",
+  "appStore.hidePassword": "Masquer le mot de passe",
+  "appStore.authMore": "Langue, réglages et aide",
+  "appStore.createAccount": "Créer un compte",
 };
 
 export const arAppStore: AppStoreTexts = {
@@ -187,4 +199,8 @@ export const arAppStore: AppStoreTexts = {
   "appStore.groupLegal": "قانوني",
   "appStore.groupAccount": "الحساب",
   "appStore.signInOrCreate": "سجّل الدخول أو أنشئ حسابًا",
+  "appStore.showPassword": "إظهار كلمة المرور",
+  "appStore.hidePassword": "إخفاء كلمة المرور",
+  "appStore.authMore": "اللغة والإعدادات والمساعدة",
+  "appStore.createAccount": "إنشاء حساب",
 };

@@ -18,6 +18,7 @@ import "./dark-mode.css";
 import "./android-app-tabs.css";
 import "./android-app-shop.css";
 import "./android-app-ui.css";
+import "./android-app-native.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
@@ -28,6 +29,7 @@ import { TrustpilotScript } from "@/components/trustpilot";
 import { ClarityLoader } from "@/components/clarity";
 import { clarityProjectId } from "@/lib/clarity";
 import { androidAppBootScript, androidPurchaseMode, playCheckoutCheckScript } from "@/lib/android-app";
+import { consentBootScript } from "@/lib/consent-boot";
 import { themeBootScript } from "@/lib/theme";
 import {
   AnalyticsTracker,
@@ -45,6 +47,7 @@ import {
   type SeoSettings,
 } from "@/lib/seo";
 import { getI18n } from "@/lib/i18n/server";
+import { clientDictionary } from "@/lib/i18n/client-dictionary";
 import {
   absoluteLocalizedUrl,
   localeDescriptors,
@@ -216,6 +219,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* Light or dark theme for the site and the app, before the first paint:
             the visitor's choice, otherwise the device setting. Not on /admin. */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
+        {/* A privacy choice already made: the cookie banner never flashes again. */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: consentBootScript(consentVersion) }} />
         {/* Applies the persisted admin-only theme before the first paint. The
             storefront never receives the attribute. */}
         <script
@@ -239,7 +244,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <I18nProvider
           locale={i18n.locale}
           dir={i18n.dir}
-          dictionary={i18n.dictionary}
+          dictionary={clientDictionary(i18n.dictionary)}
         >
           <a className="skip-link" href="#main">
             {i18n.t("common.skipToContent")}

@@ -16,12 +16,34 @@ const SPRING = "cubic-bezier(.3,1.3,.45,1)";
 
 export type Box = { top: number; left: number; width: number; height: number };
 
+/**
+ * Keyframe that puts the full-width picture exactly over a box (card or flag).
+ * Only transform and clip-path change, so the phone does not lay out or draw
+ * the page again on every frame, as it did with top, left, width and height.
+ */
+export function heroFrame(box: Box, view: { width: number; height: number }, radius: number): { transform: string; clipPath: string } {
+  const scale = Math.max(box.width / view.width, box.height / view.height, 0.01);
+  const extraX = (view.width * scale - box.width) / 2;
+  const extraY = (view.height * scale - box.height) / 2;
+  const px = (value: number) => `${(value / scale).toFixed(2)}px`;
+  return {
+    transform: `translate(${(box.left - extraX).toFixed(2)}px, ${(box.top - extraY).toFixed(2)}px) scale(${scale.toFixed(5)})`,
+    clipPath: `inset(${px(extraY)} ${px(extraX)} round ${px(radius)})`,
+  };
+}
+
+const HERO_FULL = { transform: "translate(0px, 0px) scale(1)", clipPath: "inset(0px 0px round 0px)" };
+
 function Icon({ d, width = 2 }: { d: string; width?: number }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       <path d={d} />
     </svg>
   );
+}
+
+function heroSize(element: HTMLElement): { width: number; height: number } {
+  return { width: element.offsetWidth || window.innerWidth, height: element.offsetHeight || window.innerHeight * 0.46 };
 }
 
 const SIGNAL = "M5 20v-3M10 20v-7M15 20v-11M20 20V5";
@@ -105,7 +127,7 @@ export function AppPlanPage({
             return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
           })()
         : { top: window.innerHeight * 0.3, left: window.innerWidth * 0.1, width: window.innerWidth * 0.8, height: window.innerHeight * 0.3 };
-      const radius = fromCard ? "30px" : "20px";
+      const radius = fromCard ? 30 : 20;
       const finish = () => {
         dim.current?.cancel();
         dim.current = null;
@@ -123,7 +145,7 @@ export function AppPlanPage({
       dim.current?.reverse();
       setAppOverlay(false);
       sheet.current?.animate([{ transform: `translateY(${startY}px)` }, { transform: "translateY(105%)" }], {
-        duration: 380,
+        duration: 320,
         easing: "cubic-bezier(.5,0,.8,.4)",
         fill: "forwards",
       });
@@ -131,10 +153,10 @@ export function AppPlanPage({
       top.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" });
       const shrink = hero.current?.animate(
         [
-          { top: "0px", left: "0px", width: `${window.innerWidth}px`, height: `${window.innerHeight * 0.46}px`, borderRadius: "0px", opacity: 1 },
-          { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px`, height: `${box.height}px`, borderRadius: radius, opacity: visible ? 1 : 0 },
+          { ...HERO_FULL, transformOrigin: "0 0", opacity: 1 },
+          { ...heroFrame(box, heroSize(hero.current!), radius), transformOrigin: "0 0", opacity: visible ? 1 : 0 },
         ],
-        { duration: 520, delay: 90, easing: "cubic-bezier(.5,0,.15,1)", fill: "forwards" },
+        { duration: 420, delay: 60, easing: "cubic-bezier(.5,0,.15,1)", fill: "forwards" },
       );
       if (shrink) shrink.onfinish = finish;
       else finish();
@@ -152,28 +174,28 @@ export function AppPlanPage({
     }
     backButton.current?.querySelector("button")?.focus({ preventScroll: true });
     if (reducedMotion()) return;
-    const radius = fromCard ? "30px" : "20px";
+    const radius = fromCard ? 30 : 20;
     opening.current = [
       hero.current!.animate(
         [
-          { top: `${from.top}px`, left: `${from.left}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: radius },
-          { top: "0px", left: "0px", width: `${window.innerWidth}px`, height: `${window.innerHeight * 0.46}px`, borderRadius: "0px" },
+          { ...heroFrame(from, heroSize(hero.current!), radius), transformOrigin: "0 0" },
+          { ...HERO_FULL, transformOrigin: "0 0" },
         ],
-        { duration: 600, easing: EASE },
+        { duration: 460, easing: EASE },
       ),
-      sheet.current!.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 680, delay: 80, easing: SPRING, fill: "backwards" }),
-      bar.current!.animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 600, delay: 260, easing: SPRING, fill: "backwards" }),
+      sheet.current!.animate([{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 520, delay: 40, easing: SPRING, fill: "backwards" }),
+      bar.current!.animate([{ transform: "translateY(110%)" }, { transform: "none" }], { duration: 460, delay: 160, easing: SPRING, fill: "backwards" }),
       top.current!.animate([{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "none" }], {
-        duration: 450,
-        delay: 320,
+        duration: 360,
+        delay: 200,
         easing: SPRING,
         fill: "backwards",
       }),
     ];
     sheet.current!.querySelectorAll(".es-shop-pp-in").forEach((element, index) =>
       element.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], {
-        duration: 520,
-        delay: 200 + index * 45,
+        duration: 400,
+        delay: 120 + index * 30,
         easing: EASE,
         fill: "backwards",
       }),

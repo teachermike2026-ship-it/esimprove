@@ -11,6 +11,7 @@ import type { TranslationKey } from "@/lib/i18n/dictionaries/en";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { AppAccountMenu } from "@/components/app-account-menu";
+import { AppAuthBar } from "@/components/app-auth-bar";
 import { AppText } from "@/components/app-text";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -45,7 +46,8 @@ export default async function LoginPage({
   const nextPath = safeNextPath(next, "/portal");
 
   return (
-    <div className="auth-layout">
+    <div className="auth-layout" data-app-auth="login">
+      <AppAuthBar />
       <section className="auth-copy">
         <p className="eyebrow">{t("auth.customerAccount")}</p>
         <h1>{t("auth.loginTitle")}</h1>
@@ -96,7 +98,7 @@ export default async function LoginPage({
           </>
         ) : null}
         <LoginForm next={nextPath} />
-        <p className="form-note" style={{ textAlign: "center" }}>
+        <p className="form-note" data-web-only="" style={{ textAlign: "center" }}>
           {t("auth.noAccount")}{" "}
           <Link href={`${href("/register")}?next=${encodeURIComponent(nextPath)}`}>
             {t("auth.createCustomerAccount")}
@@ -104,7 +106,19 @@ export default async function LoginPage({
           .{" "}
           <Link href={href("/login/forgot")}>{t("auth.forgotPassword")}</Link>
         </p>
-        <AppAccountMenu user={null} />
+        {/* Android app only: two clear actions, and the settings one tap away. */}
+        <div className="es-auth-actions" data-app-only="block" hidden>
+          <Link className="es-auth-link" href={href("/login/forgot")}>
+            {t("auth.forgotPassword")}
+          </Link>
+          <Link className="es-auth-second" href={`${href("/register")}?next=${encodeURIComponent(nextPath)}`}>
+            {t("appStore.createAccount")}
+          </Link>
+        </div>
+        <details className="es-auth-more" data-app-only="block" hidden>
+          <summary>{t("appStore.authMore")}</summary>
+          <AppAccountMenu user={null} />
+        </details>
       </section>
     </div>
   );

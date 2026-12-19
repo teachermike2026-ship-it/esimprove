@@ -29,7 +29,7 @@ export default async function GuidesPage() {
         <div>
           <p className="eyebrow">{t("guides.eyebrow")}</p>
           <h1>{t("guides.title")}</h1>
-          <p className="lead">{t("guides.lead")}</p>
+          <p className="lead" data-app-trim="">{t("guides.lead")}</p>
           <p className="muted small">{t("guides.contentNotice")}</p>
         </div>
       </div>
