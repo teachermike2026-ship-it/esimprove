@@ -10265,3 +10265,69 @@ details.dest-faq > :not(summary) {
 .blog-country-cta { display: grid; gap: 10px; justify-items: start; margin: 28px 0; padding: 20px 22px; border: 1px solid var(--es-line); border-radius: 16px; background: var(--es-soft); }
 .blog-country-cta h2 { margin: 0; font-size: 1.15rem; }
 .blog-country-cta p { margin: 0; color: var(--ink-soft); }
+
+/*
+ * Narrow phones: "Sign in" / "Account" becomes an icon (the text stays for
+ * screen readers). With the text, the header was wider than the screen and the
+ * whole page moved sideways: below 390px in English, below 460px in languages
+ * with a longer word.
+ */
+@media (max-width: 389px) {
+  .es-header-actions > a.es-signin > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .es-header-actions > a.es-signin {
+    position: relative;
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  .es-header-actions > a.es-signin > svg:first-child {
+    display: block;
+  }
+
+  .es-header-actions > a.es-signin > .es-chevron {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  html:not([lang="en"]) .es-header-actions > a.es-signin > span,
+  .es-header-actions > .es-account > summary.es-signin > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  html:not([lang="en"]) .es-header-actions > a.es-signin,
+  .es-header-actions > .es-account > summary.es-signin {
+    position: relative;
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  html:not([lang="en"]) .es-header-actions > a.es-signin > svg:first-child,
+  .es-header-actions > .es-account > summary.es-signin > svg:first-child {
+    display: block;
+  }
+
+  html:not([lang="en"]) .es-header-actions > a.es-signin > .es-chevron,
+  .es-header-actions > .es-account > summary.es-signin > .es-chevron {
+    display: none;
+  }
+}
+
+/* Very small phones: the logo mark without the name, so the buttons fit. */
+@media (max-width: 349px) {
+  .es-header .es-brand-word {
+    display: none;
+  }
+}

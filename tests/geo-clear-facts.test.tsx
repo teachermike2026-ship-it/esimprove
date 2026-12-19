@@ -119,3 +119,12 @@ describe("About page", () => {
     }
   });
 });
+
+describe("phone header", () => {
+  it("shows sign-in as an icon on narrow phones and keeps its text for screen readers", () => {
+    const css = source("app/globals.css").replace(/\r\n/g, "\n");
+    expect(css).toMatch(/@media \(max-width: 389px\) \{\s*\.es-header-actions > a\.es-signin > span \{[^}]*clip-path/);
+    expect(css).toMatch(/@media \(max-width: 460px\) \{\s*html:not\(\[lang="en"\]\) \.es-header-actions > a\.es-signin > span,/);
+    expect(source("components/site-header.tsx")).toContain('<span>{t("nav.signIn")}</span>');
+  });
+});
