@@ -291,9 +291,21 @@ export default async function DestinationPage({
                       item: {
                         "@type": "Product",
                         name: plan.name,
+                        // Google leaves out products without a picture: each plan has its own.
+                        image: `${siteUrl}/og/plan/${plan.slug}`,
+                        description: t("plan.metaDescription", {
+                          country: plan.destinationName,
+                          data: formatData(plan.dataMb, t("common.unlimited")),
+                          days: plan.validityDays,
+                          price: formatMoney(plan.priceMinor, plan.currency),
+                          networks: plan.networkSummary || "—",
+                        }),
+                        sku: plan.slug,
+                        brand: { "@type": "Brand", name: "ESIMPROVE" },
                         url: absoluteLocalizedUrl(`/plans/${plan.slug}`, locale, siteUrl),
                         offers: {
                           "@type": "Offer",
+                          url: absoluteLocalizedUrl(`/plans/${plan.slug}`, locale, siteUrl),
                           priceCurrency: plan.currency,
                           price: (plan.priceMinor / 100).toFixed(2),
                           availability: "https://schema.org/InStock",
