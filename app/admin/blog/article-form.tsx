@@ -539,7 +539,7 @@ export function ArticleForm({
             <h2>Author and dates</h2>
             <div className="field">
               <label htmlFor="article-author">Author name</label>
-              <input id="article-author" name="authorName" type="text" maxLength={120} defaultValue={meta?.authorName ?? ""} placeholder={article?.authorName ?? "Your account name"} />
+              <input id="article-author" name="authorName" type="text" maxLength={120} defaultValue={meta?.authorName ?? ""} placeholder="ESIMPROVE Editorial Team" />
             </div>
             <div className="field">
               <label htmlFor="article-publishedDate">Publish date</label>

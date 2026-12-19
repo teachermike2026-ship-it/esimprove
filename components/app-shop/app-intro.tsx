@@ -5,13 +5,12 @@ import { createPortal } from "react-dom";
 import { AppLogoMark, AppWordmark } from "@/components/app-shop/store-parts";
 import { reducedMotion, setAppOverlay } from "@/lib/app-store-view";
 
-/** Shown once per app visit; `?intro=1` (Profile, "Play opening animation") shows it again. */
-export const APP_INTRO_KEY = "esimprove:app-intro";
+/** Shown only on request: `?intro=1` (Profile, "Play opening animation"). Never at app start. */
 const EASE = "cubic-bezier(.2,.9,.25,1)";
 const SPRING = "cubic-bezier(.3,1.3,.45,1)";
 
-export function shouldPlayIntro(search: string, seen: string | null): boolean {
-  return new URLSearchParams(search).get("intro") === "1" || seen !== "1";
+export function shouldPlayIntro(search: string): boolean {
+  return new URLSearchParams(search).get("intro") === "1";
 }
 
 /**
@@ -26,11 +25,6 @@ export function AppIntro({ store, onDone }: { store: () => HTMLElement | null; o
   const backdrop = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    try {
-      window.sessionStorage.setItem(APP_INTRO_KEY, "1");
-    } catch {
-      // No session storage: it may play again next time.
-    }
     const quick = reducedMotion();
     const root = store();
     const header = root?.querySelector<HTMLElement>(".es-shop-brand");

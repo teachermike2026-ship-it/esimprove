@@ -24,7 +24,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { AppTabBar, settlePage } from "@/components/app-tab-bar";
-import { APP_INTRO_KEY, shouldPlayIntro } from "@/components/app-shop/app-intro";
+import { shouldPlayIntro } from "@/components/app-shop/app-intro";
 
 const source = (file: string) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 const rule = (css: string, selector: string) => {
@@ -141,11 +141,13 @@ describe("colours and logo", () => {
     }
   });
 
-  it("plays the opening once per visit, or when asked again", () => {
-    expect(shouldPlayIntro("", null)).toBe(true);
-    expect(shouldPlayIntro("", "1")).toBe(false);
-    expect(shouldPlayIntro("?intro=1", "1")).toBe(true);
-    expect(source("components/app-shop/app-shop.tsx")).toContain(`INTRO_KEY = "${APP_INTRO_KEY}"`);
+  it("never plays the opening at app start, only when asked for", () => {
+    expect(shouldPlayIntro("")).toBe(false);
+    expect(shouldPlayIntro("?source=android-app")).toBe(false);
+    expect(shouldPlayIntro("?intro=1")).toBe(true);
+    const shop = source("components/app-shop/app-shop.tsx");
+    expect(shop).toContain('get("intro") === "1") setIntro(true)');
+    expect(shop).not.toContain("sessionStorage.getItem(INTRO_KEY)");
   });
 
   it("loads the plan page, search and opening only when the app opens them", () => {
@@ -244,7 +246,7 @@ describe("less text in the app", () => {
       /html\[data-android-app="1"\] \[data-app-trim\],\nhtml\[data-android-app="1"\] \[data-app-trim\]\[data-play-only\]\[hidden\] \{\s*display: none !important;/,
     );
     const destination = source("app/destinations/[slug]/page.tsx");
-    expect(destination).toMatch(/data-app-trim="" \{\.\.\.marks\}>\n\s*<h2>\{t\("dest\.picksTitle"/);
+    expect(destination).toContain('<div key={index} className="card form" data-app-trim="" {...marks}>');
     expect(destination).toContain('<p className="muted" data-app-trim="">{t("catalog.compareBody")}</p>');
     expect(destination).toContain('<p className="lead" data-app-trim="">{destinationDescription}</p>');
     expect(source("app/plans/[slug]/page.tsx")).toContain('aria-labelledby="plan-faqs" data-app-trim=""');
@@ -272,3 +274,50 @@ describe("speed", () => {
     expect(route).not.toMatch(/cookies\(|getCurrentUser|headers\(\)/);
   });
 });
+
+describe("app fixes after the first phone test", () => {
+  it("keeps the page visible while a tab change loads, so it never goes blank", () => {
+    const bar = source("components/app-tab-bar.tsx");
+    const leave = bar.slice(bar.indexOf("const leave ="), bar.indexOf("return (\n    <nav"));
+    expect(leave).toContain("opacity: 0.6");
+    expect(leave).not.toMatch(/opacity: 0[,\s}]/);
+  });
+
+  it("shows the full country name on Store cards, with the price under it", () => {
+    const shop = source("components/app-shop/app-shop.tsx");
+    const card = shop.slice(shop.indexOf('<span className="es-shop-card-text">'), shop.indexOf('<span className="es-shop-card-end">'));
+    expect(card).toContain("es-shop-card-name");
+    expect(card).toContain("<CountedPrice");
+    const css = source("app/android-app-shop.css");
+    const rule = css.slice(css.indexOf(".es-shop .es-shop-card-text .es-shop-card-name {"));
+    expect(rule.slice(0, rule.indexOf("}"))).toContain("white-space: normal");
+  });
+
+  it("hides technical sign-in notes in the app (website unchanged)", () => {
+    const login = source("app/login/page.tsx");
+    expect(login).toContain('<ul className="check-list" data-web-only="">');
+    expect(source("components/auth-forms.tsx")).toContain('<span data-web-only="">{t("auth.adminTotpNote")}</span>');
+    expect(source("app/android-app-simple.css")).toMatch(/html\[data-android-app="1"\] \[data-web-only\]/);
+  });
+});
+
+describe("fonts", () => {
+  it("uses two families only: Inter, and Cairo for Arabic letters", () => {
+    const layout = source("app/layout.tsx");
+    expect(layout).toContain('import { Cairo, Inter } from "next/font/google";');
+    expect(layout.match(/= [A-Z][A-Za-z_]+\(\{/g)).toEqual(["= Inter({", "= Cairo({"]);
+    // Only the basic Latin file: it has every letter of English, Spanish and French.
+    expect(layout).toContain('subsets: ["latin"],');
+    // English, Spanish and French pages never download the Arabic font.
+    const arabic = layout.slice(layout.indexOf("Cairo({"));
+    expect(arabic.slice(0, arabic.indexOf("});"))).toContain("preload: false");
+    expect(layout).not.toMatch(/Manrope|manrope|Jakarta|jakarta/);
+    expect(source("app/globals.css")).toContain("--font-sans: var(--font-inter), var(--font-arabic)");
+    expect(source("app/android-app-ui.css")).toContain("--app-font: var(--font-inter), var(--font-arabic)");
+    // Arabic: Cairo before Inter and before any built-in font, on the website and in the app.
+    expect(source("app/globals.css")).toMatch(/html\[lang="ar"\] \{\s+--font-sans: var\(--font-arabic\), var\(--font-inter\)/);
+    expect(source("app/android-app-ui.css")).toContain('html[lang="ar"][data-android-app="1"] {\n  --app-font: var(--font-arabic), var(--font-inter)');
+    expect(arabic.slice(0, arabic.indexOf("});"))).toContain("adjustFontFallback: false");
+  });
+});
+

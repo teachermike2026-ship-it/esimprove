@@ -19,8 +19,6 @@ import { fetchPlayPrices, playPricesAvailable } from "@/lib/play-billing/client-
 const AppPlanPage = dynamic(() => import("@/components/app-shop/app-plan-page").then((m) => m.AppPlanPage), { ssr: false });
 const AppSearchPanel = dynamic(() => import("@/components/app-shop/app-search-panel").then((m) => m.AppSearchPanel), { ssr: false });
 const AppIntro = dynamic(() => import("@/components/app-shop/app-intro").then((m) => m.AppIntro), { ssr: false });
-/** Same as APP_INTRO_KEY in app-intro.tsx (kept here so the Store does not load the opening's code). */
-const INTRO_KEY = "esimprove:app-intro";
 
 /** Destinations whose Google Play prices are asked for together (up to 4 plans each, 20 products per request). */
 const PRICE_CHUNK = 5;
@@ -84,12 +82,13 @@ const StoreCard = memo(function StoreCard({
           {tag}
         </span>
         <span className="es-shop-card-info">
+          {/* Name first and in full; the price sits under it, so a long price never cuts the name. */}
           <span className="es-shop-card-text">
-            <b>{destination.name}</b>
+            <b className="es-shop-card-name">{destination.name}</b>
+            <CountedPrice price={price} label={fromLabel} />
             <small dir="auto">{networks || plansPhrase(t, destination.planCount)}</small>
           </span>
           <span className="es-shop-card-end">
-            <CountedPrice price={price} label={fromLabel} />
             <span className="es-shop-go" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 12h14M13 6l6 6-6 6" />
@@ -186,13 +185,10 @@ export function AppShop() {
     const start = () => {
       if (started || !isAndroidAppSession()) return;
       started = true;
-      let seen: string | null = null;
-      try {
-        seen = window.sessionStorage.getItem(INTRO_KEY);
-      } catch {
-        seen = "1";
-      }
-      if (new URLSearchParams(window.location.search).get("intro") === "1" || seen !== "1") setIntro(true);
+      // The opening plays only when asked for (Profile, "Play opening animation"):
+      // at app start the Android splash already shows the logo, and playing it
+      // again over the Store looked like a second load and hid the cookie bar.
+      if (new URLSearchParams(window.location.search).get("intro") === "1") setIntro(true);
       void (async () => {
         try {
           const response = await fetch(`/api/app-shop?lang=${locale}`, { credentials: "omit" });

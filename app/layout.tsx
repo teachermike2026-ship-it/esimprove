@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
-import localFont from "next/font/local";
+import { Cairo, Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { cache } from "react";
 import "./globals.css";
@@ -59,23 +58,28 @@ import { PlayBillingRecovery } from "@/components/play-billing-buy";
 // the locale header, so pages cannot be statically rendered or ISR-cached.
 export const dynamic = "force-dynamic";
 
-const manrope = localFont({
-  src: "./fonts/manrope-latin.woff2",
-  weight: "400 800",
-  style: "normal",
+// Two font families only, so pages stay fast. Both are variable fonts (one
+// file per alphabet covers every weight) and are served from this site.
+// Inter: English, Spanish and French, on the website and in the app. The
+// "latin" file already has every letter these three languages use (é, ñ, ç, œ).
+const inter = Inter({
+  subsets: ["latin"],
   display: "swap",
-  variable: "--font-manrope",
+  variable: "--font-inter",
   fallback: ["Segoe UI", "system-ui", "sans-serif"],
 });
 
-// Android app only (app/android-app-ui.css). Not preloaded: the website never uses it.
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700", "800"],
+// Cairo: Arabic letters (Inter has none). Its Arabic file is about 31 KB, against
+// 162 KB for Noto Sans Arabic. Not preloaded, so English, Spanish and French
+// pages never download it; Arabic pages fetch it on first use.
+// No fallback font of its own: Cairo's file covers Arabic letters only, so
+// Latin letters and digits must go on to Inter, not to a stand-in font.
+const cairo = Cairo({
+  subsets: ["arabic"],
   display: "swap",
-  variable: "--font-jakarta",
+  variable: "--font-arabic",
   preload: false,
-  fallback: ["system-ui", "sans-serif"],
+  adjustFontFallback: false,
 });
 
 
@@ -205,7 +209,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={descriptor.htmlLang}
       dir={descriptor.dir}
-      className={`${manrope.variable} ${jakarta.variable}`}
+      className={`${inter.variable} ${cairo.variable}`}
       suppressHydrationWarning
     >
       <body>

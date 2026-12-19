@@ -16,7 +16,9 @@ import {
   type TravelGuide,
   type TravelGuideBlock,
 } from "@/lib/travel-guides";
+import { TRAVEL_GUIDE_REFERENCES } from "@/lib/travel-guides/references";
 import { ArticleArt } from "@/components/blog/article-art";
+import { ArticleDiagram } from "@/components/blog/article-diagram";
 import { BlogCardView } from "@/components/blog/blog-card";
 import { renderArticleInline } from "@/components/blog/editorial-article";
 
@@ -44,6 +46,7 @@ export async function travelGuideMetadata(guide: TravelGuide): Promise<Metadata>
 
 export function travelGuideJsonLd(guide: TravelGuide): string {
   const url = blogUrl(`/blog/${guide.slug}`);
+  const references = TRAVEL_GUIDE_REFERENCES[guide.slug] ?? [];
   return JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
@@ -68,6 +71,7 @@ export function travelGuideJsonLd(guide: TravelGuide): string {
         wordCount: travelGuideWordCount(guide),
         author: { "@type": "Organization", name: EDITORIAL_AUTHOR, url: blogUrl("/about") },
         publisher: { "@type": "Organization", "@id": `${blogUrl("/")}#organization`, name: siteName, url: blogUrl("/") },
+        citation: references.map((reference) => reference.url),
         speakable: { "@type": "SpeakableSpecification", cssSelector: [".blog-answer", ".blog-direct-answer"] },
       },
       {
@@ -310,6 +314,8 @@ export async function TravelGuidePage({ guide }: { guide: TravelGuide }) {
               </table>
             </div>
 
+            <ArticleDiagram slug={guide.slug} />
+
             {guide.body.map((block, index) => (
               <Block key={index} block={block} next={guide.body[index + 1]} guide={guide} href={href} />
             ))}
@@ -324,6 +330,20 @@ export async function TravelGuidePage({ guide }: { guide: TravelGuide }) {
                   </p>
                 </div>
               ))}
+            </section>
+
+            <section className="blog-references" aria-labelledby="references">
+              <h2 id="references">Sources and further reading</h2>
+              <ul>
+                {(TRAVEL_GUIDE_REFERENCES[guide.slug] ?? []).map((reference) => (
+                  <li key={reference.url}>
+                    <a href={reference.url} target="_blank" rel="noopener noreferrer">
+                      {reference.label}
+                    </a>{" "}
+                    <span className="muted">— {reference.publisher}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
 
             <aside className="blog-cta">

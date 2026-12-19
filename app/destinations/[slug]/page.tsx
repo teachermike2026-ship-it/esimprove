@@ -22,6 +22,7 @@ import { siteUrl } from "@/lib/config";
 import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
+import { AppPart, WebsiteFactsOnly } from "@/components/app-part";
 import { AppText } from "@/components/app-text";
 import { AppUnlistedRedirect, PlayCount } from "@/components/app-play-list";
 import { AppUnlistedRedirectScript } from "@/components/app-play-redirect-script";
@@ -249,7 +250,7 @@ export default async function DestinationPage({
   };
 
   return (
-    <>
+    <WebsiteFactsOnly>
       {/* Android app: leave a destination without plans in the Google Play list before it paints. */}
       {appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? (
         <AppUnlistedRedirectScript target={href("/")} nonce={nonce} />
@@ -437,9 +438,10 @@ export default async function DestinationPage({
             { list: picks, marks: { "data-play-web": "" } },
             // Android app: picks among the app's plans only.
             { list: appPicks, marks: { "data-play-only": "block", hidden: true } },
-          ].map(({ list, marks }, index) =>
-            list.length ? (
-            <div key={index} className="card form" data-app-trim="" {...marks}>
+          ].map(({ list, marks }, index) => {
+            if (!list.length) return null;
+            const content = (
+              <>
               <h2>{t("dest.picksTitle", { country })}</h2>
               <ul className="dest-picks">
                 {list.map(([label, plan, extra]) => (
@@ -461,9 +463,14 @@ export default async function DestinationPage({
                   </li>
                 ))}
               </ul>
-            </div>
-            ) : null,
-          )}
+              </>
+            );
+            return (
+              <div key={index} className="card form" data-app-trim="" {...marks}>
+                {list === appPicks ? <AppPart>{content}</AppPart> : content}
+              </div>
+            );
+          })}
           {facts.priceBySize.length ? (
             <div className="card form" data-app-price="" data-dest-sizes="">
               <h2 id="destination-sizes">{t("dest.sizesTitle", { country })}</h2>
@@ -547,6 +554,7 @@ export default async function DestinationPage({
           </ul>
           {/* Android app (play_billing): bundles with plans in the Google Play list, counting only those. */}
           <ul className="pill-row" data-play-only="flex" hidden data-dest-regional-app="">
+            <AppPart>
             {covering
               .slice(0, 12)
               .filter((group) => (group.appPlanCount ?? group.planCount) > 0)
@@ -557,6 +565,7 @@ export default async function DestinationPage({
                   </Link>
                 </li>
               ))}
+            </AppPart>
           </ul>
         </section>
       ) : null}
@@ -628,14 +637,15 @@ export default async function DestinationPage({
         </div>
         {/* Android app: four destinations that have plans in the app. */}
         <div className="grid grid-4" data-play-only="grid" hidden>
-          {appOtherDestinations.slice(0, 4).map((destination) => (
-            <DestinationCard key={destination.id} destination={destination} />
-          ))}
+          <AppPart>
+            {appOtherDestinations.slice(0, 4).map((destination) => (
+              <DestinationCard key={destination.id} destination={destination} />
+            ))}
+          </AppPart>
         </div>
       </section>
       {/* Android app: a destination without plans in the app is not shown there. */}
       {appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? <AppUnlistedRedirect target={href("/")} /> : null}
-
-    </>
+    </WebsiteFactsOnly>
   );
 }
