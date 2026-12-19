@@ -46,7 +46,7 @@ export const esimVsRoamingVsLocalSim: TravelGuide = {
     ],
     [
       "Esimprove plans",
-      "3,400+ plans for 240+ destinations, from $2.09"
+      "3,200+ plans for 220+ destinations, from $2.09"
     ],
     [
       "Surprise bills",

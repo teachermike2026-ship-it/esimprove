@@ -246,7 +246,7 @@ describe("less text in the app", () => {
       /html\[data-android-app="1"\] \[data-app-trim\],\nhtml\[data-android-app="1"\] \[data-app-trim\]\[data-play-only\]\[hidden\] \{\s*display: none !important;/,
     );
     const destination = source("app/destinations/[slug]/page.tsx");
-    expect(destination).toMatch(/data-app-trim="" \{\.\.\.marks\}>\n\s*<h2>\{t\("dest\.picksTitle"/);
+    expect(destination).toContain('<div key={index} className="card form" data-app-trim="" {...marks}>');
     expect(destination).toContain('<p className="muted" data-app-trim="">{t("catalog.compareBody")}</p>');
     expect(destination).toContain('<p className="lead" data-app-trim="">{destinationDescription}</p>');
     expect(source("app/plans/[slug]/page.tsx")).toContain('aria-labelledby="plan-faqs" data-app-trim=""');

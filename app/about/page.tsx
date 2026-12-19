@@ -5,6 +5,7 @@ import { getRegions } from "@/lib/catalog";
 import { ArrowRight, GlobeIcon, LockIcon, ShieldIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { WebsiteFactsOnly } from "@/components/app-part";
 import { AppText } from "@/components/app-text";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,7 +34,7 @@ export default async function AboutPage() {
         <h1 id="about-title">
           {t("about.title")} <span className="es-green">{t("about.titleGreen")}</span>
         </h1>
-        <p className="es-page-lead">{t("about.lead")}</p>
+        <p className="es-page-lead">{t("about.lead", { destinations: destinationCount })}</p>
         <div className="es-page-actions">
           <Link className="es-button es-button-primary" href={href("/destinations")}>
             {t("about.browse")} <ArrowRight />
@@ -49,7 +50,9 @@ export default async function AboutPage() {
           <p className="es-eyebrow">{t("about.howEyebrow")}</p>
           <h2 id="how-title">{t("about.howTitle")}</h2>
           <p>
-            <AppText web={t("about.howBody")} app={t("appText.about.howBody")} />
+            <WebsiteFactsOnly>
+              <AppText web={t("about.howBody")} app={t("appText.about.howBody")} />
+            </WebsiteFactsOnly>
           </p>
         </div>
         <div className="es-page-grid es-page-grid-3">

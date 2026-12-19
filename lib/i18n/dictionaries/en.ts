@@ -1269,12 +1269,12 @@ export const en = {
 
   "about.metaTitle": "About",
   "about.metaDescription":
-    "Learn how Esimprove works — destination-first travel eSIM plans, transparent pricing, and how your eSIM is delivered and installed.",
+    "ESIMPROVE is an online store for prepaid travel eSIM data plans. See what we sell, how delivery and refunds work, and who publishes our travel guides.",
   "about.eyebrow": "About Esimprove",
   "about.title": "Travel freely.",
   "about.titleGreen": "Connect instantly.",
   "about.lead":
-    "Esimprove is a travel eSIM storefront built around destination-first browsing, clear plan details, and transparent pricing.",
+    "ESIMPROVE is an online store for prepaid travel eSIM data plans. It sells plans for {destinations} destinations, including single countries and multi-country regions. You choose the data and the number of days, and get a QR code and manual setup details online, usually within minutes. Most plans are data only, so they do not include a phone number or calls.",
   "about.browse": "Browse destinations",
   "about.contact": "Contact and support",
   "about.howEyebrow": "How it works",
@@ -1286,14 +1286,14 @@ export const en = {
     "Compare plans for {destinations} destinations across {regions} regions, with data, validity, and pricing shown for every option.",
   "about.checkoutTitle": "Simple, transparent checkout",
   "about.checkoutBody":
-    "Prices are shown up front with no hidden fees, and card details are never stored on our site. Your order status is always visible in your account.",
-  "about.claimsTitle": "No unverified claims",
+    "Prices are in US dollars and shown up front. For card payments, sales tax or VAT may be added and is shown before you pay. You can get a full refund before the eSIM is installed or activated. Card details are never stored on our site.",
+  "about.claimsTitle": "Who publishes our travel guides",
   "about.claimsBody":
-    "No partner logos, live coverage promises, review scores, customer counts, discounts, or company contact details are invented.",
+    "Our guides are published by the ESIMPROVE Editorial Team. Each guide shows its date, and many list the official sources they use, such as Apple and Google support pages.",
   "about.reviewsEyebrow": "Reviews policy",
-  "about.reviewsTitle": "Real stories, or no stories",
+  "about.reviewsTitle": "Only real customer reviews",
   "about.reviewsBody":
-    "No customer reviews, names, ratings, review counts, or platform scores are displayed today. The testimonials section shows an empty state until genuine reviews are approved.",
+    "We show a customer review on this site only after we have checked that it is real. None are shown yet. Independent reviews are on Trustpilot.",
   "about.requireTitle": "What we will require",
   "about.require1":
     "Evidence that the review came from a real customer, with permission to publish.",

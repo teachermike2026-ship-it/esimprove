@@ -19,8 +19,10 @@ import { loadSeoSettings, buildArticleJsonLd, buildBreadcrumbJsonLd } from "@/li
 import { noIndex, siteUrl } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { localeIntl, locales, localeDescriptors } from "@/lib/i18n/config";
-import { EDITORIAL_ARTICLES, getEditorialArticle } from "@/lib/editorial";
+import { EDITORIAL_ARTICLES, EDITORIAL_AUTHOR, getEditorialArticle } from "@/lib/editorial";
 import { editorialArticleMetadata, EditorialArticlePage } from "@/components/blog/editorial-article-page";
+import { ArticleDiagram } from "@/components/blog/article-diagram";
+import { CountryPriceTable } from "@/components/blog/country-price-table";
 import { TRAVEL_GUIDES, getTravelGuide } from "@/lib/travel-guides";
 import { travelGuideMetadata, TravelGuidePage } from "@/components/blog/travel-guide-page";
 
@@ -149,12 +151,14 @@ export default async function BlogArticlePage({
   };
 
   const meta = await loadBlogMeta(db, article.id);
-  const authorName = meta.authorName || article.authorName;
+  // Without an author chosen in the admin, the team signs the article (never the admin account's name).
+  const authorName = meta.authorName || EDITORIAL_AUTHOR;
   const updatedAt = meta.updatedDate ? new Date(`${meta.updatedDate}T12:00:00Z`) : article.updatedAt;
   const related = meta.relatedSlugs.length > 0 ? await pickedRelated(db, meta.relatedSlugs, article.id) : await getRelatedArticles(db, article.id, article.categoryId, 3);
   const [country] = meta.countrySlug
     ? await db.select({ slug: destinations.slug, name: destinations.name }).from(destinations).where(eq(destinations.slug, meta.countrySlug)).limit(1)
     : [];
+  const priceCountry = country?.slug ?? (await countryInSlug(db, article.slug));
   const faqJsonLd = buildFaqPageJsonLd(meta.faq);
   const bodyDir = meta.lang === "ar" ? "rtl" : "ltr";
   const canonical = article.canonicalUrl || absoluteUrl(blogArticlePath(article.slug, meta.lang));
@@ -165,7 +169,8 @@ export default async function BlogArticlePage({
     image: article.ogImage || article.featuredImage || undefined,
     publishedAt: article.publishedAt,
     updatedAt,
-    authorName: authorName ?? undefined,
+    authorName,
+    authorTeamUrl: authorName === EDITORIAL_AUTHOR ? absoluteUrl("/about") : undefined,
     inLanguage: meta.lang,
   });
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -219,7 +224,7 @@ export default async function BlogArticlePage({
           <h1>{article.title}</h1>
           {article.excerpt ? <p className="es-page-lead">{article.excerpt}</p> : null}
           <p className="small muted">
-            {authorName ? <>{t("blog.by", { author: authorName })} · </> : null}
+            {t("blog.by", { author: authorName })} ·{" "}
             {article.publishedAt ? (
               <time dateTime={article.publishedAt.toISOString()}>
                 {formatDate(article.publishedAt)}
@@ -252,6 +257,13 @@ export default async function BlogArticlePage({
           dir={bodyDir}
           dangerouslySetInnerHTML={{ __html: demoteBodyH1(article.bodyHtml) }}
         />
+
+        {priceCountry ? (
+          <div className="blog-article-body">
+            <CountryPriceTable db={db} slug={priceCountry} t={t} href={href} locale={locale} />
+            {meta.lang === "en" ? <ArticleDiagram slug={article.slug} /> : null}
+          </div>
+        ) : null}
 
         {country ? (
           <aside className="card blog-country-cta" aria-labelledby="country-cta-heading">
@@ -349,6 +361,13 @@ export default async function BlogArticlePage({
       ) : null}
     </div>
   );
+}
+
+/** "south-korea" for "south-korea-esim-data-plans-guide": the country an article is named after. */
+async function countryInSlug(db: Database, slug: string): Promise<string | null> {
+  const rows = await db.select({ slug: destinations.slug }).from(destinations);
+  const matches = rows.map((row) => row.slug).filter((name) => slug.startsWith(`${name}-esim`));
+  return matches.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
 type RelatedCard = { id: string; slug: string; title: string; excerpt: string; featuredImage: string; featuredAlt: string };

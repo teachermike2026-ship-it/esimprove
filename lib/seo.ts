@@ -360,6 +360,8 @@ export function buildArticleJsonLd(
     publishedAt?: Date | null;
     updatedAt?: Date | null;
     authorName?: string;
+    /** Set when the author is a team, not a person: the page about it. */
+    authorTeamUrl?: string;
     inLanguage?: string;
   },
 ): string {
@@ -375,7 +377,11 @@ export function buildArticleJsonLd(
     ...(input.image ? { image: [input.image] } : {}),
     ...(input.publishedAt ? { datePublished: input.publishedAt.toISOString() } : {}),
     ...(input.updatedAt ? { dateModified: input.updatedAt.toISOString() } : {}),
-    ...(input.authorName ? { author: { "@type": "Person", name: input.authorName } } : {}),
+    ...(input.authorName ? {
+          author: input.authorTeamUrl
+            ? { "@type": "Organization", name: input.authorName, url: input.authorTeamUrl }
+            : { "@type": "Person", name: input.authorName },
+        } : {}),
     ...(settings.organizationName || settings.canonicalBase
       ? {
           publisher: {

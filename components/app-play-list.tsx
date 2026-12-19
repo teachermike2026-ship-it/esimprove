@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { AppPart } from "@/components/app-part";
 import { APP_CHECK_EVENT, PLAY_BILLING_ATTRIBUTE, withAndroidAppSource } from "@/lib/android-app";
 
 /*
@@ -19,7 +20,7 @@ export function PlayCount({ web, app }: { web: ReactNode; app: ReactNode }) {
     <>
       <span data-play-web="">{web}</span>
       <span data-play-only="inline" hidden>
-        {app}
+        <AppPart>{app}</AppPart>
       </span>
     </>
   );

@@ -20,7 +20,7 @@ export type BlogArticleMeta = {
   lang: BlogLang;
   /** Slugs of the same article in the other languages. */
   translations: Partial<Record<BlogLang, string>>;
-  /** Author shown on the page; empty means the admin account's name. */
+  /** Author shown on the page; empty means "ESIMPROVE Editorial Team". */
   authorName: string;
   /** Date shown as "updated"; empty means the last save. ISO date (YYYY-MM-DD). */
   updatedDate: string;

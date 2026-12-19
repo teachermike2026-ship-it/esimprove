@@ -53,7 +53,7 @@ function header(base: string, planCount: number, destinationCount: number, fromP
     "- WhatsApp: a travel eSIM does not change the WhatsApp number; the usual SIM can stay in the phone. Some apps are restricted in mainland China.",
     "- Refunds: full refund before the eSIM is installed or activated; see the refund policy for faults and withdrawal rights.",
     "- Each plan page states the countries, data, validity, networks, when validity starts and the activation deadline.",
-    `- Contact: ${LEGAL_CONTACT_EMAIL} (email only). Seller: an online brand run by an individual operator from Vietnam.`,
+    `- Contact: ${LEGAL_CONTACT_EMAIL} (email only).`,
     `- Independent reviews: ${TRUSTPILOT_REVIEW_URL}`,
     "",
   ];

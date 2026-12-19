@@ -22,6 +22,7 @@ import {
   type EditorialArticle,
 } from "@/lib/editorial";
 import { ArticleArt } from "@/components/blog/article-art";
+import { ArticleDiagram } from "@/components/blog/article-diagram";
 import { BlogCardView } from "@/components/blog/blog-card";
 import { EditorialBody, renderArticleInline } from "@/components/blog/editorial-article";
 
@@ -229,6 +230,8 @@ export async function EditorialArticlePage({ article }: { article: EditorialArti
                 </div>
               ) : null}
             </section>
+
+            <ArticleDiagram slug={article.slug} />
 
             <EditorialBody article={article} db={db} t={t} href={href} />
 

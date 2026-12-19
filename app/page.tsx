@@ -41,6 +41,7 @@ import {
   PlaneIcon,
   HeadsetIcon,
 } from "@/components/icons";
+import { WebsiteFactsOnly } from "@/components/app-part";
 import { AppText } from "@/components/app-text";
 import { TrustpilotWidget } from "@/components/trustpilot";
 
@@ -259,13 +260,15 @@ export default async function HomePage() {
               </span>
             </h1>
             <p className="es-hero-lead">
-              <AppText
-                web={t("home.hero.lead", {
-                  destinations: destinationCount,
-                  regions: regionCount,
-                })}
-                app={t("appCatalogue.home.lead")}
-              />
+              <WebsiteFactsOnly>
+                <AppText
+                  web={t("home.hero.lead", {
+                    destinations: destinationCount,
+                    regions: regionCount,
+                  })}
+                  app={t("appCatalogue.home.lead")}
+                />
+              </WebsiteFactsOnly>
             </p>
             <ul className="es-hero-checks">
               <li>
@@ -387,13 +390,15 @@ export default async function HomePage() {
             <article className="es-feature-card">
               <h3>{t("home.features.globalTitle")}</h3>
               <p>
-                <AppText
-                  web={t("home.features.globalBody", {
-                    destinations: destinationCount,
-                    regions: regionCount,
-                  })}
-                  app={t("appCatalogue.home.globalBody")}
-                />
+                <WebsiteFactsOnly>
+                  <AppText
+                    web={t("home.features.globalBody", {
+                      destinations: destinationCount,
+                      regions: regionCount,
+                    })}
+                    app={t("appCatalogue.home.globalBody")}
+                  />
+                </WebsiteFactsOnly>
               </p>
               <div className="es-flag-cloud" aria-hidden="true">
                 {flagDestinations.map((destination) => (
@@ -552,7 +557,7 @@ export default async function HomePage() {
                   <span>{item.question}</span>
                   <span className="es-faq-plus" aria-hidden="true" />
                 </summary>
-                <p>{item.appAnswer ? <AppText web={item.answer} app={item.appAnswer} /> : item.answer}</p>
+                <p>{item.appAnswer ? <WebsiteFactsOnly><AppText web={item.answer} app={item.appAnswer} /></WebsiteFactsOnly> : item.answer}</p>
               </details>
             ))}
           </div>
