@@ -143,6 +143,187 @@ html[data-android-app="1"] .es-home {
   transform: scaleX(-1);
 }
 
+/* ---------- Header card: title, globe (store-globe.css) and search ---------- */
+.es-shop .es-shop-hero {
+  margin: 0 0 12px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--app-card);
+  box-shadow: var(--app-shadow);
+}
+
+.es-shop .es-shop-hero-top {
+  position: relative;
+  min-height: 206px;
+  padding: 22px 20px 16px;
+  overflow: hidden;
+}
+
+/* Room for the whole tower where the globe is bigger (store-globe.css). */
+@media (min-width: 385px) {
+  .es-shop .es-shop-hero-top {
+    min-height: 226px;
+  }
+}
+
+@media (min-width: 420px) {
+  .es-shop .es-shop-hero-top {
+    min-height: 240px;
+  }
+}
+
+.es-shop .es-shop-hero h2,
+.es-shop .es-shop-hero p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+
+.es-shop .es-shop-hero h2 {
+  max-width: 60%;
+  font-size: clamp(23px, 7vw, 30px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.es-shop .es-shop-hero p {
+  max-width: 46%;
+  margin-top: 10px;
+  color: var(--app-mut);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.es-shop .es-shop-hero .es-shop-pill {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 24px);
+  margin: 12px;
+  background: var(--app-bg);
+  box-shadow: inset 0 0 0 1px var(--app-line);
+}
+
+/* ---------- Filters: data, days, 5G ---------- */
+.es-shop .es-shop-chips.es-shop-filters {
+  gap: 6px;
+  margin: 0 -16px 10px;
+  padding-inline: 16px;
+}
+
+.es-shop .es-shop-filter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.es-shop .es-shop-filter svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--app-g);
+}
+
+.es-shop .es-shop-filter select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.es-shop .es-shop-filter:focus-within {
+  outline: 2px solid var(--app-g);
+  outline-offset: -2px;
+}
+
+.es-shop .es-shop-filter[data-on] {
+  background: var(--app-g);
+  color: #fff;
+}
+
+.es-shop .es-shop-filter[data-on] svg {
+  color: #fff;
+}
+
+/* ---------- Help cards (their sheets: store-help.css) ---------- */
+.es-shop .es-shop-help {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 26px;
+}
+
+.es-shop .es-shop-help-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 80px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--app-card);
+  box-shadow: var(--app-shadow);
+  color: var(--app-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.es-shop .es-shop-help-icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.es-shop .es-shop-help-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.es-shop .es-shop-help-text b,
+.es-shop .es-shop-help-text small {
+  display: block;
+}
+
+.es-shop .es-shop-help-text b {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.es-shop .es-shop-help-text small {
+  color: var(--app-mut);
+  font-size: 13.5px;
+}
+
+.es-shop .es-shop-help-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--app-gl);
+  color: var(--app-gd);
+}
+
+.es-shop .es-shop-help-go svg {
+  width: 17px;
+  height: 17px;
+}
+
+[dir="rtl"] .es-shop .es-shop-help-go svg {
+  transform: scaleX(-1);
+}
+
 /* ---------- Chips ---------- */
 .es-shop .es-shop-chips {
   display: flex;
@@ -967,6 +1148,13 @@ html[data-android-app="1"] .es-home {
   width: 20px;
   height: 20px;
   color: var(--app-g);
+}
+
+.es-shop-pp .es-shop-pp-usd {
+  margin: 16px 0 0;
+  color: var(--app-mut);
+  font-size: 13px;
+  text-align: center;
 }
 
 .es-shop-pp .es-shop-pp-compat {

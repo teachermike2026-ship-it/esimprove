@@ -1,0 +1,156 @@
+/* Android app Store header: the globe (store-globe.tsx). Downloaded only with it. */
+.es-globe {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: 200px;
+  height: 190px;
+  transform: scale(var(--globe, 1.05));
+  transform-origin: 100% 100%;
+  pointer-events: none;
+  animation: es-globe-in 0.5s ease-out;
+}
+
+/* Arabic: the picture sits on the left, so it is mirrored. */
+[dir="rtl"] .es-globe {
+  transform: scale(calc(-1 * var(--globe, 1.05)), var(--globe, 1.05));
+  transform-origin: 0 100%;
+  translate: calc(200px * var(--globe, 1.05));
+}
+
+@media (min-width: 385px) {
+  .es-globe {
+    --globe: 1.18;
+  }
+}
+
+@media (min-width: 420px) {
+  .es-globe {
+    --globe: 1.25;
+  }
+}
+
+.es-globe > * {
+  position: absolute;
+}
+
+.es-globe-scene {
+  inset: 0;
+}
+
+.es-globe-cloud {
+  fill: #dfe9fb;
+  animation: es-globe-drift 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+[data-theme="dark"] .es-globe-cloud {
+  fill: #33415f;
+}
+
+.es-globe-cloud-1 {
+  top: 4px;
+  left: 78px;
+}
+
+.es-globe-cloud-2 {
+  top: 8px;
+  left: 158px;
+  animation-duration: 12s;
+  animation-direction: alternate-reverse;
+}
+
+.es-globe-cloud-3 {
+  top: 54px;
+  left: 172px;
+  width: 21px;
+  height: 15px;
+}
+
+.es-globe-plane {
+  top: 0;
+  left: 0;
+  offset-path: path("M66 78C84 74 96 56 108 30");
+  offset-distance: 55%;
+  animation: es-globe-fly 6s linear infinite;
+}
+
+.es-globe-ball {
+  top: 90px;
+  left: 42px;
+  width: 176px;
+  height: 176px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #9fd6ff, #3f86ff 50%, #1636b8);
+}
+
+.es-globe-ball > * {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+.es-globe-land {
+  max-width: none;
+  animation: es-globe-turn 48s linear infinite;
+  will-change: transform;
+}
+
+/* Light on one side, shadow on the other. */
+.es-globe-ball > i {
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(191, 227, 255, 0.7);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 32% 12% at 32% 17%, rgba(255, 255, 255, 0.34), transparent),
+    radial-gradient(circle at 34% 26%, transparent 45%, rgba(10, 31, 128, 0.45));
+}
+
+.es-globe[data-rest] *,
+html[data-app-overlay] .es-globe * {
+  animation-play-state: paused;
+}
+
+@keyframes es-globe-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes es-globe-turn {
+  to {
+    transform: translateX(-176px);
+  }
+}
+
+@keyframes es-globe-drift {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes es-globe-fly {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  10%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .es-globe,
+  .es-globe * {
+    animation: none !important;
+  }
+}

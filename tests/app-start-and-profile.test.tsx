@@ -2,7 +2,6 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { currencyLabel } from "@/components/app-play-currency";
 import { APP_SHOP_MAX_AGE_MS, APP_SHOP_STORE_KEY, appShopEarlyLoadScript } from "@/lib/app-shop-data";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { locales } from "@/lib/i18n/config";
@@ -88,12 +87,8 @@ describe("Profile", () => {
     for (const locale of locales) expect(Object.keys(dictionaries[locale])).not.toContain("appStore.replay");
   });
 
-  it("shows Google Play's currency, not dollars, when Google Play sells", () => {
-    expect(menu).toContain("<AppPlayCurrency");
-    expect(currencyLabel("MAD", "en")).toBe("Moroccan Dirham (MAD)");
-    expect(currencyLabel("??", "en")).toBe("??");
-    const texts = locales.map((locale) => (dictionaries[locale] as Record<string, string>)["appAccount.currencyPlay"]);
-    expect(new Set(texts).size).toBe(locales.length);
+  it("shows dollars, like the Store", () => {
+    expect(menu).toContain('<span dir="ltr">USD ($)</span>');
   });
 });
 

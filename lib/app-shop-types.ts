@@ -22,6 +22,8 @@ export interface AppShopPlan {
   popular: boolean;
   /** Google Play product, in play_billing mode only. */
   productId?: string;
+  /** Its Google Play price in US cents (lib/play-billing/usd-prices.ts). */
+  playUsd?: number;
   /** Website price, only in modes where the app sells through the website's checkout. */
   priceMinor?: number;
   currency?: string;

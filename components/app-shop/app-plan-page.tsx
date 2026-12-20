@@ -365,6 +365,7 @@ export function AppPlanPage({
             </div>
           ))}
         </div>
+        {plan?.playUsd !== undefined ? <p className="es-shop-pp-usd es-shop-pp-in">{t("appStore.usdNote")}</p> : null}
         <p className="es-shop-pp-compat es-shop-pp-in">
           <Link href={href("/compatibility")} prefetch={false}>
             {t("appSimple.compatible")}

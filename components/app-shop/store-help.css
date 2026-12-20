@@ -1,0 +1,330 @@
+/* Android app Store: the help sheets (store-help.tsx). Downloaded only with them. */
+.es-help {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  /* Not "hidden": the browser would scroll to the close button while the sheet still rises. */
+  overflow: clip;
+  border: 0;
+  background: none;
+  color: var(--app-ink);
+}
+
+.es-help::backdrop {
+  background: rgba(8, 14, 35, 0.5);
+  animation: es-help-fade 0.28s;
+  transition: opacity 0.28s;
+}
+
+.es-help-panel {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88%;
+  margin-inline: auto;
+  padding: 0 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 28px 28px 0 0;
+  outline: 0;
+  background: var(--app-card);
+  animation: es-help-rise 0.32s var(--app-ease);
+  transition: transform 0.28s var(--app-ease);
+}
+
+.es-help[data-leaving] .es-help-panel {
+  transform: translateY(105%);
+}
+
+.es-help[data-leaving]::backdrop {
+  opacity: 0;
+}
+
+.es-help-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 -18px;
+  padding: 24px 18px 8px;
+  background: var(--app-card);
+  touch-action: none;
+}
+
+.es-help-head::before {
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 22px);
+  width: 44px;
+  height: 5px;
+  border-radius: 9px;
+  background: var(--app-line);
+  content: "";
+}
+
+.es-help-head h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.es-help button {
+  min-height: 48px;
+  border: 1px solid var(--app-line);
+  border-radius: 16px;
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.es-help .es-help-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+.es-help-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.es-help-tip {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 8px 0 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--app-gl);
+  font-size: 14.5px;
+}
+
+.es-help-tip svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--app-gd);
+}
+
+.es-help-small {
+  margin: 10px 2px 0;
+  color: var(--app-mut);
+  font-size: 13.5px;
+}
+
+.es-help-brands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+
+.es-help-brands button[aria-pressed="true"],
+.es-help .es-help-main {
+  border-color: var(--app-g);
+  background: var(--app-g);
+  color: #fff;
+}
+
+.es-help-models {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-help-models li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--app-line);
+  font-size: 15px;
+}
+
+.es-help-models b {
+  flex: none;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 13px;
+}
+
+.es-help-models [data-support="yes"] {
+  background: #dcf7e8;
+  color: #0b6136;
+}
+
+.es-help-models [data-support="no"] {
+  background: #ffe3e0;
+  color: #a51f14;
+}
+
+.es-help-models [data-support="check"] {
+  background: #fff1cc;
+  color: #764d00;
+}
+
+.es-help-steps {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-help-steps li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--app-line);
+  border-radius: 20px;
+  color: var(--app-mut);
+  font-size: 14px;
+  transition: border-color 0.3s;
+}
+
+.es-help-steps li[aria-current] {
+  border-color: var(--app-g);
+  background: var(--app-gl);
+}
+
+.es-help-steps b {
+  display: block;
+  color: var(--app-ink);
+  font-size: 16px;
+}
+
+.es-help-steps svg {
+  flex: none;
+  width: 68px;
+  height: 68px;
+}
+
+.es-help-steps circle {
+  fill: var(--app-gl);
+}
+
+.es-help-steps li[aria-current] circle {
+  fill: var(--app-card);
+}
+
+.es-help-paper {
+  fill: var(--app-card);
+  stroke: #9fb3e8;
+}
+
+.es-help-steps li[aria-current] .es-help-pop {
+  animation: es-help-pop 2s ease-in-out infinite;
+  transform-origin: 36px 37px;
+}
+
+.es-help-steps li[aria-current] .es-help-scan {
+  animation: es-help-scan 1.8s ease-in-out infinite alternate;
+}
+
+.es-help-steps li[aria-current] .es-help-signal rect {
+  animation: es-help-signal 1.6s ease-in-out infinite;
+}
+
+.es-help-steps li[aria-current] .es-help-signal rect:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.es-help-steps li[aria-current] .es-help-signal rect:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.es-help-steps li[aria-current] .es-help-signal rect:nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+.es-help-bar {
+  height: 6px;
+  margin: 16px 0 12px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--app-line);
+}
+
+.es-help-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--app-g);
+  transform-origin: 0 50%;
+  transition: transform 0.4s;
+}
+
+[dir="rtl"] .es-help-bar i {
+  transform-origin: 100% 50%;
+}
+
+.es-help-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.es-help-nav button:disabled {
+  opacity: 0.45;
+}
+
+@keyframes es-help-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes es-help-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes es-help-pop {
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes es-help-scan {
+  to {
+    transform: translateY(26px);
+  }
+}
+
+@keyframes es-help-signal {
+  0%,
+  20% {
+    opacity: 0.25;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .es-help *,
+  .es-help::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

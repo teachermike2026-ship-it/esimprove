@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CookieSettingsButton } from "@/components/analytics-tracker";
 import { AppCount } from "@/components/app-count";
-import { AppPlayCurrency } from "@/components/app-play-currency";
 import { PlanAlertSwitches } from "@/components/app-account-forms";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { appStats } from "@/lib/app-my-esims";
@@ -158,12 +157,7 @@ export async function AppAccountMenu({ user }: { user: SessionUser | null }) {
         </div>
         <div className="es-app-menu-row">
           <span>{t("appAccount.currency")}</span>
-          {/* Google Play shows and charges its own local currency, not the website's dollars. */}
-          {androidPurchaseMode() === "play_billing" ? (
-            <AppPlayCurrency unknown={t("appAccount.currencyPlay")} locale={locale} />
-          ) : (
-            <span dir="ltr">USD ($)</span>
-          )}
+          <span dir="ltr">USD ($)</span>
         </div>
         <div className="es-app-menu-row">
           <span>{t("appTabs.theme")}</span>

@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import type { Box } from "@/components/app-shop/app-plan-page";
 import { DestinationFlags } from "@/components/app-shop/store-parts";
 import { useI18n } from "@/components/i18n-provider";
-import { plansPhrase, searchShop, type PlayPrices } from "@/lib/app-shop-view";
+import { ltr, plansPhrase, searchShop, type PlayPrices } from "@/lib/app-shop-view";
 import type { AppShopDestination } from "@/lib/app-shop-types";
 import { boxOf, fromPrice, reducedMotion, setAppOverlay } from "@/lib/app-store-view";
 
@@ -202,7 +202,7 @@ export function AppSearchPanel({
                 </span>
                 <span className="es-shop-search-text">
                   <b>{destination.name}</b>
-                  {price ? t("appStore.fromPrice", { price: price.format(price.value) }) : plansPhrase(t, destination.planCount)}
+                  {price ? t("appStore.fromPrice", { price: ltr(price.format(price.value)) }) : plansPhrase(t, destination.planCount)}
                 </span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M9 5l7 7-7 7" />
