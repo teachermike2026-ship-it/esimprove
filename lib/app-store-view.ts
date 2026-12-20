@@ -33,7 +33,12 @@ export interface CountingPrice {
   format: (value: number) => string;
 }
 
+function dollars(cents: number, locale: Locale): CountingPrice {
+  return { value: cents / 100, format: (amount) => formatMoney(Math.max(0, Math.round(amount * 100)), "USD", localeIntl(locale)) };
+}
+
 export function planPrice(plan: AppShopPlan, prices: PlayPrices, locale: Locale): CountingPrice | null {
+  if (plan.playUsd !== undefined) return dollars(plan.playUsd, locale);
   if (plan.productId) {
     const price = prices.get(plan.productId);
     const value = price ? Number(price.value) : Number.NaN;
@@ -49,6 +54,8 @@ export function planPrice(plan: AppShopPlan, prices: PlayPrices, locale: Locale)
 
 /** The lowest price on a destination, for "from $x". */
 export function fromPrice(destination: AppShopDestination, prices: PlayPrices, locale: Locale): CountingPrice | null {
+  const usd = destination.plans.flatMap((plan) => plan.playUsd ?? []);
+  if (usd.length > 0) return dollars(Math.min(...usd), locale);
   const google = cheapestPlayPrice(destination.plans.flatMap((plan) => (plan.productId && prices.get(plan.productId)) || []));
   if (google) {
     const value = Number(google.value);

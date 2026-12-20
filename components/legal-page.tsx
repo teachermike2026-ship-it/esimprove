@@ -14,7 +14,7 @@ import {
   type LegalContext,
   type LegalDocKey,
 } from "@/lib/legal-content";
-import { APP_PAYMENTS_PAGE_NOTE, appLegalVariants, appProfileVariants } from "@/lib/legal-content/app-variants";
+import { APP_PAYMENTS_PAGE_NOTE, appCookieConsentVariants, appLegalVariants, appProfileVariants } from "@/lib/legal-content/app-variants";
 import {
   LEGAL_CONTACT_EMAIL,
   LEGAL_DOCUMENT_VERSION,
@@ -105,6 +105,7 @@ export async function LegalPage({ docKey, children }: { docKey: LegalDocKey; chi
           href={href}
           contentsLabel={t("legal.contents")}
           appVariants={appLegalVariants(docKey, locale)}
+          moreAppVariants={docKey === "cookies" ? appCookieConsentVariants(locale) : undefined}
         />
       )}
       {children}

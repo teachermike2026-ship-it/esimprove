@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Box } from "@/components/app-shop/app-plan-page";
 import { AppLogoMark, AppWordmark, BuyButton, CardArt, DestinationFlags, HeartButton } from "@/components/app-shop/store-parts";
+import type { HelpSheet } from "@/components/app-shop/store-help";
 import { isAndroidAppSession } from "@/components/android-app-context";
 import { useI18n } from "@/components/i18n-provider";
 import { APP_CHECK_EVENT } from "@/lib/android-app";
 import { useLikes } from "@/lib/app-likes";
+import { loadShop, rememberedShop, storedShop } from "@/lib/app-shop-data";
 import { appDaysPhrase } from "@/lib/app-plan-line";
-import { planDataText, plansPhrase, type PlayPrices } from "@/lib/app-shop-view";
+import { ltr, planDataText, plansPhrase, type PlayPrices } from "@/lib/app-shop-view";
 import { APP_SHOP_SCOPES, type AppShopDestination, type AppShopScope } from "@/lib/app-shop-types";
+import { DATA_STEPS, DAY_STEPS, filterShop, isFiltered, NO_FILTER, type StoreFilter } from "@/lib/app-store-filter";
 import { boxOf, countUp, fromPrice, reducedMotion, startPlan, type CountingPrice } from "@/lib/app-store-view";
 import { fetchPlayPrices, playPricesAvailable } from "@/lib/play-billing/client-prices";
 
@@ -19,11 +22,38 @@ import { fetchPlayPrices, playPricesAvailable } from "@/lib/play-billing/client-
 const AppPlanPage = dynamic(() => import("@/components/app-shop/app-plan-page").then((m) => m.AppPlanPage), { ssr: false });
 const AppSearchPanel = dynamic(() => import("@/components/app-shop/app-search-panel").then((m) => m.AppSearchPanel), { ssr: false });
 const AppIntro = dynamic(() => import("@/components/app-shop/app-intro").then((m) => m.AppIntro), { ssr: false });
+const loadHelp = () => import("@/components/app-shop/store-help").then((m) => m.StoreHelp);
+const StoreHelp = dynamic(loadHelp, { ssr: false });
+const StoreGlobe = dynamic(() => import("@/components/app-shop/store-globe").then((m) => m.StoreGlobe), { ssr: false });
 
 /** Destinations whose Google Play prices are asked for together (up to 4 plans each, 20 products per request). */
 const PRICE_CHUNK = 5;
 /** Big swipeable cards at the top of the Store; every destination is in the list below. */
 const CARDS = 8;
+/** Rows drawn at once; the rest of the list follows while the phone is idle, ahead of the scrolling. */
+const FIRST_ROWS = 12;
+const MORE_ROWS = 30;
+/**
+ * Rows are kept in groups, and a group off the screen is not drawn. One group
+ * at a time costs the phone far less while scrolling than one row at a time.
+ */
+const ROW_GROUP = 10;
+
+function inGroups<T>(items: T[]): T[][] {
+  const groups: T[][] = [];
+  for (let index = 0; index < items.length; index += ROW_GROUP) groups.push(items.slice(index, index + ROW_GROUP));
+  return groups;
+}
+
+/** Runs when the phone has nothing else to do. Returns the cancel. */
+function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(run, { timeout: 400 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(run, 60);
+  return () => window.clearTimeout(id);
+}
 
 /** A price that counts up from zero the first time it is known, like the demo. */
 function CountedPrice({ price, label }: { price: CountingPrice | null; label?: (text: string) => string }) {
@@ -41,7 +71,7 @@ function CountedPrice({ price, label }: { price: CountingPrice | null; label?: (
   }, [price, label]);
   if (!price) return null;
   return (
-    <b ref={ref} className="es-shop-price" dir="ltr">
+    <b ref={ref} className="es-shop-price" dir={label ? undefined : "ltr"}>
       {label ? label(price.format(price.value)) : price.format(price.value)}
     </b>
   );
@@ -69,7 +99,7 @@ const StoreCard = memo(function StoreCard({
   const { t } = useI18n();
   const tag = destination.speed || plansPhrase(t, destination.planCount);
   const networks = networksText(destination);
-  const fromLabel = useCallback((text: string) => t("appStore.fromPrice", { price: text }), [t]);
+  const fromLabel = useCallback((text: string) => t("appStore.fromPrice", { price: ltr(text) }), [t]);
   return (
     <div className="es-shop-card" data-slug={destination.slug}>
       <button
@@ -153,6 +183,77 @@ const StoreRow = memo(function StoreRow({ destination, liked, prices, onOpen }: 
   );
 }, sameRow);
 
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={d} />
+    </svg>
+  );
+}
+const BARS = "M4.5 20v-4M9.5 20v-8M14.5 20v-12M19.5 20V4";
+const CALENDAR = "M4 8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM4 10h16M8 3v4M16 3v4";
+const BOLT = "M13.5 2 5 13.5h6L9.5 22 19 10h-6.5z";
+const CHEVRON = "M9 6l6 6-6 6";
+
+function HelpCard({ icon, title, hint, onOpen }: { icon: HelpSheet; title: string; hint: string; onOpen: () => void }) {
+  return (
+    <button type="button" className="es-shop-help-card" aria-haspopup="dialog" onClick={onOpen}>
+      {icon === "phone" ? (
+        <svg className="es-shop-help-icon" viewBox="0 0 52 52" aria-hidden="true">
+          <rect x="11" y="5" width="24" height="40" rx="5" fill="none" stroke="var(--app-g)" strokeWidth="3" />
+          <path d="M19 9.5h8" stroke="var(--app-g)" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="36" cy="36" r="10" fill="#2dbb5f" stroke="var(--app-card)" strokeWidth="2.5" />
+          <path d="m31.5 36.2 3.2 3.2 5.8-6" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        <svg className="es-shop-help-icon" viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="24" fill="var(--app-g)" />
+          <path d="M21 17v18l14-9z" fill="#fff" />
+        </svg>
+      )}
+      <span className="es-shop-help-text">
+        <b>{title}</b>
+        <small>{hint}</small>
+      </span>
+      <span className="es-shop-help-go" aria-hidden="true">
+        <Glyph d={CHEVRON} />
+      </span>
+    </button>
+  );
+}
+
+/** A filter chip that opens the phone's own list of choices. */
+function PickChip({
+  icon,
+  any,
+  value,
+  steps,
+  label,
+  onPick,
+}: {
+  icon: string;
+  any: string;
+  value: number;
+  steps: readonly number[];
+  label: (step: number) => string;
+  onPick: (value: number) => void;
+}) {
+  return (
+    <span className="es-shop-chip es-shop-filter" data-on={value > 0 ? "" : undefined}>
+      <Glyph d={icon} />
+      <span aria-hidden="true">{value > 0 ? label(value) : any}</span>
+      <select aria-label={any} value={value} onChange={(event) => onPick(Number(event.target.value))}>
+        <option value={0}>{any}</option>
+        {steps.map((step) => (
+          <option key={step} value={step}>
+            {label(step)}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
 type Load = { state: "loading" } | { state: "error" } | { state: "ready"; destinations: AppShopDestination[] };
 type Open = { destination: AppShopDestination; from: Box; fromCard: boolean };
 
@@ -165,7 +266,11 @@ type Open = { destination: AppShopDestination; from: Box; fromCard: boolean };
  */
 export function AppShop() {
   const { t, href, locale } = useI18n();
-  const [load, setLoad] = useState<Load>({ state: "loading" });
+  // Back from another tab: the list is still in memory and shows at once.
+  const [load, setLoad] = useState<Load>(() => {
+    const destinations = rememberedShop(locale);
+    return destinations ? { state: "ready", destinations } : { state: "loading" };
+  });
   const [attempt, setAttempt] = useState(0);
   const [scope, setScope] = useState<AppShopScope>("countries");
   const [prices, setPrices] = useState<PlayPrices>(() => new Map());
@@ -173,6 +278,11 @@ export function AppShop() {
   const [search, setSearch] = useState<Box | null>(null);
   const [intro, setIntro] = useState(false);
   const [slide, setSlide] = useState(0);
+  const [filter, setFilter] = useState<StoreFilter>(NO_FILTER);
+  const [help, setHelp] = useState<HelpSheet | null>(null);
+  const closeHelp = useCallback(() => setHelp(null), []);
+  const [extras, setExtras] = useState(false);
+  const [rows, setRows] = useState(FIRST_ROWS);
   const likes = useLikes();
   const liked = useMemo(() => new Set(likes), [likes]);
   const root = useRef<HTMLElement>(null);
@@ -185,20 +295,22 @@ export function AppShop() {
     const start = () => {
       if (started || !isAndroidAppSession()) return;
       started = true;
-      // The opening plays only when asked for (Profile, "Play opening animation"):
+      // The opening plays only when asked for (`?intro=1`):
       // at app start the Android splash already shows the logo, and playing it
       // again over the Store looked like a second load and hid the cookie bar.
       if (new URLSearchParams(window.location.search).get("intro") === "1") setIntro(true);
-      void (async () => {
-        try {
-          const response = await fetch(`/api/app-shop?lang=${locale}`, { credentials: "omit" });
-          if (!response.ok) throw new Error("unavailable");
-          const data = (await response.json()) as { destinations: AppShopDestination[] };
-          if (!cancelled) setLoad({ state: "ready", destinations: data.destinations });
-        } catch {
-          if (!cancelled) setLoad({ state: "error" });
-        }
-      })();
+      const show = (destinations: AppShopDestination[]) =>
+        setLoad((now) => (now.state === "ready" && now.destinations === destinations ? now : { state: "ready", destinations }));
+      const before = storedShop(locale);
+      if (before) show(before);
+      void loadShop(locale).then(
+        (destinations) => {
+          if (!cancelled) show(destinations);
+        },
+        () => {
+          if (!cancelled && !before) setLoad({ state: "error" });
+        },
+      );
     };
     start();
     // The app can also be recognised a moment later (Google Play checkout check).
@@ -210,10 +322,33 @@ export function AppShop() {
   }, [locale, attempt]);
 
   const all = useMemo(() => (load.state === "ready" ? load.destinations : []), [load]);
-  const shown = useMemo(() => all.filter((destination) => destination.scope === scope), [all, scope]);
+  const fitting = useMemo(() => filterShop(all, filter), [all, filter]);
+  const shown = useMemo(() => fitting.filter((destination) => destination.scope === scope), [fitting, scope]);
   const cards = useMemo(() => shown.slice(0, CARDS), [shown]);
 
-  // Google Play's prices, a few destinations at a time from the top of the list.
+  // The long list is drawn in steps, so opening the Store never freezes the screen.
+  useEffect(() => {
+    if (rows >= shown.length) return;
+    return whenIdle(() => startTransition(() => setRows((count) => count + MORE_ROWS)));
+  }, [rows, shown]);
+
+  // The picture comes after the plans, when the phone is idle, so it never makes them wait. Then the help sheets.
+  const settled = load.state !== "loading";
+  useEffect(() => {
+    if (!settled || !isAndroidAppSession()) return;
+    return whenIdle(() => {
+      setExtras(true);
+      void loadHelp().catch(() => undefined);
+    });
+  }, [settled]);
+
+  const choose = (change: Partial<StoreFilter>) => {
+    setFilter((now) => ({ ...now, ...change }));
+    setSlide(0);
+    setRows(FIRST_ROWS);
+  };
+
+  // Google Play's prices for plans that came without a dollar price, a few destinations at a time from the top of the list.
   useEffect(() => {
     if (shown.length === 0 || !playPricesAvailable()) return;
     let cancelled = false;
@@ -221,7 +356,8 @@ export function AppShop() {
       for (let index = 0; index < shown.length; index += PRICE_CHUNK) {
         const ids = shown
           .slice(index, index + PRICE_CHUNK)
-          .flatMap((destination) => destination.plans.flatMap((plan) => plan.productId ?? []));
+          .flatMap((destination) => destination.plans.flatMap((plan) => (plan.playUsd === undefined && plan.productId) || []));
+        if (ids.length === 0) continue;
         try {
           const found = await fetchPlayPrices(ids);
           if (cancelled) return;
@@ -241,6 +377,7 @@ export function AppShop() {
   useEffect(() => {
     const track = carousel.current;
     if (!track) return;
+    const still = reducedMotion();
     let frame = 0;
     const tilt = () => {
       frame = 0;
@@ -248,10 +385,12 @@ export function AppShop() {
       const centre = middle.left + middle.width / 2;
       let nearest = 0;
       let best = Infinity;
-      const still = reducedMotion();
-      track.querySelectorAll<HTMLElement>(".es-shop-card").forEach((card, index) => {
-        const box = card.getBoundingClientRect();
-        const offset = (box.left + box.width / 2 - centre) / box.width;
+      // Read every position first, then write: mixing them makes the phone lay out the page 8 times a frame.
+      const deck = [...track.querySelectorAll<HTMLElement>(".es-shop-card")];
+      const boxes = deck.map((card) => ({ left: card.offsetLeft - track.scrollLeft, width: card.offsetWidth }));
+      deck.forEach((card, index) => {
+        const box = boxes[index]!;
+        const offset = (middle.left + box.left + box.width / 2 - centre) / box.width;
         if (Math.abs(offset) < best) {
           best = Math.abs(offset);
           nearest = index;
@@ -330,28 +469,64 @@ export function AppShop() {
         </Link>
       </div>
 
-      <button
-        ref={pill}
-        type="button"
-        className="es-shop-pill"
-        aria-haspopup="dialog"
-        disabled={load.state !== "ready"}
-        onClick={(event) => setSearch(boxOf(event.currentTarget))}
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" />
-        </svg>
-        <span className="es-shop-pill-text">
-          <b>{t("appSimple.searchTitle")}</b>
-          <small>{t("appStore.searchHint")}</small>
-        </span>
-        <span className="es-shop-go" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12h14M13 6l6 6-6 6" />
+      <div className="es-shop-hero">
+        <div className="es-shop-hero-top">
+          <h2>{t("appStore.heroTitle")}</h2>
+          <p>{t("appStore.heroHint")}</p>
+          {extras ? <StoreGlobe /> : null}
+        </div>
+        <button
+          ref={pill}
+          type="button"
+          className="es-shop-pill"
+          aria-haspopup="dialog"
+          disabled={load.state !== "ready"}
+          onClick={(event) => setSearch(boxOf(event.currentTarget))}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
           </svg>
-        </span>
-      </button>
+          <span className="es-shop-pill-text">
+            <b>{t("appSimple.searchTitle")}</b>
+          </span>
+          <span className="es-shop-go" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div className="es-shop-chips es-shop-filters">
+        <PickChip
+          icon={BARS}
+          any={t("appStore.anyData")}
+          value={filter.gigabytes}
+          steps={DATA_STEPS}
+          label={(step) => t("appStore.orMore", { value: ltr(`${step} GB`) })}
+          onPick={(gigabytes) => choose({ gigabytes })}
+        />
+        <PickChip
+          icon={CALENDAR}
+          any={t("appStore.anyDays")}
+          value={filter.days}
+          steps={DAY_STEPS}
+          label={(step) => t("appStore.orMore", { value: appDaysPhrase(t, step) })}
+          onPick={(days) => choose({ days })}
+        />
+        <button
+          type="button"
+          role="switch"
+          className="es-shop-chip es-shop-filter"
+          data-on={filter.fiveG ? "" : undefined}
+          aria-checked={filter.fiveG}
+          onClick={() => choose({ fiveG: !filter.fiveG })}
+        >
+          <Glyph d={BOLT} />
+          {t("appStore.fiveG")}
+        </button>
+      </div>
 
       <div className="es-shop-chips" role="group" aria-label={t("appShop.scopeLabel")}>
         {APP_SHOP_SCOPES.map((id) => (
@@ -363,6 +538,7 @@ export function AppShop() {
             onClick={() => {
               setScope(id);
               setSlide(0);
+              setRows(FIRST_ROWS);
             }}
           >
             {t(`appShop.${id}`)}
@@ -394,9 +570,18 @@ export function AppShop() {
         </div>
       ) : null}
 
+      {load.state === "ready" && shown.length === 0 && isFiltered(filter) ? (
+        <div className="es-shop-note" role="status">
+          <p>{t("appStore.noMatch")}</p>
+          <button type="button" className="es-shop-retry" onClick={() => choose(NO_FILTER)}>
+            {t("appStore.clearFilter")}
+          </button>
+        </div>
+      ) : null}
+
       {cards.length > 0 ? (
         <>
-          <div ref={carousel} className="es-shop-cards" key={scope}>
+          <div ref={carousel} className="es-shop-cards" key={`${scope}-${filter.gigabytes}-${filter.days}-${filter.fiveG}`}>
             {cards.map((destination, index) => (
               <StoreCard
                 key={destination.slug}
@@ -421,25 +606,42 @@ export function AppShop() {
               ))}
             </div>
           ) : null}
-          <h2 className="es-shop-heading es-shop-rise">{t("appStore.allPlans")}</h2>
-          <ul className="es-shop-rows es-shop-rise">
-            {shown.map((destination) => (
-              <StoreRow
-                key={destination.slug}
-                destination={destination}
-                liked={liked.has(destination.slug)}
-                prices={prices}
-                onOpen={openPlan}
-              />
-            ))}
-          </ul>
         </>
       ) : null}
 
+      {settled ? (
+        <div className="es-shop-help">
+          <HelpCard icon="phone" title={t("appStore.phoneTitle")} hint={t("appStore.phoneHint")} onOpen={() => setHelp("phone")} />
+          <HelpCard icon="how" title={t("appStore.howTitle")} hint={t("appStore.howHint")} onOpen={() => setHelp("how")} />
+        </div>
+      ) : null}
+
+      {cards.length > 0 ? (
+        <>
+          <h2 className="es-shop-heading es-shop-rise">{t("appStore.allPlans")}</h2>
+          <div className="es-shop-rise">
+            {inGroups(shown.slice(0, rows)).map((group) => (
+              <ul key={group[0].slug} className="es-shop-rows">
+                {group.map((destination) => (
+                  <StoreRow
+                    key={destination.slug}
+                    destination={destination}
+                    liked={liked.has(destination.slug)}
+                    prices={prices}
+                    onOpen={openPlan}
+                  />
+                ))}
+              </ul>
+            ))}
+          </div>
+        </>
+      ) : null}
+
+      {help ? <StoreHelp sheet={help} onClosed={closeHelp} /> : null}
       {intro ? <AppIntro store={() => root.current} onDone={() => setIntro(false)} /> : null}
       {search ? (
         <AppSearchPanel
-          destinations={all}
+          destinations={fitting}
           prices={prices}
           from={search}
           findPill={() => pill.current}

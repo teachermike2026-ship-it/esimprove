@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { flushSync } from "react-dom";
 import { DestinationFlags, HeartButton, HeartShape } from "@/components/app-shop/store-parts";
 import { isAndroidAppSession } from "@/components/android-app-context";
 import { CountryFlag } from "@/components/country-flag";
@@ -11,7 +12,9 @@ import { useLikes } from "@/lib/app-likes";
 import { appDaysPhrase } from "@/lib/app-plan-line";
 import { planDataText, plansPhrase } from "@/lib/app-shop-view";
 import type { AppShopDestination } from "@/lib/app-shop-types";
-import { startPlan } from "@/lib/app-store-view";
+import { loadShop, storedShop } from "@/lib/app-shop-data";
+import { appStoreUrl } from "@/lib/app-store-link";
+import { reducedMotion, startPlan } from "@/lib/app-store-view";
 
 /** One eSIM as the server sends it to the screen (dates as ISO text). */
 export interface AppEsimView {
@@ -76,6 +79,7 @@ export function AppMyEsims({ signedIn, esims }: { signedIn: boolean; esims: AppE
   const likes = useLikes();
   const [tab, setTab] = useState<0 | 1>(0);
   const [all, setAll] = useState<AppShopDestination[] | null>(null);
+  const list = useRef<HTMLUListElement>(null);
   const [leaving, setLeaving] = useState<{ slug: string; at: number } | null>(null);
 
   useEffect(() => {
@@ -92,13 +96,14 @@ export function AppMyEsims({ signedIn, esims }: { signedIn: boolean; esims: AppE
     const start = () => {
       if (started || !isAndroidAppSession()) return;
       started = true;
-      void fetch(`/api/app-shop?lang=${locale}`, { credentials: "omit" })
-        .then((response) => (response.ok ? response.json() : Promise.reject(new Error("unavailable"))))
-        .then((data: { destinations: AppShopDestination[] }) => {
-          if (!cancelled) setAll(data.destinations);
+      const before = storedShop(locale);
+      if (before) setAll(before);
+      void loadShop(locale)
+        .then((destinations) => {
+          if (!cancelled) setAll(destinations);
         })
         .catch(() => {
-          if (!cancelled) setAll([]);
+          if (!cancelled && !before) setAll([]);
         });
     };
     start();
@@ -116,7 +121,16 @@ export function AppMyEsims({ signedIn, esims }: { signedIn: boolean; esims: AppE
   }, [likes, leaving]);
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(() => setLeaving(null), 460);
+    const timer = window.setTimeout(() => {
+      const row = list.current?.children[leaving.at];
+      const gap = row instanceof HTMLElement ? row.offsetHeight + 10 : 0;
+      flushSync(() => setLeaving(null));
+      // The rows below glide up into the free place (a movement only, no new layout per frame).
+      if (gap === 0 || reducedMotion()) return;
+      for (const below of [...(list.current?.children ?? [])].slice(leaving.at)) {
+        below.animate([{ transform: `translateY(${gap}px)` }, { transform: "none" }], { duration: 280, easing: "cubic-bezier(.2,.9,.25,1)" });
+      }
+    }, 260);
     return () => window.clearTimeout(timer);
   }, [leaving]);
   const liked = useMemo(() => {
@@ -153,7 +167,7 @@ export function AppMyEsims({ signedIn, esims }: { signedIn: boolean; esims: AppE
             <div className="es-app-esim es-app-empty es-app-rise" style={{ "--d": 2 } as CSSProperties}>
               <b>{t("appStore.noEsims")}</b>
               <p>{t("appStore.noEsimsHint")}</p>
-              <Link className="es-app-small-button" href={href("/")} prefetch={false}>
+              <Link className="es-app-small-button" href={appStoreUrl(href("/"))} prefetch={false}>
                 {t("appStore.browse")}
               </Link>
             </div>
@@ -161,7 +175,7 @@ export function AppMyEsims({ signedIn, esims }: { signedIn: boolean; esims: AppE
             esims.map((esim, index) => (
               <article key={esim.id} className="es-app-esim es-app-rise" style={{ "--d": index + 2 } as CSSProperties}>
                 <div className="es-app-esim-head">
-                  <span className="es-app-flag">{esim.countryCode ? <CountryFlag code={esim.countryCode} /> : null}</span>
+                  <span className="es-app-flag">{esim.countryCode ? <CountryFlag code={esim.countryCode} small /> : null}</span>
                   <div>
                     <b>{esim.planName}</b>
                     <small dir="auto">{esim.data}</small>
@@ -195,12 +209,12 @@ export function AppMyEsims({ signedIn, esims }: { signedIn: boolean; esims: AppE
               <HeartShape filled />
               <b>{t("appStore.emptyLiked")}</b>
               <p>{t("appStore.emptyLikedHint")}</p>
-              <Link className="es-app-small-button" href={href("/")} prefetch={false}>
+              <Link className="es-app-small-button" href={appStoreUrl(href("/"))} prefetch={false}>
                 {t("appStore.browse")}
               </Link>
             </div>
           ) : (
-            <ul className="es-app-liked">
+            <ul ref={list} className="es-app-liked">
               {liked.map((destination, index) => {
                 const plan = startPlan(destination);
                 return (
@@ -212,7 +226,7 @@ export function AppMyEsims({ signedIn, esims }: { signedIn: boolean; esims: AppE
                     <span className="es-app-flag">
                       <DestinationFlags destination={destination} />
                     </span>
-                    <Link className="es-app-row-name" href={href(`/?open=${encodeURIComponent(destination.slug)}`)} prefetch={false}>
+                    <Link className="es-app-row-name" href={appStoreUrl(href(`/?open=${encodeURIComponent(destination.slug)}`))} prefetch={false}>
                       <b>{destination.name}</b>
                       <small>
                         {plan ? `${planDataText(t, plan)} · ${appDaysPhrase(t, plan.days)}` : plansPhrase(t, destination.planCount)}

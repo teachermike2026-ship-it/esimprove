@@ -128,3 +128,13 @@ describe("phone header", () => {
     expect(source("components/site-header.tsx")).toContain('<span>{t("nav.signIn")}</span>');
   });
 });
+
+describe("product markup on destination pages", () => {
+  it("gives every listed plan its own picture, description and brand", () => {
+    const page = source("app/destinations/[slug]/page.tsx");
+    const product = page.slice(page.indexOf('"@type": "Product"'), page.indexOf('"@type": "FAQPage"'));
+    expect(product).toContain("image: `${siteUrl}/og/plan/${plan.slug}`");
+    expect(product).toContain('description: t("plan.metaDescription"');
+    expect(product).toContain('brand: { "@type": "Brand", name: "ESIMPROVE" }');
+  });
+});

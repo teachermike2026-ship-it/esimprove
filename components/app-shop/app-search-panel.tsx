@@ -5,12 +5,27 @@ import { createPortal } from "react-dom";
 import type { Box } from "@/components/app-shop/app-plan-page";
 import { DestinationFlags } from "@/components/app-shop/store-parts";
 import { useI18n } from "@/components/i18n-provider";
-import { plansPhrase, searchShop, type PlayPrices } from "@/lib/app-shop-view";
+import { ltr, plansPhrase, searchShop, type PlayPrices } from "@/lib/app-shop-view";
 import type { AppShopDestination } from "@/lib/app-shop-types";
 import { boxOf, fromPrice, reducedMotion, setAppOverlay } from "@/lib/app-store-view";
 
 const EASE = "cubic-bezier(.2,.9,.25,1)";
 const SUGGESTED = 8;
+
+/**
+ * Clip of the open panel that leaves only the search bar's own place visible.
+ * The panel stays where it is and is uncovered, so nothing is laid out again
+ * while it moves.
+ */
+export function panelClip(panel: Box, bar: Box): string {
+  const px = (value: number) => `${Math.max(0, value).toFixed(1)}px`;
+  return (
+    `inset(${px(bar.top - panel.top)} ${px(panel.left + panel.width - bar.left - bar.width)} ` +
+    `${px(panel.top + panel.height - bar.top - bar.height)} ${px(bar.left - panel.left)} round 29px)`
+  );
+}
+/** Fully open, with room around it so the shadow is not cut. */
+const PANEL_OPEN = "inset(-80px -80px -80px -80px round 30px)";
 
 /**
  * Android app only: the search bar opens into this panel (it grows from the
@@ -73,10 +88,10 @@ export function AppSearchPanel({
     }
     const shrink = panel.current.animate(
       [
-        { top: `${now.top}px`, left: `${now.left}px`, width: `${now.width}px`, height: `${now.height}px`, borderRadius: "30px", opacity: 1 },
-        { top: `${end.top}px`, left: `${end.left}px`, width: `${end.width}px`, height: `${end.height}px`, borderRadius: "29px", opacity: quick ? 0 : 1 },
+        { clipPath: PANEL_OPEN, opacity: 1 },
+        { clipPath: panelClip(now, end), opacity: quick ? 0 : 1 },
       ],
-      { duration: quick ? 220 : 460, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" },
+      { duration: quick ? 200 : 320, easing: "cubic-bezier(.5,0,.2,1)", fill: "forwards" },
     );
     shrink.onfinish = finish;
   };
@@ -88,16 +103,16 @@ export function AppSearchPanel({
     const end = target();
     panel.current!.animate(
       [
-        { top: `${from.top}px`, left: `${from.left}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: "29px" },
-        { top: `${end.top}px`, left: `${end.left}px`, width: `${end.width}px`, height: `${end.height}px`, borderRadius: "30px" },
+        { clipPath: panelClip(end, from) },
+        { clipPath: PANEL_OPEN },
       ],
-      { duration: 560, easing: EASE },
+      { duration: 400, easing: EASE },
     );
     scrim.current!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, fill: "backwards" });
     panel.current!.querySelectorAll(".es-shop-search-in").forEach((element, index) =>
       element.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], {
-        duration: 450,
-        delay: 180 + index * 45,
+        duration: 340,
+        delay: 90 + Math.min(index, 8) * 28,
         easing: EASE,
         fill: "backwards",
       }),
@@ -114,7 +129,7 @@ export function AppSearchPanel({
     const focus = window.setTimeout(() => {
       if (window.matchMedia("(hover: hover)").matches) document.getElementById(inputId)?.focus({ preventScroll: true });
       else panel.current?.querySelector<HTMLElement>(".es-shop-search-close")?.focus({ preventScroll: true });
-    }, 500);
+    }, 380);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.clearTimeout(focus);
@@ -187,7 +202,7 @@ export function AppSearchPanel({
                 </span>
                 <span className="es-shop-search-text">
                   <b>{destination.name}</b>
-                  {price ? t("appStore.fromPrice", { price: price.format(price.value) }) : plansPhrase(t, destination.planCount)}
+                  {price ? t("appStore.fromPrice", { price: ltr(price.format(price.value)) }) : plansPhrase(t, destination.planCount)}
                 </span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M9 5l7 7-7 7" />

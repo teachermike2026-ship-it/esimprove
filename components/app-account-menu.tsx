@@ -204,20 +204,11 @@ export async function AppAccountMenu({ user }: { user: SessionUser | null }) {
               <Link href={href("/portal")}>{t("footer.myOrders")}</Link>
             </li>
           ) : (
-            <>
-              <li>
-                <Link href={href("/login")}>{t("appStore.signInOrCreate")}</Link>
-              </li>
-              <li>
-                <Link href={href("/orders")}>{t("appHub.findOrder")}</Link>
-              </li>
-            </>
+            // Signed out, this menu sits under the sign-in form: no second link to it.
+            <li>
+              <Link href={href("/orders")}>{t("appHub.findOrder")}</Link>
+            </li>
           )}
-          <li>
-            <a className="es-app-replay" href={href("/?intro=1")}>
-              {t("appStore.replay")}
-            </a>
-          </li>
         </ul>
       </section>
 

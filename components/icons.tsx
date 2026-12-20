@@ -1,3 +1,8 @@
+"use client";
+
+// The browser draws the icons, so a page carries each icon's name (about 40
+// letters) and not its whole drawing a second time in the page data. The drawing
+// is still in the HTML. Bing reported our list pages as too large.
 import type { ReactNode, SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;

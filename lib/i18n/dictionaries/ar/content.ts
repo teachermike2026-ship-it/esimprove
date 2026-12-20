@@ -1,6 +1,6 @@
 /** Arabic (ar) — static content pages. */
 export const content = {
-  "about.metaTitle": "حول",
+  "about.metaTitle": "من نحن: متجر إلكتروني لشرائح eSIM للسفر",
   "about.metaDescription": "ESIMPROVE متجر إلكتروني لباقات بيانات eSIM مسبقة الدفع للسفر. تعرّف على ما نبيعه، وكيف يتم التسليم والاسترداد، ومن ينشر أدلة السفر لدينا.",
   "about.eyebrow": "حول Esimprove",
   "about.title": "سافر بحرية.",
@@ -30,7 +30,7 @@ export const content = {
   "about.companyBody": "صفحة الاتصال تشرح كيفية التواصل معنا وما يجب تضمينه في رسالتك. سنكون سعداء بمساعدتك في الطلبات، إعداد eSIM، الإرجاع، وطلبات الخصوصية.",
   "about.contactCta": "اذهب إلى Contact",
 
-  "contact.metaTitle": "اتصل",
+  "contact.metaTitle": "اتصل بنا للمساعدة في شريحة eSIM للسفر",
   "contact.metaDescription": "تواصل مع ESIMPROVE للمساعدة في اختيار شريحة eSIM للسفر أو تثبيتها، أو للأسئلة حول طلب أو استرداد أو خصوصية بياناتك، وتعرّف على طرق الوصول إلى الدعم.",
   "contact.eyebrow": "اتصل",
   "contact.title": "هيا نتحدث",
@@ -81,7 +81,7 @@ export const content = {
   "contact.received": "الرسالة المستلمة.",
   "contact.reference": "مرجع: {reference}. احتفظ به لسجلاتك.",
 
-  "guides.metaTitle": "دروس تثبيت eSIM",
+  "guides.metaTitle": "طريقة تثبيت eSIM على iPhone وAndroid",
   "guides.metaDescription": "أدلة eSIM خطوة بخطوة لهواتف iPhone وAndroid: تحقق من توافق هاتفك، وثبّت شريحة eSIM برمز QR أو يدويًا، وتعرّف على حلول المشكلات الشائعة.",
   "guides.eyebrow": "مركز المساعدة",
   "guides.title": "دروس التثبيت",
@@ -244,7 +244,7 @@ export const content = {
   "admin.audit": "سجل التدقيق",
   "admin.help": "مساعدة",
   "admin.languageNote": "المحتوى الإداري عملياً. المتجر العام وبوابة العميل محليان بالكامل.",
-  "regions.metaTitle": "خطط eSIM الإقليمية",
+  "regions.metaTitle": "باقات eSIM الإقليمية: أوروبا وآسيا والمزيد",
   "regions.metaDescription": "تصفح باقات eSIM للسفر حسب المنطقة، من أوروبا وآسيا إلى أفريقيا والأمريكتين. اطّلع على الوجهات في كل منطقة وقارن الأسعار الابتدائية بسهولة.",
   "regions.eyebrow": "خطط إقليمية",
   "regions.title": "منطقة واحدة.",
@@ -259,6 +259,7 @@ export const content = {
   "regions.fromPrice": "من {price}",
   "regions.seePlans": "عرض الخطط",
   "regions.metaRegionTitle": "خطط eSIM لـ {region}",
+  "regions.searchRegionTitle": "باقات eSIM {region}: بيانات مسبقة الدفع",
   "regions.metaRegionDescription": "خطط eSIM لمنطقة {region} — استعرض الوجهات وقارن البيانات والصلاحية والسعر.",
   "regions.searchRegionDescription": "باقات eSIM للسفر في {region}: تصفح الوجهات المشمولة، وقارن حجم البيانات والصلاحية والسعر، واستلم رمز QR عبر الإنترنت خلال دقائق قليلة.",
   "regions.breadcrumbDestinations": "الوجهات",
@@ -287,7 +288,7 @@ export const content = {
   "search.noResultsTitle": "لم يتم العثور على خطط",
   "search.noResultsBody": "جرّب اسم دولة أو منطقة أو كمية بيانات مثل «5 GB».",
   "search.browseAll": "استعرض جميع الخطط",
-  "compatibility.metaTitle": "مدقق التوافق",
+  "compatibility.metaTitle": "هل هاتفي متوافق مع eSIM؟ تحقق الآن",
   "compatibility.metaDescription": "تحقق من أن هاتفك يدعم eSIM قبل شراء باقة سفر. تعرّف على طريقة التحقق على iPhone وAndroid، وتأكد من الدعم لدى الشركة المصنّعة للجهاز.",
   "compatibility.eyebrow": "فحص الجهاز",
   "compatibility.title": "هل يدعم هاتفك eSIM؟",

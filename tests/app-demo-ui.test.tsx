@@ -232,7 +232,7 @@ describe("My eSIMs and Profile", () => {
       '"/about"', '"/about#how-it-works"', '"/compatibility"', '"/legal/faq"',
       '"/contact"', '"/legal/refunds"', '"/legal/esim-service"',
       '"/legal/terms"', '"/legal/privacy"', '"/legal/cookies"', '"/legal/notice"', '"/legal/accessibility"', '"/privacy/request"',
-      "appStore.signInOrCreate", "footer.myOrders", "<CookieSettingsButton", "<AppCount",
+      "footer.myOrders", "<CookieSettingsButton", "<AppCount",
     ]) {
       expect(menu, part).toContain(part);
     }

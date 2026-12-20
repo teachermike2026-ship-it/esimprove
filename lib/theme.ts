@@ -11,6 +11,19 @@
 export const THEME_STORAGE_KEY = "es_theme";
 export const THEME_ATTRIBUTE = "data-theme";
 
+/** The app's page colours (--app-bg in app/android-app-ui.css), for the phone's status bar. */
+export const APP_BAR_COLORS = { light: "#f6f7f6", dark: "#0d1320" } as const;
+/** Marks the app's own theme-color tag; the first one in the page wins. */
+export const APP_BAR_ATTRIBUTE = "data-app-bar";
+
+/**
+ * Android app only, after the theme and app scripts: the status bar gets the
+ * colour of the page. It was always white, so dark mode flashed a white bar.
+ */
+export function appBarBootScript(): string {
+  return `(function(){try{var d=document.documentElement;if(d.getAttribute("data-android-app")!=="1")return;var m=document.createElement("meta");m.name="theme-color";m.setAttribute(${JSON.stringify(APP_BAR_ATTRIBUTE)},"");m.content=d.getAttribute(${JSON.stringify(THEME_ATTRIBUTE)})==="dark"?${JSON.stringify(APP_BAR_COLORS.dark)}:${JSON.stringify(APP_BAR_COLORS.light)};document.head.prepend(m)}catch(e){}})()`;
+}
+
 export type Theme = "light" | "dark";
 
 export function isTheme(value: unknown): value is Theme {

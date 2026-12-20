@@ -17,6 +17,8 @@ html[data-android-app="1"] {
   --app-line: #e1e8f2;
   --app-glass: rgba(255, 255, 255, 0.66);
   --app-glass-edge: rgba(255, 255, 255, 0.7);
+  /* The same glass where things move: no live blur, so a little less see-through. */
+  --app-glass-solid: rgba(255, 255, 255, 0.88);
   --app-pill: #fff;
   --app-shadow: 0 12px 30px -14px rgba(17, 24, 44, 0.35);
   /* The logo's green to blue, for the profile photo and the opening. */
@@ -43,6 +45,7 @@ html[data-theme="dark"][data-android-app="1"] {
   --app-line: #2a3650;
   --app-glass: rgba(21, 29, 45, 0.66);
   --app-glass-edge: rgba(255, 255, 255, 0.08);
+  --app-glass-solid: rgba(21, 29, 45, 0.9);
   --app-pill: rgba(255, 255, 255, 0.1);
   --app-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.6);
 }
@@ -72,14 +75,14 @@ html[data-android-app="1"] .es-app-title {
 
 /* Screens rise in one block after another, like the demo. */
 html[data-android-app="1"] .es-app-rise {
-  animation: es-app-rise 0.6s var(--app-ease) both;
-  animation-delay: calc(var(--d, 0) * 55ms);
+  animation: es-app-rise 0.42s var(--app-ease) both;
+  animation-delay: min(calc(var(--d, 0) * 35ms), 210ms);
 }
 
 @keyframes es-app-rise {
   from {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(14px);
   }
 }
 
@@ -292,14 +295,11 @@ html[data-android-app="1"] .es-app-row-name b {
 }
 
 html[data-android-app="1"] .es-app-row.is-gone {
-  animation: es-app-gone 0.45s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+  animation: es-app-gone 0.26s cubic-bezier(0.6, 0, 0.3, 1) forwards;
 }
 
 @keyframes es-app-gone {
   to {
-    height: 0;
-    margin-bottom: 0;
-    padding-block: 0;
     opacity: 0;
     transform: translateX(40%);
   }
@@ -500,10 +500,6 @@ html[data-android-app="1"] .es-app-menu-button {
 
 html[data-android-app="1"] .es-app-menu-languages a[aria-current="true"] {
   border-color: var(--app-g);
-  color: var(--app-gd);
-}
-
-html[data-android-app="1"] .es-app-menu-list a.es-app-replay {
   color: var(--app-gd);
 }
 

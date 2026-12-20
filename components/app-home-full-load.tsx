@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { isAndroidAppSession } from "@/components/android-app-context";
+import { appStoreUrl, pageAllowsPlayPrices } from "@/lib/app-store-link";
 
 /** The home page in the four languages. */
 export const APP_HOME_PATHS = ["/", "/fr", "/es", "/ar"] as const;
@@ -97,8 +98,31 @@ export function installAppHomeFullLoad(win: WindowLike, inApp: () => boolean = i
   return () => win.removeEventListener("click", onClick, true);
 }
 
-/** Android app only: links back to the home page do a full page load. Renders nothing. */
+/** Window event: the Store was tapped and its page is loading (the tab bar answers the tap at once). */
+export const APP_STORE_OPENING_EVENT = "esimprove:app-store-opening";
+
+/**
+ * Android app only: links back to the home page do a full page load, of the
+ * Store alone (appStoreUrl). Not needed when the open page already allows
+ * Google Play prices: the Store then opens in place, without a reload.
+ * Renders nothing.
+ */
 export function AppHomeFullLoad() {
-  useEffect(() => installAppHomeFullLoad(window as unknown as WindowLike), []);
+  useEffect(() => {
+    const win: WindowLike = {
+      location: {
+        get href() {
+          return window.location.href;
+        },
+        assign: (url) => {
+          window.dispatchEvent(new Event(APP_STORE_OPENING_EVENT));
+          window.location.assign(appStoreUrl(url));
+        },
+      },
+      addEventListener: (type, listener, capture) => window.addEventListener(type, listener as (event: MouseEvent) => void, capture),
+      removeEventListener: (type, listener, capture) => window.removeEventListener(type, listener as (event: MouseEvent) => void, capture),
+    };
+    return installAppHomeFullLoad(win, () => isAndroidAppSession() && !pageAllowsPlayPrices());
+  }, []);
   return null;
 }

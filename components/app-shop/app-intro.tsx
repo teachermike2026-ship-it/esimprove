@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { AppLogoMark, AppWordmark } from "@/components/app-shop/store-parts";
 import { reducedMotion, setAppOverlay } from "@/lib/app-store-view";
 
-/** Shown only on request: `?intro=1` (Profile, "Play opening animation"). Never at app start. */
+/** Shown only on request: `?intro=1`. Never at app start. */
 const EASE = "cubic-bezier(.2,.9,.25,1)";
 const SPRING = "cubic-bezier(.3,1.3,.45,1)";
 

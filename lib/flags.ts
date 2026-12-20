@@ -35,6 +35,11 @@ export function flagSrc(code: string): string {
   return `/flags/${code.trim().toLowerCase()}.svg`;
 }
 
+/** A 192x144 picture of the flag (1-9 KB), for lists that scroll in the Android app. */
+export function smallFlagSrc(code: string): string {
+  return `/flags/app/${code.trim().toLowerCase()}.webp`;
+}
+
 /** Normalises a supplier country list: uppercase ISO codes, de-duplicated, order kept. */
 export function normalizeCoverage(value: unknown): string[] {
   if (!Array.isArray(value)) return [];

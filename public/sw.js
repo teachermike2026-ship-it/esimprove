@@ -46,6 +46,8 @@ self.addEventListener("activate", (event) => {
             .map((key) => caches.delete(key)),
         ),
       )
+      // Page loads go out while this worker is still starting, instead of after it.
+      .then(() => self.registration.navigationPreload?.enable())
       .then(() => self.clients.claim()),
   );
 });
@@ -72,9 +74,9 @@ async function cacheFirst(request) {
   return response;
 }
 
-async function networkOnlyWithOfflineFallback(request) {
+async function networkOnlyWithOfflineFallback(request, preload) {
   try {
-    return await fetch(request);
+    return (await preload) || (await fetch(request));
   } catch (error) {
     const offline = await caches.match(OFFLINE_URL, { cacheName: OFFLINE_CACHE });
     if (offline) return offline;
@@ -91,7 +93,7 @@ self.addEventListener("fetch", (event) => {
 
   // Full page loads: never cached, offline page on network failure.
   if (request.mode === "navigate") {
-    event.respondWith(networkOnlyWithOfflineFallback(request));
+    event.respondWith(networkOnlyWithOfflineFallback(request, event.preloadResponse));
     return;
   }
 

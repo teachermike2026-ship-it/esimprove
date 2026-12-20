@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useSyncExternalStore } from "react";
-import { THEME_ATTRIBUTE, THEME_STORAGE_KEY, resolveTheme, type Theme } from "@/lib/theme";
+import { APP_BAR_ATTRIBUTE, APP_BAR_COLORS, THEME_ATTRIBUTE, THEME_STORAGE_KEY, resolveTheme, type Theme } from "@/lib/theme";
 
 const listeners = new Set<() => void>();
 
@@ -25,6 +25,8 @@ function currentTheme(): Theme {
 
 function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute(THEME_ATTRIBUTE, theme);
+  // Android app only: the status bar follows (appBarBootScript made the tag).
+  document.querySelector(`meta[${APP_BAR_ATTRIBUTE}]`)?.setAttribute("content", APP_BAR_COLORS[theme]);
 }
 
 function subscribe(listener: () => void): () => void {

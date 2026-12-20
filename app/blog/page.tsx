@@ -100,7 +100,7 @@ export default async function BlogIndexPage({ searchParams }: { searchParams: Se
         <h1>
           {t("blog.heroTitle")} <span className="es-green">{t("blog.heroAccent")}</span>
         </h1>
-        <p className="es-page-lead">{t("blog.heroLead")}</p>
+        <p className="es-page-lead" data-app-trim="">{t("blog.heroLead")}</p>
         <BlogSearchForm
           query={query}
           action={href("/blog")}

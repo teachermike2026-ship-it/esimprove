@@ -4,6 +4,7 @@ import { verifyEmailAction } from "@/lib/auth/actions";
 import { AlertIcon, CheckIcon, MailIcon } from "@/components/icons";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
 import { getI18n } from "@/lib/i18n/server";
+import { AppAuthBar } from "@/components/app-auth-bar";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +27,8 @@ export default async function VerifyEmailPage({
   const tokenValue = token ?? "";
 
   return (
-    <div className="auth-layout auth-layout-narrow">
+    <div className="auth-layout auth-layout-narrow" data-app-auth="step">
+      <AppAuthBar />
       <section className="auth-copy">
         <p className="eyebrow">{t("auth.securityEyebrow")}</p>
         <h1>{t("auth.verifyHeading")}</h1>

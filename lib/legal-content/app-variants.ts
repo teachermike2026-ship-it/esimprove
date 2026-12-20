@@ -124,6 +124,24 @@ export const APP_LEGAL_VARIANTS: Partial<Record<LegalDocKey, Record<string, AppL
 };
 
 /**
+ * App wording that has nothing to do with payments: how consent works. The app
+ * shows no cookie banner, so the website's passage about it would be wrong there.
+ */
+export const APP_COOKIE_CONSENT_VARIANTS: Record<string, Record<Locale, string>> = {
+  // "On your first visit, a banner lets you reject, accept or choose…"
+  "consent:0": {
+    en: "The Android app shows no cookie banner. Optional analytics is off and does not load unless you turn it on yourself. You can turn it on or off at any time with **Cookie settings** in the Profile tab. This does not affect the cart, checkout or your account.",
+    fr: "L'application Android n'affiche pas de bandeau de cookies. Les statistiques facultatives sont désactivées et ne se chargent que si vous les activez vous-même. Vous pouvez les activer ou les désactiver à tout moment avec **Paramètres des cookies** dans l'onglet Profil. Cela n'a aucun effet sur le panier, le paiement ou votre compte.",
+    es: "La app de Android no muestra ningún aviso de cookies. Las analíticas opcionales están desactivadas y no se cargan salvo que usted las active. Puede activarlas o desactivarlas en cualquier momento con **Configuración de cookies** en la pestaña Perfil. Esto no afecta al carrito, al pago ni a su cuenta.",
+    ar: "لا يعرض تطبيق أندرويد أي شريط لملفات تعريف الارتباط. التحليلات الاختيارية متوقفة ولا تُحمَّل إلا إذا فعّلتها بنفسك. يمكنك تفعيلها أو إيقافها في أي وقت من **إعدادات ملفات تعريف الارتباط** في تبويب الملف الشخصي. ولا يؤثر ذلك في السلة أو الدفع أو حسابك.",
+  },
+};
+
+export function appCookieConsentVariants(locale: Locale): Record<string, string> {
+  return Object.fromEntries(Object.entries(APP_COOKIE_CONSENT_VARIANTS).map(([key, variant]) => [key, variant[locale]]));
+}
+
+/**
  * The website's payment terms page describes only card and USDT payments. In
  * the Android app the whole document is replaced by this note.
  */

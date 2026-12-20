@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useI18n } from "@/components/i18n-provider";
 import {
   APP_CHECK_ATTRIBUTE,
@@ -44,6 +44,19 @@ export function readAppSessionAfterCheck(): boolean | null {
     // No document: behave as the website.
   }
   return isAndroidAppSession();
+}
+
+function onAppCheck(listener: () => void): () => void {
+  window.addEventListener(APP_CHECK_EVENT, listener);
+  return () => window.removeEventListener(APP_CHECK_EVENT, listener);
+}
+
+/**
+ * True in the Android app. Scripts of other companies (Google Analytics,
+ * PostHog) are never loaded there, whatever was chosen in Cookie settings.
+ */
+export function useAndroidAppTab(): boolean {
+  return useSyncExternalStore(onAppCheck, isAndroidAppSession, () => false);
 }
 
 /** What a checkout request tells the server about the app (see AppPaymentContextFields). */

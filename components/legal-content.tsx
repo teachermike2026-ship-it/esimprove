@@ -171,6 +171,7 @@ export function LegalBody({
   href,
   contentsLabel,
   appVariants,
+  moreAppVariants,
 }: {
   doc: LegalDoc;
   email: string;
@@ -178,7 +179,10 @@ export function LegalBody({
   contentsLabel: string;
   /** Android app wording for payment passages (lib/legal-content/app-variants.ts). */
   appVariants?: AppVariants;
+  /** Other app wording, such as how cookie consent works in the app. */
+  moreAppVariants?: AppVariants;
 }) {
+  const variants = moreAppVariants ? { ...appVariants, ...moreAppVariants } : appVariants;
   return (
     <>
       {doc.sections.length > 3 ? (
@@ -204,7 +208,7 @@ export function LegalBody({
                 email={email}
                 href={href}
                 variantKey={`${section.id}:${i}`}
-                appVariants={appVariants}
+                appVariants={variants}
               />
             ))}
           </section>
