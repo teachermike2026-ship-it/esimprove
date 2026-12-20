@@ -147,6 +147,7 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appAccount.paymentNone": "No hay ningún método de pago guardado. ESIMPROVE nunca guarda tus datos de pago.",
   "appAccount.language": "Idioma y moneda",
   "appAccount.currency": "Moneda",
+  "appAccount.currencyPlay": "La que usa Google Play",
   "appAccount.notifications": "Notificaciones",
   "appAccount.notificationsNote": "Las enviamos por correo a {email}. El consumo de datos se actualiza cada 2 o 3 horas, así que un aviso puede llegar un poco tarde.",
   "appAccount.alert.low_data": "Quedan pocos datos",

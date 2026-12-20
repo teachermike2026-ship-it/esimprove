@@ -154,6 +154,7 @@ export const enAndroid = {
   "appAccount.paymentNone": "No payment method is saved. ESIMPROVE never stores your payment details.",
   "appAccount.language": "Language and currency",
   "appAccount.currency": "Currency",
+  "appAccount.currencyPlay": "Set by Google Play",
   "appAccount.notifications": "Notifications",
   "appAccount.notificationsNote": "We send these by email to {email}. Data use is updated every 2 to 3 hours, so an alert can come a little late.",
   "appAccount.alert.low_data": "Data running low",

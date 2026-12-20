@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { getDb } from "@/lib/db/client";
 import {
   getDestinations,
@@ -14,6 +15,7 @@ import { DestinationExplorer, type ExplorerDestination } from "@/components/home
 import { DestinationSearch } from "@/components/home/destination-search";
 import { AppShop } from "@/components/app-shop/app-shop";
 import { ANDROID_APP_SOURCE_PARAM, androidPurchaseMode } from "@/lib/android-app";
+import { appShopEarlyLoadScript } from "@/lib/app-shop-data";
 import { isAppStoreRequest } from "@/lib/app-store-link";
 import { destinationSearchNames, type SearchDestination } from "@/lib/destination-search";
 import { playCountryCodes, touristRank } from "@/lib/play-billing/app-destinations";
@@ -70,8 +72,12 @@ export default async function HomePage({
 }) {
   const query = await searchParams;
   if (androidPurchaseMode() !== "in_app" && isAppStoreRequest(query[ANDROID_APP_SOURCE_PARAM])) {
+    const { locale } = await getI18n();
+    const nonce = (await headers()).get("x-nonce") ?? undefined;
     return (
       <>
+        {/* The plan list starts loading now, not after the page's scripts. */}
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: appShopEarlyLoadScript(locale) }} />
         <AppShop />
         {/* Keeps the home page's full-width layout (globals.css, .page-main:has(> .es-home)). */}
         <div className="es-home" hidden />

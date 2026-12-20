@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CookieSettingsButton } from "@/components/analytics-tracker";
 import { AppCount } from "@/components/app-count";
+import { AppPlayCurrency } from "@/components/app-play-currency";
 import { PlanAlertSwitches } from "@/components/app-account-forms";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { appStats } from "@/lib/app-my-esims";
@@ -157,7 +158,12 @@ export async function AppAccountMenu({ user }: { user: SessionUser | null }) {
         </div>
         <div className="es-app-menu-row">
           <span>{t("appAccount.currency")}</span>
-          <span dir="ltr">USD ($)</span>
+          {/* Google Play shows and charges its own local currency, not the website's dollars. */}
+          {androidPurchaseMode() === "play_billing" ? (
+            <AppPlayCurrency unknown={t("appAccount.currencyPlay")} locale={locale} />
+          ) : (
+            <span dir="ltr">USD ($)</span>
+          )}
         </div>
         <div className="es-app-menu-row">
           <span>{t("appTabs.theme")}</span>
@@ -204,20 +210,11 @@ export async function AppAccountMenu({ user }: { user: SessionUser | null }) {
               <Link href={href("/portal")}>{t("footer.myOrders")}</Link>
             </li>
           ) : (
-            <>
-              <li>
-                <Link href={href("/login")}>{t("appStore.signInOrCreate")}</Link>
-              </li>
-              <li>
-                <Link href={href("/orders")}>{t("appHub.findOrder")}</Link>
-              </li>
-            </>
+            // Signed out, this menu sits under the sign-in form: no second link to it.
+            <li>
+              <Link href={href("/orders")}>{t("appHub.findOrder")}</Link>
+            </li>
           )}
-          <li>
-            <a className="es-app-replay" href={href("/?intro=1")}>
-              {t("appStore.replay")}
-            </a>
-          </li>
         </ul>
       </section>
 

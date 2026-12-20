@@ -147,6 +147,7 @@ export const android: Record<keyof typeof enAndroid, string> = {
   "appAccount.paymentNone": "لا توجد طريقة دفع محفوظة. لا تحفظ ESIMPROVE بيانات الدفع الخاصة بك أبدًا.",
   "appAccount.language": "اللغة والعملة",
   "appAccount.currency": "العملة",
+  "appAccount.currencyPlay": "عملة حسابك على Google Play",
   "appAccount.notifications": "الإشعارات",
   "appAccount.notificationsNote": "نرسلها بالبريد الإلكتروني إلى {email}. يُحدَّث استهلاك البيانات كل ساعتين إلى 3 ساعات، لذا قد يتأخر التنبيه قليلًا.",
   "appAccount.alert.low_data": "البيانات على وشك النفاد",

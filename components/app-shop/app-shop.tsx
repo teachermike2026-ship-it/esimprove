@@ -215,7 +215,7 @@ export function AppShop() {
     const start = () => {
       if (started || !isAndroidAppSession()) return;
       started = true;
-      // The opening plays only when asked for (Profile, "Play opening animation"):
+      // The opening plays only when asked for (`?intro=1`):
       // at app start the Android splash already shows the logo, and playing it
       // again over the Store looked like a second load and hid the cookie bar.
       if (new URLSearchParams(window.location.search).get("intro") === "1") setIntro(true);

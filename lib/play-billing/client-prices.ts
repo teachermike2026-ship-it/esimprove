@@ -52,6 +52,13 @@ function writeStore(prices: Map<string, PlayPrice>) {
   }
 }
 
+/** The currency of the Google Play prices already received in this visit, or null. */
+export function knownPlayCurrency(): string | null {
+  for (const price of memory.values()) return price.currency;
+  for (const price of Object.values(readStore())) if (price?.currency) return price.currency;
+  return null;
+}
+
 /** True when this tab buys through Google Play and the browser offers the Digital Goods API. */
 export function playPricesAvailable(): boolean {
   try {

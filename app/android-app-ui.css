@@ -503,10 +503,6 @@ html[data-android-app="1"] .es-app-menu-languages a[aria-current="true"] {
   color: var(--app-gd);
 }
 
-html[data-android-app="1"] .es-app-menu-list a.es-app-replay {
-  color: var(--app-gd);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html[data-android-app="1"] .es-app-rise,
   html[data-android-app="1"] .es-app-live i,

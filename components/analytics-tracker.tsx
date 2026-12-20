@@ -17,6 +17,7 @@ import { browserPrivacySignalsBlockAnalytics } from "@/lib/privacy-signals";
 import { capturePostHogEvent, setPostHogConsent } from "@/lib/observability/posthog-client";
 import { minimizedReferrer, attributionReferrer } from "@/lib/referrer";
 import { splitLocalePath } from "@/lib/i18n/config";
+import { useAndroidAppTab } from "@/components/android-app-context";
 import { useI18n } from "@/components/i18n-provider";
 import { CONSENT_SET_ATTRIBUTE } from "@/lib/consent-boot";
 import { AppText } from "@/components/app-text";
@@ -603,10 +604,11 @@ export function AnalyticsTracker({ consentVersion }: { consentVersion: string })
   const lastPage = useRef<string | null>(null);
 
   // Initialize or opt out PostHog whenever the consent decision changes. The
-  // controller loads the SDK lazily and never before consent.
+  // controller loads the SDK lazily and never before consent, nor in the Android app.
+  const inApp = useAndroidAppTab();
   useEffect(() => {
-    setPostHogConsent(consented);
-  }, [consented]);
+    setPostHogConsent(consented && !inApp);
+  }, [consented, inApp]);
 
   useEffect(() => {
     if (!consented || !pathname) return;
@@ -820,8 +822,10 @@ export function Ga4Loader({
   nonce?: string;
 }) {
   const stored = useSyncExternalStore(subscribe, getConsentSnapshot, getServerSnapshot);
+  const inApp = useAndroidAppTab();
   const consented = Boolean(
     measurementId &&
+      !inApp &&
       consentIsAnalyticsGranted(stored, consentVersion) &&
       !browserPrivacySignalsBlockAnalytics(),
   );

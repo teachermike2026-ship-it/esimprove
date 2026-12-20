@@ -30,7 +30,7 @@ import { ClarityLoader } from "@/components/clarity";
 import { clarityProjectId } from "@/lib/clarity";
 import { androidAppBootScript, androidPurchaseMode, playCheckoutCheckScript } from "@/lib/android-app";
 import { consentBootScript } from "@/lib/consent-boot";
-import { themeBootScript } from "@/lib/theme";
+import { appBarBootScript, themeBootScript } from "@/lib/theme";
 import {
   AnalyticsTracker,
   ConsentManager,
@@ -235,6 +235,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {androidMode !== "in_app" ? (
           <script nonce={nonce} dangerouslySetInnerHTML={{ __html: androidAppBootScript(androidMode) }} />
         ) : null}
+        {androidMode !== "in_app" ? <script nonce={nonce} dangerouslySetInnerHTML={{ __html: appBarBootScript() }} /> : null}
         {/* Second app signal: Google Play checkout. Restores app mode if the tab
             flag was lost. Returns at once in browsers without the Digital
             Goods API. */}
