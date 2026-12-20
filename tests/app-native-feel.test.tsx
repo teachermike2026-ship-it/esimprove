@@ -4,10 +4,12 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import { heroFrame } from "@/components/app-shop/app-plan-page";
 import { panelClip } from "@/components/app-shop/app-search-panel";
 import { appStoreUrl, isAppStoreRequest, pageAllowsPlayPrices } from "@/lib/app-store-link";
+import { CONSENT_SET_ATTRIBUTE, consentBootScript } from "@/lib/consent-boot";
 import { FLAG_CODES, smallFlagSrc } from "@/lib/flags";
 import { clientDictionary, isClientText } from "@/lib/i18n/client-dictionary";
 import { appCookieConsentVariants } from "@/lib/legal-content/app-variants";
@@ -128,14 +130,41 @@ describe("movement is smooth", () => {
 });
 
 describe("cookie banner", () => {
-  it("is gone, and optional analytics needs a yes in Cookie settings", () => {
-    const tracker = source("components/analytics-tracker.tsx");
-    expect(tracker).not.toContain("consent-banner");
-    // No choice is not consent.
-    expect(tracker).toContain("analytics={active?.categories.analytics ?? false}");
-    for (const file of ["components/site-footer.tsx", "components/app-account-menu.tsx", "app/legal/cookies/page.tsx"]) {
-      expect(source(file), file).toContain("<CookieSettingsButton");
+  const VERSION = "v-test";
+  const run = (stored: string | null) => {
+    const attributes = new Map<string, string>();
+    vm.runInNewContext(consentBootScript(VERSION), {
+      localStorage: { getItem: () => stored },
+      document: { documentElement: { setAttribute: (name: string, value: string) => attributes.set(name, value) } },
+      JSON,
+      Date,
+    });
+    return attributes.has(CONSENT_SET_ATTRIBUTE);
+  };
+  const choice = (over: object = {}) =>
+    JSON.stringify({ version: VERSION, timestamp: new Date().toISOString(), categories: { necessary: true }, action: "reject", ...over });
+
+  it("is asked once: a stored choice hides it before the first paint", () => {
+    expect(run(choice())).toBe(true);
+  });
+
+  it("is asked again without a choice, for a new version, or after 180 days", () => {
+    expect(run(null)).toBe(false);
+    expect(run("not json")).toBe(false);
+    expect(run(choice({ version: "older" }))).toBe(false);
+    expect(run(choice({ timestamp: new Date(Date.now() - 181 * 86_400_000).toISOString() }))).toBe(false);
+    expect(run(choice({ timestamp: "never" }))).toBe(false);
+  });
+
+  it("never shows the cookie banner in the app, and keeps Cookie settings there", () => {
+    const css = source("app/android-app-native.css");
+    expect(css).toMatch(/html\[data-android-app="1"\] \.consent-banner \{\n {2}display: none;/);
+    for (const file of ["app/android-app-ui.css", "app/android-app-tabs.css", "app/android-app-shop.css"]) {
+      expect(source(file), file).not.toMatch(/consent-banner[^{]*\{[^}]*display:/);
     }
+    // No banner is no consent: without a stored yes nothing optional may run.
+    expect(source("components/app-account-menu.tsx")).toContain("<CookieSettingsButton");
+    expect(source("components/analytics-tracker.tsx")).toContain('{t("consent.reject")}');
     for (const locale of locales) expect(appCookieConsentVariants(locale)["consent:0"]).toBeTruthy();
   });
 });
@@ -166,7 +195,7 @@ describe("native sign-in screens", () => {
     const css = source("app/android-app-native.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/@keyframes [\w-]+ \{[\s\S]*?\n\}/g, "");
     for (const match of css.matchAll(/([^{}]+)\{/g)) {
       const selector = match[1].trim();
-      if (selector.startsWith("@")) continue;
+      if (selector.startsWith("@") || selector === `html[${CONSENT_SET_ATTRIBUTE}] .consent-banner`) continue;
       // es-auth-* parts exist only in elements that are hidden on the website.
       expect(selector).toMatch(/^(html\[data-android-app="1"\]|(\[dir="rtl"\] )?\.es-auth-)/);
     }

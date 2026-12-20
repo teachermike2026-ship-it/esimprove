@@ -29,6 +29,7 @@ import { TrustpilotScript } from "@/components/trustpilot";
 import { ClarityLoader } from "@/components/clarity";
 import { clarityProjectId } from "@/lib/clarity";
 import { androidAppBootScript, androidPurchaseMode, playCheckoutCheckScript } from "@/lib/android-app";
+import { consentBootScript } from "@/lib/consent-boot";
 import { themeBootScript } from "@/lib/theme";
 import {
   AnalyticsTracker,
@@ -218,6 +219,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* Light or dark theme for the site and the app, before the first paint:
             the visitor's choice, otherwise the device setting. Not on /admin. */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
+        {/* A privacy choice already made: the cookie banner never flashes again. */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: consentBootScript(consentVersion) }} />
         {/* Applies the persisted admin-only theme before the first paint. The
             storefront never receives the attribute. */}
         <script

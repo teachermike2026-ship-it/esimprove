@@ -18,6 +18,7 @@ import { capturePostHogEvent, setPostHogConsent } from "@/lib/observability/post
 import { minimizedReferrer, attributionReferrer } from "@/lib/referrer";
 import { splitLocalePath } from "@/lib/i18n/config";
 import { useI18n } from "@/components/i18n-provider";
+import { CONSENT_SET_ATTRIBUTE } from "@/lib/consent-boot";
 import { AppText } from "@/components/app-text";
 
 const CONSENT_ACTIONS = new Set<ConsentAction>([
@@ -289,6 +290,7 @@ async function sendEvents(
 }
 
 export function ConsentManager({ consentVersion }: { consentVersion: string }) {
+  const { t, href } = useI18n();
   const stored = useSyncExternalStore(subscribe, getConsentSnapshot, getServerSnapshot);
   const active = stored && consentIsCurrent(stored, consentVersion) ? stored : null;
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -296,7 +298,7 @@ export function ConsentManager({ consentVersion }: { consentVersion: string }) {
 
   useEffect(() => {
     // Re-check periodically so a choice that expires while the page is open
-    // stops counting as consent without requiring a reload.
+    // causes the banner to return without requiring a reload.
     const timer = window.setInterval(() => {
       const current = getConsentSnapshot();
       if (current && !consentIsCurrent(current, consentVersion)) emitChange();
@@ -349,14 +351,25 @@ export function ConsentManager({ consentVersion }: { consentVersion: string }) {
     return () => dialog.removeEventListener("cancel", handleClose);
   }, []);
 
-  function save() {
-    const form = dialogRef.current?.querySelector("form");
-    const input = form?.querySelector<HTMLInputElement>('input[name="analytics"]');
-    storeConsent(
-      consentVersion,
-      { necessary: true, analytics: input?.checked === true, marketing: false },
-      "custom",
-    );
+  // The boot script hid the banner for a stored choice; show it when a new one is needed.
+  // (The Android app never shows it: see app/android-app-native.css.)
+  const needed = !active;
+  useEffect(() => {
+    if (needed) document.documentElement.removeAttribute(CONSENT_SET_ATTRIBUTE);
+  }, [needed]);
+
+  function decide(action: ConsentAction) {
+    const categories: ConsentCategories = {
+      necessary: true,
+      analytics: action === "accept_all",
+      marketing: false,
+    };
+    if (action === "custom") {
+      const form = dialogRef.current?.querySelector("form");
+      const input = form?.querySelector<HTMLInputElement>('input[name="analytics"]');
+      categories.analytics = input?.checked === true;
+    }
+    storeConsent(consentVersion, categories, action);
     if (dialogRef.current?.open) dialogRef.current.close();
     restoreFocusRef.current?.focus?.();
   }
@@ -371,19 +384,70 @@ export function ConsentManager({ consentVersion }: { consentVersion: string }) {
     restoreFocusRef.current?.focus?.();
   }
 
-  // No banner: without a stored yes, optional analytics stays off. "Cookie
-  // settings" (footer, cookie policy, the app's Profile tab) opens this dialog.
+  if (!active) {
+    return (
+      <>
+        <aside
+          className="consent-banner"
+          aria-labelledby="consent-banner-title"
+          aria-describedby="consent-banner-description"
+        >
+          <div className="consent-banner-copy">
+            <h2 id="consent-banner-title">{t("consent.title")}</h2>
+            <p id="consent-banner-description">
+              {t("consent.description")}{" "}
+              <a href={href("/legal/cookies")}>{t("consent.cookiePolicy")}</a> ·{" "}
+              <a href={href("/legal/privacy")}>{t("consent.privacyPolicy")}</a>
+            </p>
+          </div>
+          <div className="consent-banner-actions">
+            <button className="button" type="button" onClick={() => decide("reject_non_essential")}>
+              {t("consent.reject")}
+            </button>
+            <button className="button" type="button" onClick={() => decide("accept_all")}>
+              {t("consent.accept")}
+            </button>
+            <button
+              className="button button-ghost"
+              type="button"
+              onClick={() => {
+                const dialog = dialogRef.current;
+                if (!dialog) return;
+                restoreFocusRef.current = document.activeElement as HTMLElement | null;
+                if (!dialog.open) dialog.showModal();
+              }}
+            >
+              {t("consent.customize")}
+            </button>
+          </div>
+        </aside>
+        <ConsentPreferencesDialog
+          dialogRef={dialogRef}
+          analytics={false}
+          onSave={() => decide("custom")}
+          onWithdraw={withdraw}
+          onClose={() => {
+            if (dialogRef.current?.open) dialogRef.current.close();
+            restoreFocusRef.current?.focus?.();
+          }}
+        />
+      </>
+    );
+  }
+
   return (
-    <ConsentPreferencesDialog
-      dialogRef={dialogRef}
-      analytics={active?.categories.analytics ?? false}
-      onSave={save}
-      onWithdraw={withdraw}
-      onClose={() => {
-        if (dialogRef.current?.open) dialogRef.current.close();
-        restoreFocusRef.current?.focus?.();
-      }}
-    />
+    <>
+      <ConsentPreferencesDialog
+        dialogRef={dialogRef}
+        analytics={active.categories.analytics}
+        onSave={() => decide("custom")}
+        onWithdraw={withdraw}
+        onClose={() => {
+          if (dialogRef.current?.open) dialogRef.current.close();
+          restoreFocusRef.current?.focus?.();
+        }}
+      />
+    </>
   );
 }
 
@@ -462,8 +526,6 @@ function ConsentPreferencesDialog({
           </div>
           <label className="consent-switch">
             <input
-              // A new box when the stored choice changes, so it always shows that choice.
-              key={analytics ? "on" : "off"}
               type="checkbox"
               name="analytics"
               defaultChecked={analytics}

@@ -637,7 +637,13 @@ export const account = {
   "order.statusFailed": "فشل",
   "order.statusRefunded": "تم الاسترداد",
 
+  "consent.title": "خيارات الخصوصية",
+  "consent.description": "نستخدم تخزيناً ضرورياً تماماً لتشغيل الموقع. بإذنك، قد نستخدم أيضاً تخزين التحليلات لفهم كيفية استخدام الموقع. يمكنك تغيير اختيارك في أي وقت.",
+  "consent.reject": "رفض غير الضروري",
+  "consent.accept": "قبول الكل",
+  "consent.customize": "تخصيص",
   "consent.cookiePolicy": "سياسة ملفات تعريف الارتباط",
+  "consent.privacyPolicy": "سياسة الخصوصية",
   "consent.dialogTitle": "تفضيلات ملفات تعريف الارتباط والتتبع",
   "consent.closeAria": "إغلاق تفضيلات ملفات تعريف الارتباط",
   "consent.dialogDescription": "اختر الفئات الاختيارية التي تسمح بها. التخزين الضروري تماماً نشط دائماً لأن الموقع لا يعمل بدونه.",

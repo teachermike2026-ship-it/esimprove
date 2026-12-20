@@ -124,11 +124,11 @@ export const APP_LEGAL_VARIANTS: Partial<Record<LegalDocKey, Record<string, AppL
 };
 
 /**
- * App wording that has nothing to do with payments: the app has no footer, so
- * Cookie settings are in the Profile tab there.
+ * App wording that has nothing to do with payments: how consent works. The app
+ * shows no cookie banner, so the website's passage about it would be wrong there.
  */
 export const APP_COOKIE_CONSENT_VARIANTS: Record<string, Record<Locale, string>> = {
-  // "…with Cookie settings in the footer…"
+  // "On your first visit, a banner lets you reject, accept or choose…"
   "consent:0": {
     en: "The Android app shows no cookie banner. Optional analytics is off and does not load unless you turn it on yourself. You can turn it on or off at any time with **Cookie settings** in the Profile tab. This does not affect the cart, checkout or your account.",
     fr: "L'application Android n'affiche pas de bandeau de cookies. Les statistiques facultatives sont désactivées et ne se chargent que si vous les activez vous-même. Vous pouvez les activer ou les désactiver à tout moment avec **Paramètres des cookies** dans l'onglet Profil. Cela n'a aucun effet sur le panier, le paiement ou votre compte.",

@@ -669,7 +669,7 @@ export const es: LegalLanguagePack = {
           id: "consent",
           heading: "1. Cómo funciona el consentimiento",
           blocks: [
-            "No mostramos ningún aviso de cookies. La analítica opcional está desactivada y no se carga salvo que usted la active. Puede activarla o desactivarla en cualquier momento en **Configuración de cookies**, en el pie de página. Esto no afecta al carrito, al pago ni a su cuenta.",
+            "En su primera visita, un aviso le permite **rechazar** los almacenamientos opcionales, **aceptarlos** o **elegir** por categorías; las tres opciones son igual de sencillas. La analítica opcional no se carga hasta que usted la acepta, y rechazarla no afecta al carrito, al pago ni a su cuenta. Puede cambiar su elección en cualquier momento en **Configuración de cookies**, en el pie de página.",
             "Su elección se guarda en su navegador junto con la versión de la política. También conservamos un registro seudónimo en el servidor para poder respetarla. Una elección ausente o desactualizada nunca se considera consentimiento. El consentimiento para la analítica caduca a los 180 días.",
           ],
         },

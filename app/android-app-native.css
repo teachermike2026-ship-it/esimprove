@@ -1,9 +1,14 @@
 /*
- * Android app only: the parts that still felt like a browser. The sign-in
- * screens, touch behaviour and long lists. Every rule is scoped to
- * html[data-android-app="1"] (set before the first paint), so the website never
- * changes. Colours come from app/android-app-ui.css.
+ * Android app only: the parts that still felt like a browser. The cookie
+ * banner, the sign-in screens, touch behaviour and long lists. Every rule is
+ * scoped to html[data-android-app="1"] (set before the first paint), so the
+ * website never changes; the one exception hides a cookie banner that was
+ * already answered. Colours come from app/android-app-ui.css.
  */
+html[data-consent-set] .consent-banner {
+  display: none;
+}
+
 /* ---------- Touch, like an app ---------- */
 html[data-android-app="1"] {
   /* No pull-to-refresh and no bounce of the page itself. */
@@ -45,7 +50,16 @@ html[data-android-app="1"] :is(.plan-card, .destination-card, .blog-card, .legal
   contain-intrinsic-size: auto 260px;
 }
 
-/* ---------- Cookie settings: a sheet from the bottom ---------- */
+/* ---------- Privacy ---------- */
+/*
+ * The app never shows the cookie banner (owner's decision). That is the same
+ * as "Reject": without a stored yes, analytics stays off. Cookie settings in
+ * the Profile tab open this sheet for anyone who wants to choose.
+ */
+html[data-android-app="1"] .consent-banner {
+  display: none;
+}
+
 html[data-android-app="1"] .consent-dialog {
   width: 100%;
   max-width: 560px;

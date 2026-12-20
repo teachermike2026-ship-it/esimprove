@@ -647,7 +647,13 @@ export const account = {
   "order.statusFailed": "Échec",
   "order.statusRefunded": "Remboursé",
 
+  "consent.title": "Vos choix de confidentialité",
+  "consent.description": "Nous utilisons un stockage nécessaire pour faire fonctionner le site. Avec votre permission, nous pouvons également utiliser un stockage d'analyse pour comprendre comment le site est utilisé. Vous pouvez changer votre choix à tout moment.",
+  "consent.reject": "Refuser les non essentiels",
+  "consent.accept": "Accepter tous",
+  "consent.customize": "Personnaliser",
   "consent.cookiePolicy": "Politique cookies",
+  "consent.privacyPolicy": "Politique confidentialité",
   "consent.dialogTitle": "Préférences cookies et suivi",
   "consent.closeAria": "Fermer préférences cookies",
   "consent.dialogDescription": "Choisissez quelles catégories options vous autorisez. Le stockage nécessaire est toujours actif car le site ne peut pas fonctionner sans lui.",
