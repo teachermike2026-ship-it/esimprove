@@ -44,6 +44,8 @@ export const whatsappEsim: EditorialArticle = {
     },
     "With this setup, WhatsApp uses the travel eSIM's data, while your home line can still receive SMS, such as one-time codes from your bank. Your home carrier's roaming rates apply to any regular calls and SMS on the home line, so check them if you expect to use them.",
 
+    "Any data-only travel plan works this way, for example our [Turkey eSIM plans](/destinations/turkey) or [Thailand eSIM plans](/destinations/thailand).",
+
     { h2: "Step-by-step: set up your phone" },
     { h3: "On iPhone" },
     { ol: [

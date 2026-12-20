@@ -148,7 +148,7 @@ export const en = {
     "Travel eSIM plans with clear data, validity, and pricing. Browse the catalogue, compare plans, and follow the complete customer journey.",
   "footer.badge": "English (EN)",
   "footer.legalText":
-    "© {year} ESIMPROVE. Online digital services platform · Vietnam.",
+    "© {year} ESIMPROVE. Online digital services platform.",
   "footer.contactLabel": "Contact:",
   "footer.footerNav": "Footer navigation",
 

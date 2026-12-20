@@ -3,7 +3,7 @@ import type { TravelGuide } from "../types";
 export const turkeyEsimIstanbulGuide: TravelGuide = {
   "slug": "turkey-esim-istanbul-guide",
   "title": "Turkey eSIM: Data for Istanbul and Beyond, Plus the 120-Day Phone Rule (2026)",
-  "seoTitle": "Turkey eSIM 2026: Istanbul Data and the 120-Day Rule | Esimprove",
+  "seoTitle": "Turkey eSIM 2026: Istanbul Data, 120-Day Rule | Esimprove",
   "description": "Turkey eSIM guide: Türk Telekom and Vodafone coverage, plans from $2.09, data tips for Istanbul and Cappadocia, and the 120-day IMEI rule.",
   "excerpt": "Turkey (Türkiye) eSIM guide: Türk Telekom and Vodafone coverage, data tips for Istanbul and Cappadocia, and the 120-day IMEI rule.",
   "category": "destination-guides",

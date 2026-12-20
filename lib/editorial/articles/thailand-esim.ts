@@ -5,7 +5,7 @@ export const thailandEsim: EditorialArticle = {
   title: "Thailand eSIM: Everything Travelers Need to Know",
   seoTitle: "Thailand eSIM: What Travelers Need to Know",
   description:
-    "Thailand eSIM explained: AIS and True networks, island and Bangkok coverage, daily vs total-data plans, setup before you land, and tips for staying connected.",
+    "Thailand eSIM explained: AIS, DTAC and True networks, island and Bangkok coverage, daily vs total-data plans, setup before you land, and travel tips.",
   excerpt:
     "Bangkok, Chiang Mai, the islands and beyond: how a Thailand eSIM works, which networks travel plans use, and how to pick a plan that fits beach days and big-city navigation alike.",
   category: "destination-guides",
@@ -16,7 +16,7 @@ export const thailandEsim: EditorialArticle = {
   updatedAt: "2026-11-26",
   art: { theme: "thailand", alt: "Illustration of a temple roofline over a sea horizon with a signal arc, representing mobile data in Thailand" },
   quickAnswer:
-    "A Thailand eSIM is a prepaid, data-only plan you install before you fly and switch on when you land, instead of buying a tourist SIM at the airport. Travel plans use Thailand's main networks, AIS and True (TrueMove H), which cover Bangkok, the main islands and tourist areas well. Choose by trip length and how much you use maps, ride-hailing and social media, and check the plan page for the network and validity rules.",
+    "A Thailand eSIM is a prepaid, data-only plan you install before you fly and switch on when you land, instead of buying a tourist SIM at the airport. Travel plans use Thailand's main networks, AIS, DTAC and True (TrueMove H), which cover Bangkok, the main islands and tourist areas well. Choose by trip length and how much you use maps, ride-hailing and social media, and check the plan page for the network and validity rules.",
   popular: true,
   destinations: ["thailand"],
   related: ["vietnam-esim-plans-coverage", "how-much-data-do-i-need-travel", "how-to-install-esim-iphone-android"],
@@ -30,7 +30,7 @@ export const thailandEsim: EditorialArticle = {
     { note: "Your phone must support eSIM and be carrier-unlocked. Check your exact model in our [compatibility guide](/compatibility) before you buy." },
 
     { h2: "Which networks do Thailand eSIMs use?" },
-    "Thailand's main mobile operators are **AIS** and **True**. True merged with DTAC in 2023, and you may still see both names, along with **TrueMove H**, in network lists. Coverage in Bangkok, Chiang Mai, Phuket, Krabi, Koh Samui and the other main tourist areas is generally strong. As in any country, coverage can be weaker on remote islands, in national parks and on boats between islands.",
+    "Thailand's main mobile operators are **AIS** and **True**. True merged with DTAC in 2023, and you may still see both names, along with **TrueMove H**, in network lists. ESIMPROVE's Thailand page lists AIS, DTAC, True Move and TrueMove H. Coverage in Bangkok, Chiang Mai, Phuket, Krabi, Koh Samui and the other main tourist areas is generally strong. As in any country, coverage can be weaker on remote islands, in national parks and on boats between islands.",
     "The summary below is generated live from our catalog, so it always shows current plans, prices and networks:",
     { catalog: "thailand" },
 

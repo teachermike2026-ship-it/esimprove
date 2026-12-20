@@ -3,7 +3,7 @@ import type { TravelGuide } from "../types";
 export const esimVsRoamingVsLocalSim: TravelGuide = {
   "slug": "esim-vs-roaming-vs-local-sim",
   "title": "eSIM vs Roaming vs Local SIM: Which Is Best for Travel Data? (2026)",
-  "seoTitle": "eSIM vs Roaming vs Local SIM: Cheapest Travel Data | Esimprove",
+  "seoTitle": "eSIM vs Roaming vs Local SIM: Which Is Cheapest? | Esimprove",
   "description": "eSIM vs roaming vs local SIM: compare price, setup, phone number and coverage. A simple guide to pick the right one for travel data.",
   "excerpt": "Compare a travel eSIM, your home operator's roaming and a local SIM card: price, setup, phone number and coverage.",
   "category": "travel-esim-guides",

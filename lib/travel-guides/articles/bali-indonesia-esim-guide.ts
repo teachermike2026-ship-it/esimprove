@@ -3,7 +3,7 @@ import type { TravelGuide } from "../types";
 export const baliIndonesiaEsimGuide: TravelGuide = {
   "slug": "bali-indonesia-esim-guide",
   "title": "Bali eSIM: Indonesia Data Plans for Tourists (2026 Guide)",
-  "seoTitle": "Bali eSIM 2026: Indonesia Data Plans for Tourists | Esimprove",
+  "seoTitle": "Bali eSIM 2026: Indonesia Plans for Tourists | Esimprove",
   "description": "Bali eSIM guide for Indonesia: Telkomsel, Indosat and XL coverage, plans from $2.09, data tips for Bali, Lombok and Gili, and the IMEI rules to know.",
   "excerpt": "Bali and Indonesia eSIM guide: Telkomsel, Indosat and XL coverage, data tips for Bali, Lombok and Gili, and what to know about IMEI rules.",
   "category": "destination-guides",

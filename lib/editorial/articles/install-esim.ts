@@ -38,6 +38,8 @@ export const installEsim: EditorialArticle = {
     { h2: "Installing vs activating: what is the difference?" },
     "**Installing** downloads the eSIM profile onto your phone. It appears as a new line in your settings. **Activating** happens when the plan first connects to a network, usually when you switch it on in the destination. Some plans start their validity period on installation and others on first connection; each ESIMPROVE plan page states which rule applies. That is why the timing of installation can matter.",
 
+    "You can see the rule before you buy: open a country page such as our [Japan eSIM plans](/destinations/japan) or [Thailand eSIM plans](/destinations/thailand) and choose a plan.",
+
     { h2: "How to install an eSIM on iPhone" },
     "eSIM is supported on iPhone XS, iPhone XS Max, iPhone XR and later models. iPhone models sold in the United States from the iPhone 14 onwards are eSIM only.",
     { h3: "With a QR code" },

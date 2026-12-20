@@ -137,7 +137,7 @@ export const common = {
   "footer.myOrders": " Mes mes commandes",
   "footer.description": "Plans eSIM pour voyage avec données claires, validité et prix. Explore le catalogue, comparez les plans, et suivez le parcours complet du client.",
   "footer.badge": "Français (FR)",
-  "footer.legalText": "© {year} ESIMPROVE. Plateforme de services numériques en ligne · Vietnam.",
+  "footer.legalText": "© {year} ESIMPROVE. Plateforme de services numériques en ligne.",
   "footer.contactLabel": "Contactus :",
   "footer.footerNav": "Navegación del pie de página",
 
