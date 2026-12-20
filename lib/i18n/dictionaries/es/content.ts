@@ -1,6 +1,6 @@
 /** Spanish (es) — static content pages. */
 export const content = {
-  "about.metaTitle": "Sobre nosotros",
+  "about.metaTitle": "Sobre nosotros: tienda online de eSIM de viaje",
   "about.metaDescription": "ESIMPROVE es una tienda online de planes de datos eSIM prepago para viajar. Descubre qué vendemos, cómo funcionan la entrega y los reembolsos, y quién publica nuestras guías.",
   "about.eyebrow": "Sobre Esimprove",
   "about.title": "Viaja libremente.",
@@ -30,7 +30,7 @@ export const content = {
   "about.companyBody": "La página de Contacto explica cómo contactarnos y qué incluir en tu mensaje. Te ayudaremos con pedidos, configuración de eSIM, reembolsos y solicitudes de privacidad.",
   "about.contactCta": "Ir a Contacto",
 
-  "contact.metaTitle": "Contacto",
+  "contact.metaTitle": "Contacto: ayuda con tu eSIM de viaje",
   "contact.metaDescription": "Contacta con ESIMPROVE si necesitas ayuda para elegir o instalar una eSIM de viaje, o por dudas sobre un pedido, un reembolso o tu privacidad.",
   "contact.eyebrow": "Contacto",
   "contact.title": "Hablemos",
@@ -81,7 +81,7 @@ export const content = {
   "contact.received": "Mensaje recibido.",
   "contact.reference": "Referencia: {reference}. Guárdala para tus registros.",
 
-  "guides.metaTitle": "Guías de instalación de eSIM",
+  "guides.metaTitle": "Cómo instalar una eSIM en iPhone y Android",
   "guides.metaDescription": "Guías eSIM paso a paso para iPhone y Android: comprueba si tu móvil es compatible, instala una eSIM con código QR o a mano y resuelve problemas comunes.",
   "guides.eyebrow": "Centro de ayuda",
   "guides.title": "Guías de instalación",
@@ -244,7 +244,7 @@ export const content = {
   "admin.audit": "Registro de auditoría",
   "admin.help": "Ayuda",
   "admin.languageNote": "El contenido administrativo es principalmente operativo. La tienda pública y el portal de cuentas están completamente localizados.",
-  "regions.metaTitle": "Planes regionales de eSIM",
+  "regions.metaTitle": "Planes eSIM regionales: Europa, Asia y más",
   "regions.metaDescription": "Explora planes eSIM de viaje por región, de Europa y Asia a África y América. Consulta los destinos de cada región y compara los precios desde.",
   "regions.eyebrow": "Planes regionales",
   "regions.title": "Una región.",
@@ -259,6 +259,7 @@ export const content = {
   "regions.fromPrice": "Desde {price}",
   "regions.seePlans": "Ver planes",
   "regions.metaRegionTitle": "{region}: planes de eSIM",
+  "regions.searchRegionTitle": "{region}: planes eSIM de datos prepago",
   "regions.metaRegionDescription": "Planes de eSIM para {region}: explora destinos y compara datos, validez y precio.",
   "regions.searchRegionDescription": "Planes eSIM de viaje para {region}: explora los destinos, compara datos, validez y precio, y recibe tu código QR en línea en pocos minutos.",
   "regions.breadcrumbDestinations": "Destinos",
@@ -287,7 +288,7 @@ export const content = {
   "search.noResultsTitle": "No se encontraron planes",
   "search.noResultsBody": "Prueba con un país, una región o una cantidad de datos como «5 GB».",
   "search.browseAll": "Ver todos los planes",
-  "compatibility.metaTitle": "Comprobador de compatibilidad",
+  "compatibility.metaTitle": "¿Mi móvil es compatible con eSIM? Compruébalo",
   "compatibility.metaDescription": "Comprueba si tu móvil admite eSIM antes de comprar un plan de viaje, tanto en iPhone como en Android, y confirma la compatibilidad con el fabricante.",
   "compatibility.eyebrow": "Comprobación del dispositivo",
   "compatibility.title": "¿Tu teléfono está listo para eSIM?",

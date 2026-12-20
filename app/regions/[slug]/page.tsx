@@ -26,7 +26,7 @@ export async function generateMetadata({
   const regionName = t(`region.${region.slug}`);
   return localizedMetadata({
     path: `/regions/${region.slug}`,
-    title: t("regions.metaRegionTitle", { region: regionName }),
+    title: t("regions.searchRegionTitle", { region: regionName }),
     description: t("regions.searchRegionDescription", { region: regionName }),
   });
 }

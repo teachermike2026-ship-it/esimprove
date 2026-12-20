@@ -370,7 +370,7 @@ export const en = {
   "catalog.featureDataOnly": "Data-only plan",
   "catalog.featureQr": "QR or manual activation",
   "catalog.featureInstall": "Install before travel",
-  "catalog.metaDestinationsTitle": "Destinations",
+  "catalog.metaDestinationsTitle": "eSIM destinations: compare plans by country",
   "catalog.metaDestinationsDescription": "Browse travel eSIM destinations by country and region. Compare prepaid data plans by size, validity and price, then get your QR code online in minutes.",
   "catalog.destinationsEyebrow": "Destination catalogue",
   "catalog.destinationsTitle": "Destinations",
@@ -478,7 +478,7 @@ export const en = {
   "catalog.filterAllPlans": "Filter all plans",
   "catalog.keepExploring": "Keep exploring",
   "catalog.moreIn": "More in {region}",
-  "catalog.metaPlansTitle": "Travel eSIM plans",
+  "catalog.metaPlansTitle": "Travel eSIM plans: compare data and prices",
   "catalog.metaPlansDescription": "Search and filter prepaid travel eSIM plans by destination, region, data, validity and price. Pick the plan that fits your trip and get a QR code online.",
   "catalog.plansEyebrow": "Plan catalogue",
   "catalog.plansTitle": "Compare eSIM plans",
@@ -1267,7 +1267,7 @@ export const en = {
   "order.statusFailed": "Failed",
   "order.statusRefunded": "Refunded",
 
-  "about.metaTitle": "About",
+  "about.metaTitle": "About us: an online travel eSIM store",
   "about.metaDescription":
     "ESIMPROVE is an online store for prepaid travel eSIM data plans. See what we sell, how delivery and refunds work, and who publishes our travel guides.",
   "about.eyebrow": "About Esimprove",
@@ -1308,7 +1308,7 @@ export const en = {
     "The Contact page explains how to reach us and what to include in your message. We’ll help with orders, eSIM setup, refunds, and privacy requests.",
   "about.contactCta": "Go to Contact",
 
-  "contact.metaTitle": "Contact",
+  "contact.metaTitle": "Contact support for your travel eSIM",
   "contact.metaDescription": "Contact ESIMPROVE for help with choosing or installing a travel eSIM, questions about an order, refunds and privacy requests. See how to reach support.",
   "contact.eyebrow": "Contact",
   "contact.title": "Let’s talk",
@@ -1370,7 +1370,7 @@ export const en = {
   "contact.received": "Message received.",
   "contact.reference": "Reference: {reference}. Keep it for your records.",
 
-  "guides.metaTitle": "eSIM install guides",
+  "guides.metaTitle": "How to install an eSIM on iPhone and Android",
   "guides.metaDescription": "Step-by-step eSIM guides for iPhone and Android: check that your phone is compatible, install a travel eSIM by QR code or manually, and fix common problems.",
   "guides.eyebrow": "Help centre",
   "guides.title": "Install guides",
@@ -1600,7 +1600,7 @@ export const en = {
   "admin.languageNote":
     "Administrative content is primarily operational. The public storefront and account portal are fully localized.",
 
-  "regions.metaTitle": "Regional eSIM plans",
+  "regions.metaTitle": "Regional eSIM plans: Europe, Asia and more",
   "regions.metaDescription": "Browse travel eSIM plans by region, from Europe and Asia to Africa and the Americas. See the destinations in each region and compare starting prices.",
   "regions.eyebrow": "Regional plans",
   "regions.title": "One region.",
@@ -1615,6 +1615,7 @@ export const en = {
   "regions.fromPrice": "From {price}",
   "regions.seePlans": "See plans",
   "regions.metaRegionTitle": "{region} eSIM plans",
+  "regions.searchRegionTitle": "{region} eSIM plans: compare prepaid data",
   "regions.metaRegionDescription": "eSIM plans for {region} — browse destinations and compare data, validity, and price.",
   "regions.searchRegionDescription": "{region} travel eSIM plans: browse the destinations covered, compare prepaid data by size, validity and price, and get your QR code online in minutes.",
   "regions.breadcrumbDestinations": "Destinations",
@@ -1636,7 +1637,7 @@ export const en = {
   "search.noResultsTitle": "No plans found",
   "search.noResultsBody": "Try a country name, a region, or a data amount such as “5 GB”.",
   "search.browseAll": "Browse all plans",
-  "compatibility.metaTitle": "Compatibility checker",
+  "compatibility.metaTitle": "Is my phone eSIM compatible? Check here",
   "compatibility.metaDescription": "Check whether your phone supports eSIM before you buy a travel plan. See how to find out on iPhone and Android, and confirm support with the manufacturer.",
   "compatibility.eyebrow": "Device check",
   "compatibility.title": "Is your phone eSIM-ready?",
