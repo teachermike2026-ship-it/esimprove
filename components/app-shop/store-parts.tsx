@@ -80,7 +80,7 @@ export function AppWordmark({ letters = false }: { letters?: boolean }) {
 }
 
 /** Flag of a destination: the country, two covered countries of a region, or a globe. */
-export function DestinationFlags({ destination, eager }: { destination: AppShopDestination; eager?: boolean }) {
+export function DestinationFlags({ destination, eager }: { destination: Pick<AppShopDestination, "flags">; eager?: boolean }) {
   if (destination.flags.length === 0) return <GlobeIcon aria-hidden="true" />;
   return (
     <>
@@ -92,7 +92,7 @@ export function DestinationFlags({ destination, eager }: { destination: AppShopD
 }
 
 /** The demo's card picture: soft sky, sun, clouds, two hills and a tilted flag card. */
-export function CardArt({ destination, eager }: { destination: AppShopDestination; eager?: boolean }) {
+export function CardArt({ destination, eager }: { destination: Pick<AppShopDestination, "slug" | "flags">; eager?: boolean }) {
   const [skyTop, skyBottom, hillBack, hillFront] = cardPalette(destination.slug);
   return (
     <div className="es-shop-art" style={{ background: `linear-gradient(${skyTop}, ${skyBottom})` }} aria-hidden="true">

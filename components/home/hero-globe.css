@@ -46,9 +46,14 @@
 }
 
 @media (min-width: 1001px) {
-  /* Longer headlines: a small globe above them, beside the badge. */
+  /* Longer headlines: a small globe above them, beside the badge. The space on
+     top keeps its towers clear of the site header. */
+  .es-hero-copy:is(:lang(fr), :lang(es)):has(> .es-hero-globe) {
+    padding-block-start: 48px;
+  }
+
   .es-hero-globe:is(:lang(fr), :lang(es)) {
     --globe: 0.56;
-    inset-block-start: -96px;
+    inset-block-start: -48px;
   }
 }
