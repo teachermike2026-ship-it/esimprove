@@ -12,6 +12,7 @@ import {
 import { formatData, formatMoney } from "@/lib/money";
 import { CountryFlag } from "@/components/country-flag";
 import { DestinationExplorer, type ExplorerDestination } from "@/components/home/destination-explorer";
+import { HeroGlobe } from "@/components/home/hero-globe";
 import { DestinationSearch } from "@/components/home/destination-search";
 import { AppShop } from "@/components/app-shop/app-shop";
 import { ANDROID_APP_SOURCE_PARAM, androidPurchaseMode } from "@/lib/android-app";
@@ -323,6 +324,7 @@ async function WebsiteHome() {
               </li>
             </ul>
             <DestinationSearch id="hero-search" destinations={searchDestinations} />
+            <HeroGlobe />
           </div>
 
           <div className="es-hero-visual" data-app-price="">
