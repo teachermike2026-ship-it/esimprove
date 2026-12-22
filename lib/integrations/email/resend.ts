@@ -69,10 +69,15 @@ export function resendConfigFromEnv(): ResendConfig | null {
   };
 }
 
-/** Stable per-message key (template + order + recipient + subject), at most 256 chars. */
+/**
+ * Stable per-message key (template + order + recipient + subject + text), at
+ * most 256 chars. The text is part of it: Resend refuses a reused key with a
+ * different body, so a second password reset or support reply within 24 hours
+ * would otherwise never arrive.
+ */
 export function resendIdempotencyKey(message: EmailMessage): string {
   const digest = createHash("sha256")
-    .update([message.template, message.orderId ?? "", message.to.toLowerCase(), message.subject].join("|"))
+    .update([message.template, message.orderId ?? "", message.to.toLowerCase(), message.subject, message.text].join("|"))
     .digest("hex")
     .slice(0, 32);
   return `${message.template}/${digest}`.slice(0, 256);

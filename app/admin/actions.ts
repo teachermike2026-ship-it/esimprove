@@ -302,19 +302,26 @@ export async function adminReplySupportAction(formData: FormData): Promise<void>
     redirect(`/admin/support?error=${encodeURIComponent(message)}`);
   }
   const recipient = await supportRecipient(db, ticket);
+  let emailed = false;
   if (recipient) {
-    const template = supportReplyEmail({ ticketId: ticket.id, subject: ticket.subject });
-    await sendTransactionalEmail(db, {
+    const template = supportReplyEmail({
+      ticketId: ticket.id,
+      subject: ticket.subject,
+      reply: parsed.data.message,
+      hasAccount: Boolean(ticket.userId),
+    });
+    const result = await sendTransactionalEmail(db, {
       to: recipient,
       subject: template.subject,
       text: template.text,
       template: "support.reply",
       orderId: ticket.orderId ?? undefined,
     });
+    emailed = result.ok;
   }
   revalidatePath("/admin/support");
   revalidatePath(`/portal/support/${ticket.id}`);
-  redirect("/admin/support?replied=1");
+  redirect(emailed ? "/admin/support?replied=1" : "/admin/support?replied=not-emailed");
 }
 
 export async function adminUpdateSupportAction(formData: FormData): Promise<void> {
