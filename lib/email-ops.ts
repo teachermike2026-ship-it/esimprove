@@ -184,7 +184,12 @@ export const TEST_TEMPLATES = {
   },
   "support.reply": {
     label: "Support notification (reply)",
-    build: (): EmailTemplate => supportReplyEmail({ ticketId: "ticket_test_sample", subject: "Sample support request" }),
+    build: (): EmailTemplate => supportReplyEmail({
+        ticketId: "ticket_test_sample",
+        subject: "Sample support request",
+        reply: "Sample reply from the support team.",
+        hasAccount: true,
+      }),
   },
 } as const;
 

@@ -162,13 +162,19 @@ export function supportTicketCreatedEmail(input: {
 export function supportReplyEmail(input: {
   ticketId: string;
   subject: string;
+  /** The staff reply: contact-form senders have no account to read it in. */
+  reply: string;
+  hasAccount: boolean;
 }): EmailTemplate {
   return {
     subject: `Support replied — ${input.ticketId}`,
     text: [
-      `A support reply was added to ticket ${input.ticketId}: ${input.subject}`,
+      `Our support team replied to ticket ${input.ticketId}: ${input.subject}`,
       "",
-      `Open ${siteUrl}/portal/support/${input.ticketId} after signing in to read it.`,
+      input.reply,
+      ...(input.hasAccount
+        ? ["", `Open ${siteUrl}/portal/support/${input.ticketId} after signing in to view the conversation.`]
+        : []),
       closing(),
     ].join("\n"),
   };
