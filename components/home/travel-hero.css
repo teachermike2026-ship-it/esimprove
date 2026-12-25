@@ -97,11 +97,84 @@
   color: transparent;
 }
 
-.es-travel-copy > p {
-  margin: 14px 0 26px;
+/* Three ticked steps joined by a dotted flight line; the last one is "online". */
+.es-travel-steps {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0 26px;
+  padding: 0;
   color: #26304a;
-  font-size: clamp(1rem, 1.7vw, 1.32rem);
-  font-weight: 500;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+  font-weight: 600;
+  list-style: none;
+}
+
+.es-travel-steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.es-travel-steps li + li::before {
+  width: clamp(18px, 4vw, 44px);
+  margin-inline: 14px 5px;
+  border-top: 2px dotted rgba(20, 80, 204, 0.5);
+  content: "";
+}
+
+.es-travel-steps span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1450cc;
+  box-shadow: 0 5px 14px rgba(20, 80, 204, 0.3);
+  color: #fff;
+}
+
+.es-travel-steps li:last-child span {
+  background: #16834a;
+  box-shadow: 0 5px 14px rgba(22, 131, 74, 0.35);
+}
+
+.es-travel-steps svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .es-travel-steps svg {
+    animation: es-step-tick 420ms cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
+  }
+
+  .es-travel-steps li:nth-child(1) svg {
+    animation-delay: 250ms;
+  }
+
+  .es-travel-steps li:nth-child(2) svg {
+    animation-delay: 650ms;
+  }
+
+  .es-travel-steps li:nth-child(3) svg {
+    animation-delay: 1050ms;
+  }
+}
+
+@keyframes es-step-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+}
+
+.es-travel-phones {
+  display: flex;
+  justify-content: center;
+  margin-top: 44px;
 }
 
 .es-travel-copy .es-search {
@@ -307,8 +380,37 @@
     display: block;
   }
 
-  .es-travel-copy > p {
-    margin: 10px 0 20px;
+  /* Circle on top, words below, so long words fit in every language. */
+  .es-travel-steps {
+    margin: 16px 0 20px;
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  .es-travel-steps li {
+    position: relative;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+
+  .es-travel-steps li + li::before {
+    position: absolute;
+    top: 14px;
+    inset-inline-end: calc(50% + 21px);
+    width: calc(100% - 42px);
+    margin: 0;
+  }
+
+  .es-travel-phones {
+    margin-top: 32px;
+  }
+
+  /* Long words (French, Spanish) wrap instead of leaving the screen. */
+  .es-travel-phones .es-float-copy strong {
+    white-space: normal;
   }
 
   .es-travel-plans ul {
@@ -335,6 +437,13 @@
   }
 }
 
+/* Smallest phones: keep the back phone inside the screen. */
+@media (max-width: 350px) {
+  .es-travel-phones .es-phone-back {
+    left: 44%;
+  }
+}
+
 html[data-theme="dark"] .es-travel {
   background:
     linear-gradient(180deg, transparent 38%, rgba(11, 15, 25, 0.86) 86%),
@@ -358,7 +467,7 @@ html[data-theme="dark"] .es-art-land {
 }
 
 html[data-theme="dark"] .es-travel-copy h1,
-html[data-theme="dark"] .es-travel-copy > p,
+html[data-theme="dark"] .es-travel-steps,
 html[data-theme="dark"] .es-travel-pay p {
   color: #e4e9f6;
 }
@@ -385,4 +494,18 @@ html[data-theme="dark"] .es-travel-all {
 html[data-theme="dark"] .es-travel-pay {
   border-color: #30415a;
   background: rgba(17, 22, 34, 0.6);
+}
+
+html[data-theme="dark"] .es-travel-steps li + li::before {
+  border-color: rgba(126, 166, 255, 0.6);
+}
+
+html[data-theme="dark"] .es-travel-steps span {
+  border-color: #24344f;
+}
+
+/* The phones' dark frames would disappear on the dark background. */
+html[data-theme="dark"] .es-travel-phones .es-phone-frame {
+  border-color: #33435f;
+  background: #33435f;
 }

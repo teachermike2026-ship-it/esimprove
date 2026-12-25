@@ -5,16 +5,19 @@ import { WebsiteFactsOnly } from "@/components/app-part";
 import { DestinationSearch } from "@/components/home/destination-search";
 import { HomeCountryCards } from "@/components/home/country-cards";
 import { PaymentBar } from "@/components/home/payment-bar";
+import { PhoneShowcase } from "@/components/home/phone-showcase";
+import { ThreeSteps } from "@/components/home/three-steps";
 import { TravelArt } from "@/components/home/travel-art";
 import "@/components/home/travel-hero.css";
 import { ANDROID_APP_SOURCE_PARAM, androidPurchaseMode } from "@/lib/android-app";
 import { appShopEarlyLoadScript } from "@/lib/app-shop-data";
 import { isAppStoreRequest } from "@/lib/app-store-link";
-import { getDestinations, getPlansForDestination } from "@/lib/catalog";
+import { getDestinations, getPlansForDestination, getRegions } from "@/lib/catalog";
 import { getDb } from "@/lib/db/client";
 import { destinationSearchNames, type SearchDestination } from "@/lib/destination-search";
 import { isCountryCode } from "@/lib/flags";
 import { homeCountries, samplePlan } from "@/lib/home-countries";
+import { homePhones } from "@/lib/home-phones";
 import { localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
@@ -61,28 +64,31 @@ export default async function HomePage({
 async function WebsiteHome() {
   const { t, locale } = await getI18n();
   const db = await getDb();
-  const destinations = await getDestinations(db);
+  const [destinations, regions] = await Promise.all([getDestinations(db), getRegions(db)]);
   const countries = destinations.filter((destination) => isCountryCode(destination.countryCode));
 
   // Five well-known countries, each with one real plan of about 1 GB for a week.
-  const cards = (
-    await Promise.all(
-      homeCountries(countries).map(async (destination) => {
-        const plan = samplePlan(await getPlansForDestination(db, destination.id));
-        return plan
-          ? {
-              slug: destination.slug,
-              code: destination.countryCode.trim().toUpperCase(),
-              name: localizedCountryName(destination.countryCode, locale, destination.name),
-              dataMb: plan.dataMb,
-              days: plan.validityDays,
-              priceMinor: plan.priceMinor,
-              currency: plan.currency,
-            }
-          : null;
-      }),
-    )
-  ).filter((card) => card !== null);
+  const picks = await Promise.all(
+    homeCountries(countries).map(async (destination) => ({
+      destination,
+      plans: await getPlansForDestination(db, destination.id),
+    })),
+  );
+  const cards = picks.flatMap(({ destination, plans }) => {
+    const plan = samplePlan(plans);
+    return plan
+      ? {
+          slug: destination.slug,
+          code: destination.countryCode.trim().toUpperCase(),
+          name: localizedCountryName(destination.countryCode, locale, destination.name),
+          dataMb: plan.dataMb,
+          days: plan.validityDays,
+          priceMinor: plan.priceMinor,
+          currency: plan.currency,
+        }
+      : [];
+  });
+  const phones = homePhones({ picks, destinations, regions, locale, t });
 
   // Search dropdown: every single-country destination, named in four languages plus common names.
   const appCodes = playCountryCodes();
@@ -111,7 +117,7 @@ async function WebsiteHome() {
             <h1 id="hero-title">
               <span>{t("home.travel.title")}</span> {t("home.travel.titleEnd")}
             </h1>
-            <p>{t("home.travel.lead")}</p>
+            <ThreeSteps />
             <DestinationSearch id="hero-search" destinations={searchDestinations} />
           </div>
         </div>
@@ -119,6 +125,13 @@ async function WebsiteHome() {
           <HomeCountryCards cards={cards} countryCount={countries.length} />
         </WebsiteFactsOnly>
         <PaymentBar />
+        {phones ? (
+          <WebsiteFactsOnly>
+            <div className="es-shell es-travel-phones" data-app-price="">
+              <PhoneShowcase {...phones} />
+            </div>
+          </WebsiteFactsOnly>
+        ) : null}
       </section>
     </div>
     </>
