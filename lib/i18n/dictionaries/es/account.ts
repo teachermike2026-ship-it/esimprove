@@ -131,7 +131,7 @@ export const account = {
   "checkoutEntry.guestTitle": "Continuar como invitado",
   "checkoutEntry.guestLead": "Sin cuenta, sin correo, sin nombre. Paga y recibe tu eSIM en una página de pedido privada.",
   "checkoutEntry.guestPoint1": "Sin registro ni datos personales",
-  "checkoutEntry.guestPoint2": "Paga con tarjeta o con USDT",
+  "checkoutEntry.guestPoint2": "Paga con tarjeta o con cripto (BTC, ETH, USDT)",
   "checkoutEntry.guestPoint3": "Código QR en un enlace privado y seguro que puedes guardar",
   "checkoutEntry.guestButton": "Continuar como invitado",
   "checkoutEntry.signedInAs": "Sesión iniciada como {email}. Este pedido se guardará en tu cuenta.",
@@ -197,7 +197,7 @@ export const account = {
   "checkout.termsLink": "Términos de Servicio",
   "checkout.termsMiddle": "y reconozco la",
   "checkout.privacyLink": "Política de Privacidad",
-  "checkout.termsSuffix": ". ESIMPROVE no añade comisiones después. En los pagos con tarjeta, Apple Pay y Google Pay, nuestro proveedor de pagos puede añadir el impuesto sobre las ventas o IVA aplicable en su país; se muestra en el formulario de pago antes de pagar. Los pagos en USDT se cobran exactamente por el total mostrado.",
+  "checkout.termsSuffix": ". ESIMPROVE no añade comisiones después. En los pagos con tarjeta, Apple Pay y Google Pay, nuestro proveedor de pagos puede añadir el impuesto sobre las ventas o IVA aplicable en su país; se muestra en el formulario de pago antes de pagar. Los pagos con criptomonedas se cobran exactamente por el total mostrado, convertido a la moneda que elija.",
   "checkout.creatingOrder": "Creando pedido…",
   "checkout.continuePayment": "Continuar al pago",
   "checkout.priceNote": "Precios e impuestos se confirman antes de realizar tu pedido.",
@@ -211,7 +211,7 @@ export const account = {
   "checkout.stepReview": "Revisión",
   "checkout.choosePaymentTitle": "¿Cómo quieres pagar?",
   "checkout.choosePaymentLead":
-    "El pago con tarjeta incluye Apple Pay y Google Pay si tu dispositivo los admite. USDT se paga por separado en BNB Smart Chain.",
+    "El pago con tarjeta incluye Apple Pay y Google Pay si tu dispositivo los admite. Las criptomonedas (Bitcoin, Ethereum o USDT) se pagan por separado desde tu cartera.",
   "checkout.cardTitle": "Tarjeta de crédito / débito",
   "checkout.cardLead": "Pago seguro con tarjeta a través de Whop.",
   "checkout.cardNetworksAria": "Redes de tarjeta admitidas",
@@ -224,6 +224,20 @@ export const account = {
   "checkout.methodSelectedNote": "Método seleccionado: {method}",
   "checkout.continueWithCard": "Comprar ahora — pagar con tarjeta",
   "checkout.continueWithCrypto": "Comprar ahora — pagar con USDT",
+  "checkout.coinTitle": "Elige tu moneda",
+  "checkout.continueWithCoin": "Comprar ahora — pagar con {coin}",
+  "checkout.coinOrderNote": "Pagas el total del pedido en {coin}. El importe se fija al precio de mercado cuando continúas y se mantiene 30 minutos; la comisión de red de tu cartera se añade aparte. El pedido queda pagado cuando la red confirma la transferencia (confirmaciones necesarias: {count}).",
+  "checkout.coinTotal": "Importe a enviar ({symbol})",
+  "checkout.coinRateNote": "Calculado a 1 {symbol} = {rate}. Las últimas cifras del importe identifican tu pedido, así que envía exactamente el importe indicado.",
+  "checkout.coinAmountNote": "Las últimas cifras identifican tu pedido. Un importe diferente no se puede emparejar automáticamente.",
+  "checkout.coinWarning": "Envía solo {symbol} en la red {network}. Otra moneda u otra red puede causar una pérdida definitiva.",
+  "checkout.coinQrNote": "Escanea con tu cartera de Bitcoin. La mayoría rellena la dirección y el importe; comprueba ambos antes de enviar.",
+  "checkout.coinPaidNote": "El pago se ha verificado en la red {network} y tu pedido se está tramitando.",
+  "checkout.coinBtcTime": "Una confirmación de Bitcoin suele tardar entre 10 y 30 minutos. Puedes cerrar esta página cuando se detecte la transferencia; el enlace de tu pedido sigue funcionando.",
+  "checkout.coinViewExplorer": "Ver en el explorador de bloques",
+  "checkout.coinTxInvalid": "Introduce el identificador completo de la transacción (64 letras y números; los de Ethereum empiezan por 0x).",
+  "checkout.coinFees": "Tu cartera añade la comisión de red aparte. Si envías desde un exchange, asegúrate de que su comisión no se descuente del importe.",
+  "checkout.coinHelp": "En tu cartera, elige {symbol}, pega la dirección de arriba e introduce el importe exacto. Comprueba la red ({network}) antes de confirmar.",
   "checkout.selectMethodFirst": "Selecciona un método de pago para continuar",
   "checkout.previewOnlyNote":
     "Solo vista previa local de la interfaz. No se crea ningún pedido, no se verifica ninguna transacción en la cadena de bloques y no se aceptan fondos.",
@@ -250,7 +264,7 @@ export const account = {
   "checkout.cardFieldsComingSoon":
     "No disponible temporalmente",
   "checkout.cardFieldsComingSoonBody":
-    "El pago con tarjeta no está disponible temporalmente. Inténtelo más tarde o pague con USDT (BEP-20).",
+    "El pago con tarjeta no está disponible temporalmente. Inténtelo más tarde o pague con cripto.",
   "checkout.cardFieldsHostedBody":
     "Al continuar, el formulario de pago seguro de Whop se abre en el siguiente paso en este sitio. ESIMPROVE nunca ve ni guarda el número de tu tarjeta.",
   "checkout.cardNameLabel":
@@ -347,7 +361,7 @@ export const account = {
 
   "checkout.cryptoPageMetaTitle": "Pago con criptomonedas",
   "checkout.cryptoPageMetaDescription":
-    "Paga tu pedido de eSIM con Binance-Peg USDT en BNB Smart Chain.",
+    "Paga tu pedido de eSIM con Bitcoin, Ethereum o USDT.",
   "checkout.cryptoPaymentTitle": "Completa tu pago con criptomonedas",
   "checkout.cryptoPaymentLead":
     "Envía el importe exacto indicado abajo desde tu cartera. El pedido se confirma solo tras la verificación independiente en la cadena de bloques.",

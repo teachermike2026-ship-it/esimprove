@@ -33,7 +33,7 @@ export default async function ReconciliationPage() {
           <p className="eyebrow">Money</p>
           <h1>Reconciliation</h1>
           <p className="muted">
-            ESIMPROVE paid orders compared with verified Whop payments, confirmed USDT transfers and provider-confirmed
+            ESIMPROVE paid orders compared with verified Whop payments, confirmed crypto transfers and provider-confirmed
             refunds, per day (UTC, last 30 days). Only verified payments count; return pages never do.
           </p>
         </div>
@@ -48,7 +48,7 @@ export default async function ReconciliationPage() {
           <strong>{usd(totals.whop)}</strong>
         </article>
         <article className="card stat kpi-card">
-          <span>USDT confirmed</span>
+          <span>Crypto confirmed</span>
           <strong>{usd(totals.usdt)}</strong>
         </article>
         <article className="card stat kpi-card">
@@ -66,7 +66,7 @@ export default async function ReconciliationPage() {
                 <th>Day</th>
                 <th>Paid orders</th>
                 <th>Whop verified</th>
-                <th>USDT confirmed</th>
+                <th>Crypto confirmed</th>
                 <th>Confirmed refunds</th>
                 <th>In review</th>
                 <th>Unmatched</th>

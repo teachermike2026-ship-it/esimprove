@@ -1544,6 +1544,59 @@ select {
   background: var(--surface);
 }
 
+.coin-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.coin-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.coin-option.is-selected {
+  border-color: var(--teal-600);
+  box-shadow: 0 0 0 1px var(--teal-600);
+}
+
+.coin-option:focus-within {
+  outline: 2px solid var(--teal-600);
+  outline-offset: 2px;
+}
+
+.coin-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.coin-option svg {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.coin-option span {
+  display: grid;
+  line-height: 1.25;
+}
+
+.coin-option small {
+  color: var(--muted);
+}
+
 .payment-method-badges {
   display: flex;
   flex-wrap: wrap;
@@ -10223,10 +10276,10 @@ details.dest-faq > :not(summary) {
   background: var(--brand-green, #22b45f);
 }
 .order-progress-step.is-current {
-  color: var(--brand-blue, #1d63ed);
+  color: var(--teal-600);
 }
 .order-progress-step.is-current .order-progress-dot {
-  border-color: var(--brand-blue, #1d63ed);
+  border-color: var(--teal-600);
   box-shadow: 0 0 0 4px rgba(29, 99, 237, 0.15);
   animation: order-progress-pulse 1.4s ease-in-out infinite;
 }

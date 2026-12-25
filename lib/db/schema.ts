@@ -273,10 +273,11 @@ export const payments = pgTable(
 );
 
 /**
- * Crypto payment requests. One row per customer order paid in Binance-Peg
- * USDT on BNB Smart Chain.
+ * Crypto payment requests. One row per customer order paid in USDT (chain 56),
+ * Bitcoin (chain 0) or Ethereum (chain 1); see lib/payments/crypto/assets.ts.
+ * `amountUsdt` holds the readable amount in that coin.
  *
- * `amountRaw` is the exact base-unit token amount (18 decimals) and is stored
+ * `amountRaw` is the exact base-unit amount (wei or satoshi) and is stored
  * as NUMERIC(78,0) so it can be compared without JavaScript floating point.
  * The unique index on `amountRaw` is the concurrency-safe amount reservation:
  * two pending orders can never share the same payable amount.

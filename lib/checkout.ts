@@ -26,8 +26,10 @@ import {
   createCryptoPayment,
   cryptoPaymentUrl,
   getCryptoPaymentByOrderId,
+  quoteCryptoRate,
 } from "@/lib/payments/crypto/payment-service";
 import { loadCryptoPaymentConfig } from "@/lib/payments/crypto/config";
+import { CRYPTO_ASSETS, cryptoAssetByChain, type CryptoAssetKey } from "@/lib/payments/crypto/assets";
 import { checkFulfillmentReadiness } from "@/lib/fulfillment-readiness";
 import {
   DEFAULT_CHECKOUT_PAYMENT_METHOD,
@@ -64,6 +66,8 @@ export interface CreateCheckoutInput {
   termsVersion?: string;
   /** Card is the default; crypto requires a complete server configuration. */
   paymentMethod?: CheckoutPaymentMethod;
+  /** Which coin, for crypto payments. USDT when omitted. */
+  cryptoAsset?: CryptoAssetKey;
 }
 
 export interface CheckoutResult {
@@ -227,11 +231,24 @@ async function createPaymentForOrder(
   };
 }
 
+async function cryptoRate(asset: CryptoAssetKey): Promise<bigint | null> {
+  try {
+    return await quoteCryptoRate(asset);
+  } catch (error) {
+    console.error("Crypto price lookup failed", error instanceof Error ? error.message : "unknown error");
+    throw new CheckoutError(
+      "unavailable",
+      `The ${CRYPTO_ASSETS[asset].symbol} price is not available right now. No order was created and no payment was taken. Try again in a moment or choose another payment method.`,
+    );
+  }
+}
+
 export async function createCheckout(
   db: Database,
   input: CreateCheckoutInput,
 ): Promise<CheckoutResult> {
   const paymentMethod = input.paymentMethod ?? DEFAULT_CHECKOUT_PAYMENT_METHOD;
+  const cryptoAsset = input.cryptoAsset ?? "usdt";
   const customerEmail = input.email?.trim().toLowerCase() ?? "";
   const customerName = input.name?.trim() ?? "";
   const customerCountry = input.country?.trim() ?? "";
@@ -366,6 +383,14 @@ export async function createCheckout(
 
     if (paymentMethod === "crypto") {
       const existingCrypto = await getCryptoPaymentByOrderId(db, existing.id);
+      const existingAsset = existingCrypto ? cryptoAssetByChain(existingCrypto.chainId) : null;
+      if (existingAsset && existingAsset.key !== cryptoAsset) {
+        // One order has one payment request: money may already be on its way.
+        throw new CheckoutError(
+          "unavailable",
+          `This order is already waiting for ${existingAsset.symbol}. Reload this page to start again with ${CRYPTO_ASSETS[cryptoAsset].symbol}.`,
+        );
+      }
       const crypto = existingCrypto
         ? { cryptoPaymentId: existingCrypto.id, paymentId: existingCrypto.paymentId }
         : await createCryptoPayment(db, {
@@ -373,6 +398,8 @@ export async function createCheckout(
             amountMinor: existing.totalMinor,
             currency: existing.currency,
             userId: existing.userId,
+            asset: cryptoAsset,
+            rateCents: await cryptoRate(cryptoAsset),
           });
       const cryptoUrl = cryptoPaymentUrl(crypto.cryptoPaymentId, accessToken);
       return {
@@ -436,6 +463,9 @@ export async function createCheckout(
       paymentMethod: "card",
     };
   }
+
+  // Ask for the market price first: without one, no order is created.
+  const rateCents = paymentMethod === "crypto" ? await cryptoRate(cryptoAsset) : null;
 
   const orderId = newId("order");
   const orderNumber = generateOrderNumber();
@@ -503,6 +533,8 @@ export async function createCheckout(
       amountMinor: totals.totalMinor,
       currency,
       userId: input.userId ?? null,
+      asset: cryptoAsset,
+      rateCents,
     });
     const cryptoUrl = cryptoPaymentUrl(cryptoPayment.cryptoPaymentId, accessToken);
     await recordAudit(db, {

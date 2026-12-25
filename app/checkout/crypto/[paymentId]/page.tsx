@@ -5,7 +5,8 @@ import { getDb } from "@/lib/db/client";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { loadAuthorizedCryptoPayment } from "@/lib/payments/crypto/access";
-import { loadCryptoPaymentConfig } from "@/lib/payments/crypto/config";
+import { loadCryptoPaymentConfig, nativeCryptoPaymentConfig } from "@/lib/payments/crypto/config";
+import { cryptoAssetByChain } from "@/lib/payments/crypto/assets";
 import { CryptoPaymentPanel } from "@/components/crypto-payment-panel";
 import { getOrderItems } from "@/lib/orders";
 import { formatMoney } from "@/lib/money";
@@ -42,18 +43,25 @@ export default async function CryptoPaymentPage({
     redirect(`/checkout/success?${query.toString()}`);
   }
 
-  const config = loadCryptoPaymentConfig();
+  const coin = cryptoAssetByChain(payment.chainId);
+  const config = coin.key === "usdt" ? loadCryptoPaymentConfig() : nativeCryptoPaymentConfig(coin.key);
   if (!config) notFound();
   const items = await getOrderItems(db, order.id);
 
   let qrDataUrl = "";
   try {
-    qrDataUrl = await QRCode.toDataURL(payment.receivingAddress, {
+    qrDataUrl = await QRCode.toDataURL(
+      // Bitcoin wallets read the exact amount from this standard link (BIP 21).
+      coin.key === "btc"
+        ? `bitcoin:${payment.receivingAddress}?amount=${payment.amountUsdt}`
+        : payment.receivingAddress,
+      {
       errorCorrectionLevel: "M",
       margin: 2,
       width: 280,
       color: { dark: "#0d2b16", light: "#ffffff" },
-    });
+    },
+    );
   } catch {
     // The address remains visible and copyable; no fake QR is rendered.
     qrDataUrl = "";
@@ -78,13 +86,21 @@ export default async function CryptoPaymentPage({
           <strong dir="ltr">{formatMoney(order.totalMinor, order.currency, locale)}</strong>
         </div>
         <div className="crypto-order-total">
-          <span>{t("checkout.cryptoTotalUsdt")}</span>
-          <strong dir="ltr">{payment.amountUsdt} USDT</strong>
+          <span>{coin.key === "usdt" ? t("checkout.cryptoTotalUsdt") : t("checkout.coinTotal", { symbol: coin.symbol })}</span>
+          <strong dir="ltr">{payment.amountUsdt} {coin.symbol}</strong>
         </div>
-        <p className="form-note">{t("checkout.cryptoUniqueAmountNote")}</p>
+        <p className="form-note">
+          {coin.key === "usdt"
+            ? t("checkout.cryptoUniqueAmountNote")
+            : t("checkout.coinRateNote", {
+                symbol: coin.symbol,
+                rate: formatMoney(Number(payment.metadata?.usdRateCents ?? 0), "USD", locale),
+              })}
+        </p>
       </section>
 
       <CryptoPaymentPanel
+        coin={coin.key}
         orderId={order.id}
         orderNumber={order.orderNumber}
         reference={payment.reference}

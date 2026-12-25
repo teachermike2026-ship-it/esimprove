@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
 import { listAdminPayments, listAdminWebhookEvents } from "@/lib/admin";
 import { listUsdtPayments } from "@/lib/admin-ops";
+import { cryptoAssetByChain } from "@/lib/payments/crypto/assets";
 import { formatDate, formatMoney } from "@/lib/money";
 import { StatusBadge } from "@/components/status-badge";
 
@@ -125,14 +126,14 @@ export default async function AdminPaymentsPage() {
         )}
       </section>
       <section className="card form section-tight" aria-labelledby="usdt-title">
-        <h2 id="usdt-title">USDT (BEP-20) payments</h2>
+        <h2 id="usdt-title">Crypto payments (USDT, BTC, ETH)</h2>
         <p className="muted small">
           Payment requests and on-chain verification results. An order is paid only after the transfer is verified on
-          BNB Smart Chain with enough confirmations; a customer&apos;s page alone never marks it paid.
+          its blockchain with enough confirmations; a customer&apos;s page alone never marks it paid.
           {" "}
           {Object.entries(usdt.counts)
             .map(([status, n]) => `${n} ${status.replaceAll("_", " ")}`)
-            .join(" · ") || "No USDT payments yet."}
+            .join(" · ") || "No crypto payments yet."}
         </p>
         {usdt.rows.length > 0 ? (
           <div className="table-wrap">
@@ -154,12 +155,12 @@ export default async function AdminPaymentsPage() {
                   <tr key={row.id}>
                     <td>{row.orderNumber}</td>
                     <td>
-                      {row.amountUsdt} USDT
+                      {row.amountUsdt} {cryptoAssetByChain(row.chainId).symbol}
                       <br />
                       <span className="small muted">{formatMoney(row.originalAmountMinor, row.originalCurrency)}</span>
                     </td>
                     <td className="small">
-                      Chain {row.chainId} · {row.paymentAsset}
+                      {cryptoAssetByChain(row.chainId).network} · {row.paymentAsset}
                     </td>
                     <td>
                       <StatusBadge status={row.status} />
@@ -167,7 +168,7 @@ export default async function AdminPaymentsPage() {
                     <td>{row.confirmations}</td>
                     <td className="small">
                       {row.txHash ? (
-                        <a href={`https://bscscan.com/tx/${row.txHash}`} target="_blank" rel="noreferrer">
+                        <a href={`${cryptoAssetByChain(row.chainId).txBaseUrl}${row.txHash}`} target="_blank" rel="noreferrer">
                           {row.txHash.slice(0, 10)}…{row.txHash.slice(-6)}
                         </a>
                       ) : (
@@ -191,7 +192,7 @@ export default async function AdminPaymentsPage() {
       </section>
 
       <p className="form-note section-tight">
-        Daily totals of paid orders against verified Whop and USDT payments are on{" "}
+        Daily totals of paid orders against verified Whop and crypto payments are on{" "}
         <a href="/admin/reconciliation">Reconciliation</a>.
       </p>
     </>

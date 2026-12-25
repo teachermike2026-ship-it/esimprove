@@ -6,6 +6,7 @@ import { formatData, formatDate, formatMoney } from "@/lib/money";
 import { AlertIcon, ArrowRight, ClockIcon, QrIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { statusLabel } from "@/lib/i18n/status";
+import { CRYPTO_ASSETS, cryptoAssetByChain } from "@/lib/payments/crypto/assets";
 import { EsimActivationPanel } from "@/components/esim-activation-panel";
 
 const CRYPTO_STATUS_KEYS: Record<string, string> = {
@@ -49,6 +50,7 @@ export async function OrderDetail({
 }) {
   const { t, href } = await getI18n();
   const { order, items } = view;
+  const coin = cryptoAssetByChain(view.cryptoPayment?.chainId ?? CRYPTO_ASSETS.usdt.chainId);
   // Internal entries (admin alerts and notes, manual-review reasons) are never
   // shown to customers.
   const events = includeInternalEvents ? view.events : view.events.filter((event) => !isInternalOrderEvent(event.type));
@@ -112,17 +114,17 @@ export async function OrderDetail({
       ) : null}
 
       {view.cryptoPayment ? (
-        // Website USDT payment details: never shown in the Android app.
+        // Website crypto payment details: never shown in the Android app.
         <section className="card form" aria-labelledby="order-crypto-title" data-app-purchase-ui="">
           <h2 id="order-crypto-title">{t("order.cryptoPaymentTitle")}</h2>
           <dl className="crypto-order-facts">
             <div>
               <dt>{t("order.cryptoMethod")}</dt>
-              <dd>USDT · BEP-20 (BNB Smart Chain)</dd>
+              <dd>{coin.key === "usdt" ? "USDT · BEP-20 (BNB Smart Chain)" : `${coin.name} (${coin.symbol})`}</dd>
             </div>
             <div>
               <dt>{t("order.cryptoAmount")}</dt>
-              <dd dir="ltr">{view.cryptoPayment.amountUsdt} USDT</dd>
+              <dd dir="ltr">{view.cryptoPayment.amountUsdt} {coin.symbol}</dd>
             </div>
             <div>
               <dt>{t("order.cryptoStatus")}</dt>
@@ -133,7 +135,7 @@ export async function OrderDetail({
                 <dt>{t("order.cryptoTransaction")}</dt>
                 <dd dir="ltr">
                   <a
-                    href={`https://bscscan.com/tx/${view.cryptoPayment.txHash}`}
+                    href={`${coin.txBaseUrl}${view.cryptoPayment.txHash}`}
                     target="_blank"
                     rel="noreferrer noopener"
                   >

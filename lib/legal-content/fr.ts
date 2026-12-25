@@ -42,7 +42,7 @@ export const fr: LegalLanguagePack = {
               ul: [
                 "les présentes conditions générales ;",
                 "les [conditions du service eSIM et de livraison](/legal/esim-service) (compatibilité, couverture, activation et validité) ;",
-                "les [conditions de paiement](/legal/payments) (carte et USDT) ;",
+                "les [conditions de paiement](/legal/payments) (carte et cryptomonnaies) ;",
                 "la [politique de remboursement, d'annulation et de rétractation](/legal/refunds).",
               ],
             },
@@ -72,7 +72,7 @@ export const fr: LegalLanguagePack = {
           heading: "5. Prix",
           blocks: [
             "Les prix sont affichés en dollars américains (USD). Le total affiché lors du paiement est le total que vous payez à ESIMPROVE. Nous n'ajoutons aucun frais après la commande et aucun supplément selon le moyen de paiement choisi. Pour les paiements par carte, Apple Pay et Google Pay, notre prestataire de paiement (Whop) peut ajouter la taxe de vente ou la TVA applicable dans votre pays ; elle est affichée dans le formulaire de paiement avant le paiement.",
-            "Pour un paiement en USDT, le total est converti au taux de 1 USDT = 1 USD. Un montant unique d'au plus 0,0099 USDT (moins d'un cent américain) est ajouté pour identifier votre transfert. Voir les [conditions de paiement](/legal/payments).",
+            "Pour un paiement en USDT, le total est converti au taux de 1 USDT = 1 USD. Un montant unique d'au plus 0,0099 USDT (moins d'un cent américain) est ajouté pour identifier votre transfert. Les montants en Bitcoin et en Ethereum sont fixés au prix du marché et restent valables 30 minutes. Voir les [conditions de paiement](/legal/payments).",
             "Votre banque, l'émetteur de votre carte, votre portefeuille ou votre plateforme d'échange peut facturer ses propres frais, par exemple de conversion de devises ou de réseau blockchain (gas). Ces frais relèvent de votre relation avec ce prestataire.",
             "En cas d'erreur de prix manifeste, nous vous prévenons avant la livraison de l'eSIM. Vous pouvez alors confirmer la commande au bon prix ou l'annuler et être remboursé intégralement.",
           ],
@@ -86,7 +86,7 @@ export const fr: LegalLanguagePack = {
                 "Vous choisissez un forfait, vérifiez le récapitulatif et le total, et acceptez les présentes conditions.",
                 "Vous demandez la fourniture immédiate de l'eSIM et reconnaissez l'effet de cette demande sur votre droit de rétractation (voir la section 9).",
                 "Vous cliquez sur **Commande avec obligation de paiement**.",
-                "Le contrat est conclu lorsque votre paiement est confirmé : pour une carte, lorsque le prestataire de paiement l'approuve ; pour l'USDT, lorsque le transfert est vérifié sur BNB Smart Chain.",
+                "Le contrat est conclu lorsque votre paiement est confirmé : pour une carte, lorsque le prestataire de paiement l'approuve ; pour une cryptomonnaie, lorsque le transfert est vérifié sur sa blockchain.",
               ],
             },
             "Nous pouvons refuser une commande avant la confirmation du paiement, par exemple si un forfait est momentanément indisponible ou si la commande semble frauduleuse. Si nous refusons une commande après votre paiement, nous vous remboursons intégralement.",
@@ -273,7 +273,7 @@ export const fr: LegalLanguagePack = {
           id: "delivery",
           heading: "6. Délais de livraison",
           blocks: [
-            "Nous commandons votre eSIM auprès de notre fournisseur dès la confirmation du paiement. Les détails de l'eSIM apparaissent généralement sur votre page de commande en quelques minutes. Un paiement par carte est confirmé lorsque le prestataire l'approuve. Un paiement en USDT est confirmé après 15 confirmations sur BNB Smart Chain, ce qui prend normalement moins d'une minute après votre transfert.",
+            "Nous commandons votre eSIM auprès de notre fournisseur dès la confirmation du paiement. Les détails de l'eSIM apparaissent généralement sur votre page de commande en quelques minutes. Un paiement par carte est confirmé lorsque le prestataire l'approuve. Un paiement en USDT est confirmé après 15 confirmations sur BNB Smart Chain, ce qui prend normalement moins d'une minute après votre transfert. Un paiement en Ethereum demande 12 confirmations (quelques minutes) et un paiement en Bitcoin 1 confirmation (en général 10 à 30 minutes, parfois plus).",
             "Nous n'envoyons pas encore l'eSIM par e-mail. Conservez le lien sécurisé affiché après le paiement, ou créez un compte pour retrouver vos eSIM dans **Mes eSIM**.",
           ],
         },
@@ -302,7 +302,7 @@ export const fr: LegalLanguagePack = {
 
     payments: () => ({
       title: "Conditions de paiement",
-      description: "Fonctionnement des paiements par carte et en USDT (BEP-20), moment où une commande est payée, et traitement des paiements erronés, tardifs ou partiels.",
+      description: "Fonctionnement des paiements par carte, en USDT (BEP-20), en Bitcoin et en Ethereum, moment où une commande est payée, et traitement des paiements erronés, tardifs ou partiels.",
       intro:
         "Cette page explique les moyens de paiement acceptés par ESIMPROVE, le moment où votre commande est considérée comme payée et la gestion des problèmes de paiement. Elle fait partie de nos [conditions générales](/legal/terms).",
       sections: [
@@ -313,7 +313,8 @@ export const fr: LegalLanguagePack = {
             {
               ul: [
                 "**Carte bancaire.** Les paiements par carte (et Apple Pay ou Google Pay si votre appareil les prend en charge) sont traités par notre prestataire de paiement, Whop, dans son formulaire sécurisé affiché dans notre page de paiement. Le formulaire de Whop demande les informations nécessaires pour traiter et sécuriser le paiement, comme votre adresse e-mail, vos données de carte et vos nom, pays et adresse de facturation. Elles sont transmises directement à Whop selon sa propre politique de confidentialité ; ESIMPROVE ne voit ni ne conserve jamais votre numéro de carte.",
-                "**USDT (BEP-20) sur BNB Smart Chain.** La seule cryptomonnaie acceptée est le Tether USD (USDT), sous forme de jeton BEP-20 sur BNB Smart Chain (chain ID 56). L'adresse du contrat du jeton est 0x55d398326f99059fF775485246999027B3197955.",
+                "**USDT (BEP-20) sur BNB Smart Chain.** Le Tether USD (USDT) n'est accepté que sous forme de jeton BEP-20 sur BNB Smart Chain (chain ID 56). L'adresse du contrat du jeton est 0x55d398326f99059fF775485246999027B3197955.",
+                "**Bitcoin (BTC) et Ethereum (ETH).** Acceptés uniquement sur leur propre réseau. La section 9 explique le montant, les confirmations et les remboursements.",
               ],
             },
             "Aucun moyen de paiement n'entraîne de frais supplémentaires.",
@@ -400,7 +401,7 @@ export const fr: LegalLanguagePack = {
             {
               ul: [
                 "L'USDT est un stablecoin émis par une société privée. Ce n'est pas une monnaie ayant cours légal, et sa valeur peut s'écarter d'un dollar américain.",
-                "Nous acceptons l'USDT uniquement comme moyen de payer des forfaits eSIM. Nous n'échangeons, ne conservons ni n'investissons de cryptomonnaies pour nos clients, et rien sur ce site ne constitue un conseil financier.",
+                "Nous acceptons les cryptomonnaies uniquement comme moyen de payer des forfaits eSIM. Nous n'échangeons, ne conservons ni n'investissons de cryptomonnaies pour nos clients, et rien sur ce site ne constitue un conseil financier.",
                 "Les transactions blockchain sont publiques. Votre adresse d'envoi et la transaction restent visibles en permanence sur la blockchain (voir la [politique de confidentialité](/legal/privacy)).",
                 "Il vous appartient de respecter les règles fiscales et relatives aux cryptomonnaies de votre pays.",
               ],
@@ -412,7 +413,26 @@ export const fr: LegalLanguagePack = {
           heading: "8. Rétrofacturations et litiges de paiement",
           blocks: [
             "En cas de problème avec un paiement par carte, contactez-nous d'abord : nous pouvons généralement le régler plus vite qu'une rétrofacturation (chargeback). Vous conservez tout droit de contester un paiement par carte auprès de votre banque. En cas de contestation, nous pouvons communiquer au prestataire de paiement les éléments relatifs à la commande, à la livraison et à l'assistance pour y répondre.",
-            "Les paiements en cryptomonnaie ne peuvent pas faire l'objet d'une rétrofacturation. Les problèmes de paiement en USDT se règlent directement avec nous, comme décrit ci-dessus.",
+            "Les paiements en cryptomonnaie ne peuvent pas faire l'objet d'une rétrofacturation. Les problèmes de paiement en cryptomonnaie se règlent directement avec nous, comme décrit ci-dessus.",
+          ],
+        },
+        {
+          id: "bitcoin-ethereum",
+          heading: "9. Paiements en Bitcoin et en Ethereum",
+          blocks: [
+            {
+              ul: [
+                "**Montant.** Votre total en dollars américains est converti au prix du marché du moment, relevé sur des plateformes d'échange publiques lorsque vous passez au paiement. Nous n'ajoutons aucune marge. Le montant est arrondi au-dessus et un très petit montant unique (au plus 0,0000005 BTC ou 0,000001 ETH) est ajouté pour identifier votre commande. Le montant exact et le taux s'affichent avant tout envoi.",
+                "**Délai.** Le montant est valable **30 minutes**. Les frais de réseau sont prélevés par votre portefeuille ou votre plateforme, et la totalité du montant affiché doit arriver à notre adresse.",
+                "**Moment du paiement.** Bitcoin après **1 confirmation**, Ethereum après **12 confirmations**. Un transfert Bitcoin envoyé à temps est accepté même si sa confirmation prend plus longtemps.",
+                "**Problèmes.** La section 5 s'applique aussi : un montant erroné ou tardif n'est pas accepté automatiquement, il est examiné par une personne. Des ethers envoyés par un contrat intelligent, comme le font certaines plateformes et certains portefeuilles, peuvent aussi demander une vérification manuelle.",
+                "**Remboursements.** Nous remboursons la valeur en dollars américains de votre paiement, dans la même cryptomonnaie, au prix du marché au moment du remboursement. La quantité remboursée peut donc être supérieure ou inférieure à celle envoyée. Les frais de réseau sont à notre charge.",
+                "**Variations de prix.** Les prix du Bitcoin et de l'Ethereum peuvent changer vite. Cela ne modifie pas votre commande une fois payée.",
+              ],
+            },
+            {
+              callout: "Envoyez des bitcoins uniquement sur le réseau Bitcoin et des ethers uniquement sur le réseau Ethereum. Les envois sur un autre réseau, comme une couche 2 d'Ethereum, ne sont pas détectés et peuvent être perdus.",
+            },
           ],
         },
       ],
@@ -486,7 +506,7 @@ export const fr: LegalLanguagePack = {
                 "votre numéro de commande et l'e-mail utilisé pour la commande ;",
                 "ce qui s'est passé et quand, avec les messages d'erreur ou captures d'écran ;",
                 "si l'eSIM a été installée ou utilisée ;",
-                "pour un remboursement en USDT : l'adresse de portefeuille à rembourser, si elle diffère de celle qui a servi au paiement.",
+                "pour un remboursement en cryptomonnaie : l'adresse de portefeuille à rembourser, si elle diffère de celle qui a servi au paiement.",
               ],
             },
             "Ne nous envoyez jamais votre mot de passe, vos codes à usage unique, votre numéro de carte, votre clé privée ou votre phrase de récupération.",
@@ -500,7 +520,7 @@ export const fr: LegalLanguagePack = {
               ul: [
                 "Nous répondons aux demandes de remboursement sous 5 jours ouvrés et versons les remboursements acceptés sous 14 jours.",
                 "Les paiements par carte sont remboursés sur la même carte, via le prestataire de paiement. Votre banque peut mettre quelques jours de plus à l'afficher.",
-                "Les paiements en USDT sont remboursés en USDT (BEP-20), comme décrit dans les [conditions de paiement](/legal/payments#crypto-refunds). Les frais de réseau du remboursement sont à notre charge.",
+                "Les paiements en USDT sont remboursés en USDT (BEP-20), comme décrit dans les [conditions de paiement](/legal/payments#crypto-refunds). Les paiements en Bitcoin et en Ethereum sont remboursés dans la même cryptomonnaie, pour la valeur en dollars américains de votre paiement. Les frais de réseau du remboursement sont à notre charge.",
                 "Si nous refusons une demande, nous expliquons pourquoi et indiquons comment faire une réclamation. Un refus ne supprime jamais un droit que la loi impérative vous accorde.",
               ],
             },
@@ -535,7 +555,7 @@ export const fr: LegalLanguagePack = {
                   ["Commande", "e-mail, nom, pays de résidence, forfait, quantité, prix, statut, version des conditions acceptée, votre demande de fourniture immédiate", "Vous, lors du paiement"],
                   ["eSIM", "ICCID, code d'activation / code QR, statut de l'eSIM, date d'expiration", "Notre fournisseur d'eSIM"],
                   ["Paiement par carte", "montant, statut et référence du prestataire. **Nous ne recevons jamais votre numéro de carte.**", "Prestataire de paiement"],
-                  ["Paiement en USDT", "adresse du portefeuille émetteur, hash de transaction, montant et confirmations", "BNB Smart Chain (public)"],
+                  ["Paiement en cryptomonnaie", "adresse du portefeuille émetteur, hash de transaction, montant et confirmations", "BNB Smart Chain, Bitcoin ou Ethereum (public)"],
                   ["Compte", "nom, e-mail, mot de passe (conservé uniquement sous forme de hachage sécurisé), sessions de connexion", "Vous"],
                   ["Assistance et demandes relatives aux données", "vos messages et nos réponses, statut de la demande", "Vous"],
                   ["Preuves de consentement", "vos choix concernant les cookies et le marketing, et la version des conditions acceptée, horodatés", "Vous"],
@@ -582,7 +602,7 @@ export const fr: LegalLanguagePack = {
                   ["Netlify (États-Unis)", "Hébergement du site", "Données techniques nécessaires à l'affichage du site"],
                   ["Neon (base de données hébergée sur Amazon Web Services, États-Unis)", "Base de données", "Les données décrites à la section 2"],
                   ["eSIM Access (notre grossiste eSIM)", "Émission des profils eSIM", "Le forfait commandé et une référence de transaction anonyme. **Nous n'envoyons pas votre nom ni votre e-mail au fournisseur.**"],
-                  ["NodeReal (fournisseur de données blockchain)", "Lecture de BNB Smart Chain pour vérifier les paiements en USDT", "Requêtes portant sur notre adresse de réception et des hash de transaction (données publiques de la blockchain)"],
+                  ["Fournisseurs de données blockchain (NodeReal ; mempool.space et Blockstream ; dRPC, Cloudflare et PublicNode)", "Lecture de BNB Smart Chain, Bitcoin et Ethereum pour vérifier les paiements en cryptomonnaie", "Requêtes portant sur notre adresse de réception et des hash de transaction (données publiques de la blockchain)"],
                   ["Whop (prestataire de paiement par carte)", "Traitement des paiements par carte, Apple Pay et Google Pay", "Données saisies dans son formulaire de paiement (e-mail, carte et facturation), avec la référence et le montant de la commande. La politique de confidentialité de Whop s'applique également."],
                   ["Google et Apple (connexion facultative)", "Vous connectent si vous choisissez Continuer avec Google ou Apple", "Votre identifiant de compte chez ce fournisseur, votre e-mail vérifié et votre nom"],
                   ["Resend (envoi d'e-mails, lorsqu'il est activé)", "Envoie des e-mails facultatifs de commande et d'eSIM", "Votre adresse e-mail et le contenu du message"],
@@ -599,7 +619,7 @@ export const fr: LegalLanguagePack = {
               },
             },
             "Nous ne vendons pas vos données personnelles et ne les utilisons pas pour du profilage publicitaire. Nous pouvons communiquer des données si la loi l'exige, pour constater ou défendre des droits en justice, ou pour prévenir la fraude.",
-            "**Blockchain publique.** Si vous payez en USDT, votre transaction (y compris votre adresse d'envoi et le montant) est inscrite de façon permanente sur BNB Smart Chain, qui est publique. Personne, nous compris, ne peut l'effacer.",
+            "**Blockchain publique.** Si vous payez en cryptomonnaie, votre transaction (y compris votre adresse d'envoi et le montant) est inscrite de façon permanente sur la blockchain de cette cryptomonnaie, qui est publique. Personne, nous compris, ne peut l'effacer.",
           ],
         },
         {

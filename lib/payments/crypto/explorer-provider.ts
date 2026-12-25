@@ -18,6 +18,8 @@ export interface TokenTransfer {
   timestamp: Date;
   tokenSymbol?: string;
   tokenDecimals?: number;
+  /** Ether that arrived from inside a contract: no direct transaction to verify. */
+  viaContract?: boolean;
 }
 
 export interface TokenTransferQuery {

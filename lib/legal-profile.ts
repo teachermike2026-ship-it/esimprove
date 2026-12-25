@@ -46,11 +46,13 @@ export const LEGAL_PLATFORM_LINE =
  * 2026-12-18: removed the company-registration sentences and the
  * "Company / VAT number: None" rows. Same version (no new terms to accept);
  * only the "last updated" date moves.
+ * 2.2 (2026-12-25): Bitcoin and Ethereum payments added next to USDT (amount,
+ * confirmations, refunds, blockchain data providers).
  */
-export const LEGAL_DOCUMENT_VERSION = "2.1";
+export const LEGAL_DOCUMENT_VERSION = "2.2";
 
-export const LEGAL_EFFECTIVE_DATE = "2026-12-18";
+export const LEGAL_EFFECTIVE_DATE = "2026-12-25";
 
 /** Display form of LEGAL_EFFECTIVE_DATE. */
-export const LEGAL_EFFECTIVE_DATE_LABEL = "18 December 2026";
+export const LEGAL_EFFECTIVE_DATE_LABEL = "25 December 2026";
 

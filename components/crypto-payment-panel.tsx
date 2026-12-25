@@ -12,6 +12,7 @@ import {
   ShieldIcon,
 } from "@/components/icons";
 import { useI18n } from "@/components/i18n-provider";
+import { isCryptoTxHash, type CryptoAssetKey } from "@/lib/payments/crypto/assets";
 
 export type CryptoPanelStatus =
   | "pending"
@@ -23,6 +24,7 @@ export type CryptoPanelStatus =
   | "verification_error";
 
 export interface CryptoPaymentPanelProps {
+  coin: CryptoAssetKey;
   orderId: string;
   orderNumber: string;
   reference: string;
@@ -79,10 +81,6 @@ const STATUS_VALUES: CryptoPanelStatus[] = [
 
 function isPanelStatus(value: unknown): value is CryptoPanelStatus {
   return typeof value === "string" && STATUS_VALUES.includes(value as CryptoPanelStatus);
-}
-
-function isTxHash(value: string): boolean {
-  return /^0x[0-9a-fA-F]{64}$/.test(value);
 }
 
 function formatCountdown(milliseconds: number): string {
@@ -157,6 +155,7 @@ function CopyField({
 export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
   const { t, href } = useI18n();
   const {
+    coin,
     orderId,
     orderNumber,
     reference,
@@ -177,6 +176,8 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
     qrDataUrl,
   } = props;
 
+  const isUsdt = coin === "usdt";
+  const words = { coin: asset, symbol: assetSymbol, network };
   const initialStatus: CryptoPanelStatus = isPanelStatus(props.initialStatus)
     ? props.initialStatus
     : "pending";
@@ -184,7 +185,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
   const [status, setStatus] = useState<CryptoPanelStatus>(initialStatus);
   const [confirmations, setConfirmations] = useState(props.initialConfirmations);
   const [txHash, setTxHash] = useState<string | null>(
-    props.initialTxHash && isTxHash(props.initialTxHash) ? props.initialTxHash : null,
+    props.initialTxHash && isCryptoTxHash(coin, props.initialTxHash) ? props.initialTxHash : null,
   );
   const [paidAt, setPaidAt] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
@@ -263,7 +264,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
             ? result.confirmations
             : 0,
         );
-        setTxHash(typeof result.txHash === "string" && isTxHash(result.txHash) ? result.txHash : null);
+        setTxHash(typeof result.txHash === "string" && isCryptoTxHash(coin, result.txHash) ? result.txHash : null);
         setPaidAt(typeof result.paidAt === "string" ? result.paidAt : null);
         setMessageCode(typeof result.messageCode === "string" ? result.messageCode : null);
         if (result.status === "paid") setTxInput("");
@@ -274,7 +275,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
         setChecking(false);
       }
     },
-    [accessToken, orderId],
+    [accessToken, coin, orderId],
   );
 
   useEffect(() => {
@@ -290,13 +291,13 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
 
   const submitTx = useCallback(() => {
     const candidate = txInput.trim();
-    if (!isTxHash(candidate)) {
-      setTxInputError("checkout.cryptoTxHashInvalid");
+    if (!isCryptoTxHash(coin, candidate)) {
+      setTxInputError(isUsdt ? "checkout.cryptoTxHashInvalid" : "checkout.coinTxInvalid");
       return;
     }
     setTxInputError(null);
     void check(candidate);
-  }, [check, txInput]);
+  }, [check, coin, isUsdt, txInput]);
 
   const statusKey: Record<CryptoPanelStatus, string> = {
     pending: "checkout.cryptoStatusPending",
@@ -348,7 +349,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
         <p className="crypto-amount-line">
           {t("checkout.cryptoSendExactly", { amount: amountUsdt, symbol: assetSymbol })}
         </p>
-        <p className="crypto-amount-note">{t("checkout.cryptoAmountNote")}</p>
+        <p className="crypto-amount-note">{t(isUsdt ? "checkout.cryptoAmountNote" : "checkout.coinAmountNote")}</p>
         <CopyField
           value={amountUsdt}
           label={t("checkout.cryptoCopyAmount")}
@@ -374,13 +375,15 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
         <div>
           <dt>{t("checkout.networkLabel")}</dt>
           <dd dir="ltr">
-            {network} · {standard}
+            {isUsdt ? `${network} · ${standard}` : network}
           </dd>
         </div>
-        <div>
-          <dt>{t("checkout.cryptoChainIdLabel")}</dt>
-          <dd dir="ltr">{chainId}</dd>
-        </div>
+        {coin === "btc" ? null : (
+          <div>
+            <dt>{t("checkout.cryptoChainIdLabel")}</dt>
+            <dd dir="ltr">{chainId}</dd>
+          </div>
+        )}
         <div>
           <dt>{t("checkout.cryptoConfirmationsRequired")}</dt>
           <dd>{requiredConfirmations}</dd>
@@ -403,7 +406,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
             </div>
           )}
           <p>
-            <QrIcon className="inline-icon" /> {t("checkout.cryptoQrNote")}
+            <QrIcon className="inline-icon" /> {t(coin === "btc" ? "checkout.coinQrNote" : "checkout.cryptoQrNote")}
           </p>
         </div>
 
@@ -422,7 +425,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
             <p className="form-note">{t("checkout.receivingWalletNote")}</p>
           </div>
 
-          <div className="crypto-value-block">
+          {isUsdt ? <div className="crypto-value-block">
             <span className="crypto-value-label">{t("checkout.tokenContractLabel")}</span>
             <span className="crypto-value" dir="ltr">
               {tokenContract}
@@ -434,7 +437,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
               failedLabel={t("checkout.cryptoCopyFailed")}
             />
             <p className="form-note">{t("checkout.tokenContractNote")}</p>
-          </div>
+          </div> : null}
         </div>
       </div>
 
@@ -442,7 +445,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
         <AlertIcon className="inline-icon" />
         <div className="crypto-callout-body">
           <strong>{t("checkout.cryptoNetworkWarningTitle")}</strong>
-          <p>{t("checkout.cryptoNetworkWarning")}</p>
+          <p>{isUsdt ? t("checkout.cryptoNetworkWarning") : t("checkout.coinWarning", words)}</p>
         </div>
       </div>
 
@@ -465,7 +468,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
           </button>
         </div>
 
-        <p className="crypto-status-note">{t(statusKey[status] + "Note")}</p>
+        <p className="crypto-status-note">{status === "paid" && !isUsdt ? t("checkout.coinPaidNote", words) : t(statusKey[status] + "Note")}{coin === "btc" && status === "confirming" ? ` ${t("checkout.coinBtcTime")}` : ""}</p>
 
         {showConfirmations ? (
           <div className="crypto-confirmations">
@@ -527,7 +530,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
             >
               {txHash}
             </a>{" "}
-            <span className="crypto-link-note">({t("checkout.cryptoViewOnBscScan")})</span>
+            <span className="crypto-link-note">({t(isUsdt ? "checkout.cryptoViewOnBscScan" : "checkout.coinViewExplorer")})</span>
           </p>
         ) : null}
 
@@ -576,7 +579,7 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
                   setTxInput(event.target.value);
                   if (txInputError) setTxInputError(null);
                 }}
-                placeholder={t("checkout.cryptoTxHashPlaceholder")}
+                placeholder={coin === "btc" ? undefined : t("checkout.cryptoTxHashPlaceholder")}
                 autoComplete="off"
                 spellCheck={false}
                 dir="ltr"
@@ -612,9 +615,9 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
           <ShieldIcon className="inline-icon" /> {t("checkout.paymentInstructionsTitle")}
         </h3>
         <ol className="crypto-instruction-list">
-          <li>{t("checkout.cryptoInstructionNetwork")}</li>
+          <li>{isUsdt ? t("checkout.cryptoInstructionNetwork") : t("checkout.coinWarning", words)}</li>
           <li>{t("checkout.cryptoInstructionExact", { amount: amountUsdt, symbol: assetSymbol })}</li>
-          <li>{t("checkout.cryptoInstructionFees")}</li>
+          <li>{t(isUsdt ? "checkout.cryptoInstructionFees" : "checkout.coinFees")}</li>
           <li>{t("checkout.cryptoInstructionSupport")}</li>
         </ol>
         <p className="form-note">{t("checkout.cryptoKeepOpen")}</p>
@@ -622,13 +625,19 @@ export function CryptoPaymentPanel(props: CryptoPaymentPanelProps) {
 
       <div className="crypto-section">
         <h3>{t("checkout.cryptoWalletHelpTitle")}</h3>
-        <p className="muted">{t("checkout.cryptoWalletHelpBody")}</p>
-        <p className="form-note">{t("checkout.cryptoNoAutoAmountNote")}</p>
+        <p className="muted">{isUsdt ? t("checkout.cryptoWalletHelpBody") : t("checkout.coinHelp", words)}</p>
+        {coin === "btc" ? (
+          <p className="form-note">{t("checkout.coinBtcTime")}</p>
+        ) : (
+          <p className="form-note">{t("checkout.cryptoNoAutoAmountNote")}</p>
+        )}
       </div>
 
-      <p className="crypto-required-note">
-        {t("checkout.cryptoRequiredConfirmationsNote", { count: requiredConfirmations })}
-      </p>
+      {requiredConfirmations > 1 ? (
+        <p className="crypto-required-note">
+          {t("checkout.cryptoRequiredConfirmationsNote", { count: requiredConfirmations })}
+        </p>
+      ) : null}
     </section>
   );
 }

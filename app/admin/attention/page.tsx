@@ -52,7 +52,7 @@ export default async function NeedsAttentionPage() {
         <article className="card stat kpi-card">
           <span>Medium</span>
           <strong>{counts.medium}</strong>
-          <p className="muted small">USDT transfers confirming for over an hour.</p>
+          <p className="muted small">Crypto transfers confirming for over an hour.</p>
         </article>
         <article className="card stat kpi-card">
           <span>Total open</span>

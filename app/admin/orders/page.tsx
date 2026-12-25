@@ -109,7 +109,7 @@ export default async function AdminOrdersPage({
           <select id="orders-method" name="method" defaultValue={filters.method}>
             <option value="">Any</option>
             <option value="card">Card (Whop)</option>
-            <option value="crypto">USDT</option>
+            <option value="crypto">Crypto</option>
           </select>
         </div>
         <div className="field">
@@ -166,7 +166,7 @@ export default async function AdminOrdersPage({
                   </td>
                   <td>{formatMoney(order.totalMinor, order.currency)}</td>
                   <td className="small">
-                    {order.paymentMethods === "crypto" ? "USDT" : order.paymentMethods === "whop" ? "Card" : order.paymentMethods}
+                    {order.paymentMethods === "crypto" ? "Crypto" : order.paymentMethods === "whop" ? "Card" : order.paymentMethods}
                   </td>
                   <td>
                     <StatusBadge status={order.paymentStatus} />

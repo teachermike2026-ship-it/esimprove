@@ -2,8 +2,8 @@ import { CreditCardIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 
 /**
- * The payment methods, as the owner asked for them. The checkout takes USDT
- * today; Bitcoin and Ethereum must work there before this goes live.
+ * The payment methods, as the owner asked for them. The checkout takes all
+ * of them; see lib/payments/crypto/assets.ts for the coins.
  */
 export async function PaymentBar() {
   const { t } = await getI18n();
