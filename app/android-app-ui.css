@@ -549,3 +549,22 @@ html[data-android-app="1"] [data-app-trim],
 html[data-android-app="1"] [data-app-trim][data-play-only][hidden] {
   display: none !important;
 }
+
+/* Destination page: the website shows the quick facts last; the app keeps them
+   right under the title, with the same spacing as before. */
+html[data-android-app="1"] main:has(> .dest-facts) {
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-android-app="1"] main:has(> .dest-facts) > :is(nav, .destination-hero) {
+  order: -2;
+}
+
+html[data-android-app="1"] main > .dest-facts {
+  order: -1;
+}
+
+html[data-android-app="1"] main:has(> .dest-facts) > .section:not(.dest-facts) {
+  margin-top: 0;
+}

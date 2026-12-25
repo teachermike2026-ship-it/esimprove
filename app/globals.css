@@ -7907,6 +7907,11 @@ html[lang="ar"] :where(h1, h2, h3, h4, h5, h6, p, a, span, li, button, label, in
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
 }
+.dest-plans-note > p {
+  max-width: 48rem;
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
+}
 .dest-picks {
   list-style: none;
   margin: 0;
