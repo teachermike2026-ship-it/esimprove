@@ -172,6 +172,12 @@ export const en = {
   "home.hero.title3": "with",
   "home.hero.lead":
     "Compare travel eSIM plans for {destinations} destinations across {regions} regions. Clear data, validity, and pricing up front — no plastic SIM, no roaming guesswork.",
+  "home.travel.title": "Travel eSIM.",
+  "home.travel.titleEnd": "No SIM card.",
+  "home.travel.lead": "Pick a country. Pay. You're online.",
+  "home.travel.planLine": "{data} · {days} days",
+  "home.travel.seeAll": "See all {count} countries",
+  "home.travel.payLabel": "Pay securely with:",
   "home.hero.searchLabel": "Search for a destination",
   "home.hero.searchPlaceholder": "Search for destination",
   "home.trust.label": "Coverage overview",

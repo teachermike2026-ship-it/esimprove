@@ -289,7 +289,8 @@ describe("app-only CSS", () => {
     expect(css).toContain('a[href*="/checkout"]:not([href*="/checkout/success"])');
     // USDT option in checkout and the home page payment-methods line.
     expect(source("components/checkout-form.tsx")).toMatch(/htmlFor="payment-method-crypto"\s+data-app-usdt-ui/);
-    expect(source("app/page.tsx")).toContain("data-app-usdt-ui");
+    expect(source("app/page.tsx")).toContain("<PaymentBar />");
+    expect(source("components/home/payment-bar.tsx")).toMatch(/<span data-app-usdt-ui=""> · Crypto/);
     expect(css).toMatch(/whop_only"\] \[data-app-usdt-ui\]/);
   });
 });

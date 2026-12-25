@@ -44,7 +44,7 @@ export default async function ContactPage({
       description: t("contact.routeCompatibilityBody"),
     },
     {
-      href: "/#faq",
+      href: "/legal/faq",
       title: t("contact.routeFaqTitle"),
       description: t("contact.routeFaqBody"),
     },

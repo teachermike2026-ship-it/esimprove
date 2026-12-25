@@ -36,7 +36,7 @@ export async function SiteFooter() {
         { href: "/guides", labelKey: "footer.helpCentre" },
         { href: "/guides", labelKey: "footer.installationGuide" },
         { href: "/compatibility", labelKey: "footer.deviceCompatibility" },
-        { href: "/#faq", labelKey: "footer.faq" },
+        { href: "/legal/faq", labelKey: "footer.faq" },
       ],
     },
     {

@@ -1,3 +1,4 @@
+import "./site-header.css";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { BrandMark } from "@/components/brand-mark";
@@ -13,7 +14,6 @@ import { CART_COOKIE } from "@/lib/cart-cookie";
 import {
   CartIcon,
   ChevronDownIcon,
-  HeadsetIcon,
   MenuIcon,
   UserIcon,
 } from "@/components/icons";
@@ -38,6 +38,7 @@ export async function SiteHeader() {
     { href: "/guides", label: t("nav.guides") },
     { href: "/about", label: t("nav.about") },
     { href: "/contact", label: t("nav.contact") },
+    { href: "/contact", label: t("nav.support"), className: "es-nav-support" },
   ];
 
   const cartLabel =
@@ -55,7 +56,7 @@ export async function SiteHeader() {
         <nav className="es-nav" aria-label={t("nav.primary")}>
           {navLinks.map((link) => (
             <Link
-              key={link.href}
+              key={link.label}
               href={href(link.href)}
               className={link.className}
             >
@@ -66,11 +67,6 @@ export async function SiteHeader() {
 
         <div className="es-header-actions">
           <KeepAppModeLinks />
-          <Link className="es-support-link" href={href("/contact")} aria-label={t("nav.support")}>
-            <HeadsetIcon />
-            <span>{t("nav.support")}</span>
-          </Link>
-
           <Link className="es-cart" href={href("/cart")} aria-label={cartLabel}>
             <CartIcon />
             {cartCount > 0 ? (
@@ -129,7 +125,7 @@ export async function SiteHeader() {
             <div className="es-mobile-panel">
               <nav aria-label={t("nav.mobile")}>
                 {navLinks.map((link) => (
-                  <Link key={link.href} href={href(link.href)}>
+                  <Link key={link.label} href={href(link.href)}>
                     {link.label}
                   </Link>
                 ))}

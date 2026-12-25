@@ -1,0 +1,41 @@
+/* Website header: plain text links, an outlined Sign in and a solid blue Get eSIM button. */
+.es-header .es-nav {
+  gap: 0;
+}
+
+.es-header .es-nav a {
+  padding: 9px 10px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+body:has(.es-home) .es-header .es-nav-home {
+  background: transparent;
+}
+
+.es-header .es-header-actions > .es-signin,
+.es-header .es-account > .es-signin,
+.es-header .es-get-esim {
+  border-radius: 9px;
+  white-space: nowrap;
+}
+
+.es-header .es-header-actions > a.es-signin svg,
+.es-header .es-get-esim svg {
+  display: none;
+}
+
+.es-header .es-get-esim span {
+  display: inline;
+}
+
+@media (min-width: 1001px) and (max-width: 1240px) {
+  .es-header .es-header-inner {
+    gap: 12px;
+  }
+
+  .es-header .es-nav a {
+    padding-inline: 6px;
+    font-size: 0.82rem;
+  }
+}
