@@ -339,133 +339,64 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
         </ol>
       </nav>
 
-      <div className="split">
-        <div className="stack">
-          <section className={`card plan-detail accent-${plan.accent}`}>
-            {demo ? (
-              <p>
-                <span className="badge badge-demo">{t("demo.badge")}</span>
-              </p>
-            ) : null}
-            <p className="eyebrow plan-card-place">
-              <DestinationFlag countryCode={plan.countryCode} name={countryName} coverage={plan.coverage} />
-              <span>
-                {countryName} · {planRegionName}
-              </span>
+      {/* Buy box first on phones, texts after it (globals.css, .plan-split). */}
+      <div className="split plan-split">
+        <section className={`card plan-detail accent-${plan.accent}`}>
+          {demo ? (
+            <p>
+              <span className="badge badge-demo">{t("demo.badge")}</span>
             </p>
-            <div className="plan-detail-head">
-              <div>
-                <h1>
-                  <span data-web-only="">{demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}</span>
-                  <span data-app-only="inline" hidden>
-                    {appPlanSentence}
-                  </span>
-                </h1>
-                <p className="lead" data-web-only="">
-                  {demo ? t("demo.shortDescription") : t("catalog.planDescription", { country: countryName })}
-                </p>
-              </div>
-            </div>
-            {/* Hidden in the Android app: the plain sentence above already says data, country and days. */}
-            <div className="plan-detail-stats" data-web-only="">
-              <div>
-                <strong dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</strong>
-                <span>{t("catalog.data")}</span>
-              </div>
-              <div>
-                <strong dir="ltr">
-                  {plan.validityDays} {t("common.days")}
-                </strong>
-                <span>{t("catalog.validity")}</span>
-              </div>
-              <div>
-                <strong>{demo ? t("demo.coverageValue") : plan.coverageSummary}</strong>
-                <span>{t("catalog.coverageLabel")}</span>
-              </div>
-            </div>
-            {/*
-              Android app (play_billing) only: the Google Play price and buy button, or the
-              "not available in the app yet" note, right under the Data / Validity / Coverage
-              cards. Rendered once; both components render nothing in a normal browser.
-            */}
-            {playProductId ? <PlayBillingBuy productId={playProductId} /> : null}
-            {playNotInApp ? <PlayBillingNotInApp /> : null}
-            {demo ? (
-              <div className="callout callout-warning">
-                <AlertIcon className="inline-icon" />
-                <p>{t("demo.detailDescription")}</p>
-              </div>
-            ) : (
-              <div className="callout" data-app-trim="">
-                <ShieldIcon className="inline-icon" />
-                <p>
-                  <AppText web={t("catalog.coverageNote")} app={t("appText.catalog.coverageNote")} />
-                </p>
-              </div>
-            )}
-          </section>
-
-          <section className="card form" aria-labelledby="plan-included">
-            <h2 id="plan-included">{t("catalog.includesTitle")}</h2>
-            <ul className="check-list">
-              {features.map((feature) => (
-                <li key={feature.web}>
-                  <CheckIcon className="inline-icon" />{" "}
-                  {feature.app ? <AppText web={feature.web} app={feature.app} /> : feature.web}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="card form" aria-labelledby="plan-before">
-            <h2 id="plan-before">{t("catalog.beforeInstall")}</h2>
-            <div className="grid grid-2">
-              <div className="stack-sm">
-                <h3>
-                  <SignalIcon className="inline-icon" /> {t("catalog.checkDevice")}
-                </h3>
-                <p className="muted small" data-app-trim="">{t("catalog.checkDeviceBody")}</p>
-                <Link
-                  className="button button-ghost button-small"
-                  href={href("/compatibility")}
-                >
-                  {t("catalog.checkCompatibility")} <ArrowRight className="inline-icon" />
-                </Link>
-              </div>
-              <div className="stack-sm">
-                <h3>
-                  <QrIcon className="inline-icon" /> {t("catalog.readGuide")}
-                </h3>
-                <p className="muted small" data-app-trim="">{t("catalog.readGuideBody")}</p>
-                <Link className="button button-ghost button-small" href={href("/guides")}>
-                  {t("catalog.openGuides")} <ArrowRight className="inline-icon" />
-                </Link>
-              </div>
-            </div>
-            {guide ? (
-              <EditorialGuideCard
-                article={guide}
-                href={href}
-                eyebrow={t("blog.guideEyebrow")}
-                linkLabel={t("blog.readGuide")}
-              />
-            ) : null}
-          </section>
-
-          {planFaqs.length > 0 ? (
-            <section className="card form" aria-labelledby="plan-faqs" data-app-trim="">
-              <h2 id="plan-faqs">{t("plan.faqTitle")}</h2>
-              <dl className="faq-list">
-                {planFaqs.map(({ question, answer, appQuestion, appAnswer }) => (
-                  <div key={question}>
-                    <dt className="faq-question">{appQuestion ? <AppText web={question} app={appQuestion} /> : question}</dt>
-                    <dd className="faq-answer muted small">{appAnswer ? <AppText web={answer} app={appAnswer} /> : answer}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
           ) : null}
-        </div>
+          <p className="eyebrow plan-card-place">
+            <DestinationFlag countryCode={plan.countryCode} name={countryName} coverage={plan.coverage} />
+            <span>
+              {countryName} · {planRegionName}
+            </span>
+          </p>
+          <div className="plan-detail-head">
+            <div>
+              <h1>
+                <span data-web-only="">{demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}</span>
+                <span data-app-only="inline" hidden>
+                  {appPlanSentence}
+                </span>
+              </h1>
+              <p className="lead" data-web-only="">
+                {demo ? t("demo.shortDescription") : t("catalog.planDescription", { country: countryName })}
+              </p>
+            </div>
+          </div>
+          {/* Hidden in the Android app: the plain sentence above already says data, country and days. */}
+          <div className="plan-detail-stats" data-web-only="">
+            <div>
+              <strong dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</strong>
+              <span>{t("catalog.data")}</span>
+            </div>
+            <div>
+              <strong dir="ltr">
+                {plan.validityDays} {t("common.days")}
+              </strong>
+              <span>{t("catalog.validity")}</span>
+            </div>
+            <div>
+              <strong>{demo ? t("demo.coverageValue") : plan.coverageSummary}</strong>
+              <span>{t("catalog.coverageLabel")}</span>
+            </div>
+          </div>
+          {/*
+            Android app (play_billing) only: the Google Play price and buy button, or the
+            "not available in the app yet" note, right under the Data / Validity / Coverage
+            cards. Rendered once; both components render nothing in a normal browser.
+          */}
+          {playProductId ? <PlayBillingBuy productId={playProductId} /> : null}
+          {playNotInApp ? <PlayBillingNotInApp /> : null}
+          {demo ? (
+            <div className="callout callout-warning">
+              <AlertIcon className="inline-icon" />
+              <p>{t("demo.detailDescription")}</p>
+            </div>
+          ) : null}
+        </section>
 
         <aside className="checkout-sidebar" aria-label={t("catalog.purchasePlan")}>
           <section className="card summary-card">
@@ -544,6 +475,78 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             </Link>
           </section>
         </aside>
+
+        <div className="stack plan-texts">
+          {!demo ? (
+            <div className="callout" data-app-trim="">
+              <ShieldIcon className="inline-icon" />
+              <p>
+                <AppText web={t("catalog.coverageNote")} app={t("appText.catalog.coverageNote")} />
+              </p>
+            </div>
+          ) : null}
+
+          <section className="card form" aria-labelledby="plan-included">
+            <h2 id="plan-included">{t("catalog.includesTitle")}</h2>
+            <ul className="check-list">
+              {features.map((feature) => (
+                <li key={feature.web}>
+                  <CheckIcon className="inline-icon" />{" "}
+                  {feature.app ? <AppText web={feature.web} app={feature.app} /> : feature.web}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="card form" aria-labelledby="plan-before">
+            <h2 id="plan-before">{t("catalog.beforeInstall")}</h2>
+            <div className="grid grid-2">
+              <div className="stack-sm">
+                <h3>
+                  <SignalIcon className="inline-icon" /> {t("catalog.checkDevice")}
+                </h3>
+                <p className="muted small" data-app-trim="">{t("catalog.checkDeviceBody")}</p>
+                <Link
+                  className="button button-ghost button-small"
+                  href={href("/compatibility")}
+                >
+                  {t("catalog.checkCompatibility")} <ArrowRight className="inline-icon" />
+                </Link>
+              </div>
+              <div className="stack-sm">
+                <h3>
+                  <QrIcon className="inline-icon" /> {t("catalog.readGuide")}
+                </h3>
+                <p className="muted small" data-app-trim="">{t("catalog.readGuideBody")}</p>
+                <Link className="button button-ghost button-small" href={href("/guides")}>
+                  {t("catalog.openGuides")} <ArrowRight className="inline-icon" />
+                </Link>
+              </div>
+            </div>
+            {guide ? (
+              <EditorialGuideCard
+                article={guide}
+                href={href}
+                eyebrow={t("blog.guideEyebrow")}
+                linkLabel={t("blog.readGuide")}
+              />
+            ) : null}
+          </section>
+
+          {planFaqs.length > 0 ? (
+            <section className="card form" aria-labelledby="plan-faqs" data-app-trim="">
+              <h2 id="plan-faqs">{t("plan.faqTitle")}</h2>
+              <dl className="faq-list">
+                {planFaqs.map(({ question, answer, appQuestion, appAnswer }) => (
+                  <div key={question}>
+                    <dt className="faq-question">{appQuestion ? <AppText web={question} app={appQuestion} /> : question}</dt>
+                    <dd className="faq-answer muted small">{appAnswer ? <AppText web={answer} app={appAnswer} /> : answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+        </div>
       </div>
 
       {appRedirect ? <AppUnlistedRedirect target={appRedirect} /> : null}
