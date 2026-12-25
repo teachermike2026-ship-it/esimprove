@@ -358,12 +358,31 @@
     padding: 64px 20px 150px;
   }
 
+  .es-travel-plans ul {
+    gap: 12px;
+  }
+
+  .es-travel-plans li > a {
+    padding-inline: 6px;
+  }
+
+  .es-travel-plans small {
+    font-size: 0.8rem;
+  }
+
   .es-art-left {
     width: 46vw;
   }
 
   .es-art-right {
     width: 48vw;
+  }
+}
+
+/* All payment logos on one line; phones show two even rows of four. */
+@media (min-width: 681px) {
+  .es-travel-pay ul {
+    flex-wrap: nowrap;
   }
 }
 
@@ -431,8 +450,13 @@
     padding: 14px;
   }
 
+  .es-travel-pay ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 72px));
+  }
+
   .es-travel-pay li {
-    width: 72px;
+    width: auto;
     height: 42px;
   }
 }
