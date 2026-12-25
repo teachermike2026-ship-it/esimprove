@@ -53,7 +53,7 @@ export default async function AdminSupportPage({
           <h1>Customer support</h1>
           <p className="muted">
             Read conversations, reply, assign an operator, and move tickets through the support
-            lifecycle. Replies are local records; email notices use the configured transport.
+            lifecycle. Each reply is also emailed to the customer.
           </p>
         </div>
         <span className="badge badge-demo">{openCount} active</span>
@@ -61,7 +61,15 @@ export default async function AdminSupportPage({
 
       {replied === "1" ? (
         <div className="callout callout-success section-tight" role="status">
-          <p>Reply recorded and the customer conversation was updated.</p>
+          <p>Reply saved and emailed to the customer.</p>
+        </div>
+      ) : null}
+      {replied === "not-emailed" ? (
+        <div className="callout callout-warning section-tight" role="alert">
+          <p>
+            Reply saved, but the email was not sent. Check the delivery log in the{" "}
+            <Link href="/admin/emails">Email Center</Link> for the reason.
+          </p>
         </div>
       ) : null}
       {updated === "1" ? (
