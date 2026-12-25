@@ -49,7 +49,7 @@ function header(base: string, planCount: number, destinationCount: number, fromP
     "- Prices are in US dollars. ESIMPROVE adds no fees later. For card payments, sales tax or VAT that applies in the buyer's country may be added and is shown before paying.",
     "- Plans are data only unless a plan page says otherwise: no phone number, calls or SMS, and no emergency calls.",
     "- The device must support eSIM and be carrier-unlocked. Device compatibility guide: " + `${base}/compatibility`,
-    "- Payment methods: card and crypto. Card payments include Apple Pay and Google Pay where the device supports them. Crypto means USDT (BEP-20) on BNB Smart Chain at 1 USDT = 1 USD; a USDT order counts as paid after 15 block confirmations.",
+    "- Payment methods: card and crypto. Card payments include Apple Pay and Google Pay where the device supports them. Crypto means Bitcoin (BTC), Ethereum (ETH) or USDT (BEP-20) on BNB Smart Chain. USDT is taken at 1 USDT = 1 USD, Bitcoin and Ethereum at the market price fixed for 30 minutes. A USDT order counts as paid after 15 block confirmations, an Ethereum order after 12 and a Bitcoin order after 1.",
     "- WhatsApp: a travel eSIM does not change the WhatsApp number; the usual SIM can stay in the phone. Some apps are restricted in mainland China.",
     "- Refunds: full refund before the eSIM is installed or activated; see the refund policy for faults and withdrawal rights.",
     "- Each plan page states the countries, data, validity, networks, when validity starts and the activation deadline.",
@@ -92,7 +92,7 @@ export async function buildLlmsTxt(db: Database, base: string): Promise<string> 
   lines.push("");
   lines.push("## Policies");
   lines.push(`- [eSIM service and delivery terms](${base}/legal/esim-service): compatibility, coverage, activation, validity, failed delivery.`);
-  lines.push(`- [Payment terms](${base}/legal/payments): card and USDT BEP-20 rules, wrong, late or partial payments.`);
+  lines.push(`- [Payment terms](${base}/legal/payments): card and crypto (BTC, ETH, USDT BEP-20) rules, wrong, late or partial payments.`);
   lines.push(`- [Refund and withdrawal policy](${base}/legal/refunds)`);
   lines.push(`- [Terms of service](${base}/legal/terms)`);
   lines.push(`- [Privacy policy](${base}/legal/privacy)`);

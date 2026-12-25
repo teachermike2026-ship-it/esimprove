@@ -148,7 +148,7 @@ export const en = {
     "Travel eSIM plans with clear data, validity, and pricing. Browse the catalogue, compare plans, and follow the complete customer journey.",
   "footer.badge": "English (EN)",
   "footer.legalText":
-    "© {year} ESIMPROVE. Online digital services platform · Vietnam.",
+    "© {year} ESIMPROVE. Online digital services platform.",
   "footer.contactLabel": "Contact:",
   "footer.footerNav": "Footer navigation",
 
@@ -162,7 +162,7 @@ export const en = {
   "home.trust.setupTitle": "Instant setup",
   "home.trust.setupText": "Install with a QR code",
   "home.trust.paymentTitle": "Secure payment",
-  "home.trust.paymentText": "Card, Google Pay, Apple Pay & USDT",
+  "home.trust.paymentText": "Card, Google Pay, Apple Pay & crypto",
   "home.trust.coverageText": "Across {regions} regions",
   "home.trust.plansText": "Country, regional and global plans",
   "home.trust.supportTitle": "Customer support",
@@ -172,6 +172,12 @@ export const en = {
   "home.hero.title3": "with",
   "home.hero.lead":
     "Compare travel eSIM plans for {destinations} destinations across {regions} regions. Clear data, validity, and pricing up front — no plastic SIM, no roaming guesswork.",
+  "home.travel.title": "Travel eSIM.",
+  "home.travel.titleEnd": "No SIM card.",
+  "home.travel.lead": "Pick a country. Pay. You're online.",
+  "home.travel.planLine": "{data} · {days} days",
+  "home.travel.seeAll": "See all {count} countries",
+  "home.travel.payLabel": "Pay securely with:",
   "home.hero.searchLabel": "Search for a destination",
   "home.hero.searchPlaceholder": "Search for destination",
   "home.trust.label": "Coverage overview",
@@ -431,7 +437,7 @@ export const en = {
   "dest.faqValidityAMixed": "It depends on the plan: some start when the eSIM is installed, others on the first connection to a network. Each plan page states which rule applies.",
   "dest.faqActivationWindow": "Unused plans must be activated within {days} days of purchase.",
   "dest.faqDeliveryQ": "How quickly do I get my {country} eSIM?",
-  "dest.faqDeliveryA": "You can pay by card, Apple Pay, Google Pay or USDT (crypto). Once your payment is confirmed, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details. A USDT payment is confirmed after 15 confirmations on BNB Smart Chain.",
+  "dest.faqDeliveryA": "You can pay by card, Apple Pay, Google Pay or crypto (Bitcoin, Ethereum or USDT). Once your payment is confirmed, the eSIM is usually ready on your order page within a few minutes, with a QR code and manual installation details. A USDT payment is confirmed after 15 confirmations on BNB Smart Chain.",
   "dest.seoTitleShort": "{country} eSIM from {price}",
   "dest.faqBestQ": "What is the best eSIM for {country}?",
   "dest.faqBestA": "There is no single best plan; it depends on your trip. At ESIMPROVE, the cheapest {country} plan for 7 days or more is {week}, the cheapest for 30 days or more is {month}, and the lowest price per GB is {value}.",
@@ -748,7 +754,7 @@ export const en = {
   "checkoutEntry.guestTitle": "Continue as guest",
   "checkoutEntry.guestLead": "No account, no email, no name. Pay and get your eSIM on a private order page.",
   "checkoutEntry.guestPoint1": "No registration or personal details",
-  "checkoutEntry.guestPoint2": "Pay by card or with USDT",
+  "checkoutEntry.guestPoint2": "Pay by card or with crypto (BTC, ETH, USDT)",
   "checkoutEntry.guestPoint3": "QR code on a secure private link you can save",
   "checkoutEntry.guestButton": "Continue as guest",
   "checkoutEntry.signedInAs": "Signed in as {email}. This order will be saved to your account.",
@@ -815,7 +821,7 @@ export const en = {
   "checkout.termsMiddle": "and acknowledge the",
   "checkout.privacyLink": "Privacy Policy",
   "checkout.termsSuffix":
-    ". No ESIMPROVE fees are added later. For card, Apple Pay and Google Pay payments, sales tax or VAT that applies in your country may be added by our payment provider; it is shown in the payment form before you pay. USDT payments are charged exactly the total shown.",
+    ". No ESIMPROVE fees are added later. For card, Apple Pay and Google Pay payments, sales tax or VAT that applies in your country may be added by our payment provider; it is shown in the payment form before you pay. Crypto payments are charged exactly the total shown, converted into the coin you choose.",
   "checkout.creatingOrder": "Creating order…",
   "checkout.continuePayment": "Continue to payment",
   "checkout.priceNote": "Prices and tax are confirmed before your order is placed.",
@@ -829,7 +835,7 @@ export const en = {
   "checkout.stepReview": "Review",
   "checkout.choosePaymentTitle": "How would you like to pay?",
   "checkout.choosePaymentLead":
-    "Card payments include Apple Pay and Google Pay where your device supports them. USDT is paid separately on BNB Smart Chain.",
+    "Card payments include Apple Pay and Google Pay where your device supports them. Crypto (Bitcoin, Ethereum or USDT) is paid separately from your wallet.",
   "checkout.cardTitle": "Credit / Debit Card",
   "checkout.cardLead": "Secure card payment through Whop.",
   "checkout.cardNetworksAria": "Supported card networks",
@@ -842,6 +848,20 @@ export const en = {
   "checkout.methodSelectedNote": "Selected method: {method}",
   "checkout.continueWithCard": "Buy now — pay by card",
   "checkout.continueWithCrypto": "Buy now — pay with USDT",
+  "checkout.coinTitle": "Choose your coin",
+  "checkout.continueWithCoin": "Buy now — pay with {coin}",
+  "checkout.coinOrderNote": "You pay the order total in {coin}. The amount is set at the market price when you continue and stays fixed for 30 minutes; your wallet's network fee is extra. Your order is paid after the network confirms the transfer (confirmations needed: {count}).",
+  "checkout.coinTotal": "Amount to send ({symbol})",
+  "checkout.coinRateNote": "Set at 1 {symbol} = {rate}. The last digits of the amount identify your order, so send the exact amount shown.",
+  "checkout.coinAmountNote": "The last digits identify your order. A different amount cannot be matched automatically.",
+  "checkout.coinWarning": "Send only {symbol} on the {network} network. Another coin or network can result in permanent loss.",
+  "checkout.coinQrNote": "Scan with your Bitcoin wallet. Most wallets fill in the address and the amount; check both before you send.",
+  "checkout.coinPaidNote": "The payment was verified on the {network} network and your order is being processed.",
+  "checkout.coinBtcTime": "A Bitcoin confirmation usually takes 10 to 30 minutes. You can close this page after the transfer is detected; your order link keeps working.",
+  "checkout.coinViewExplorer": "View on the block explorer",
+  "checkout.coinTxInvalid": "Enter the full transaction ID from your wallet (64 letters and digits; Ethereum IDs start with 0x).",
+  "checkout.coinFees": "Your wallet adds the network fee on top. If you send from an exchange, make sure its fee is not taken out of the amount.",
+  "checkout.coinHelp": "In your wallet, choose {symbol}, paste the address above and enter the exact amount. Check the network ({network}) before you confirm.",
   "checkout.selectMethodFirst": "Select a payment method to continue",
   "checkout.previewOnlyNote":
     "Local UI preview only. No order is created, no blockchain transaction is verified, and no funds are accepted.",
@@ -867,7 +887,7 @@ export const en = {
   "checkout.cardFieldsComingSoon":
     "Temporarily unavailable",
   "checkout.cardFieldsComingSoonBody":
-    "Card payment is temporarily unavailable. Try again later, or pay with USDT (BEP-20).",
+    "Card payment is temporarily unavailable. Try again later, or pay with crypto.",
   "checkout.cardFieldsHostedBody":
     "After you continue, Whop's secure payment form opens in the next step on this site. ESIMPROVE never sees or stores your card number.",
   "checkout.cardNameLabel":
@@ -961,7 +981,7 @@ export const en = {
 
   "checkout.cryptoPageMetaTitle": "Crypto payment",
   "checkout.cryptoPageMetaDescription":
-    "Pay for your eSIM order with Binance-Peg USDT on BNB Smart Chain.",
+    "Pay for your eSIM order with Bitcoin, Ethereum or USDT.",
   "checkout.cryptoPaymentTitle": "Complete your crypto payment",
   "checkout.cryptoPaymentLead":
     "Send the exact amount below from your wallet. Your order is confirmed only after independent blockchain verification.",

@@ -121,6 +121,8 @@ export const esimVsSimVsRoaming: EditorialArticle = {
       "**Compare the totals**, then weigh in the non-price factors: keeping your number, setup time, and whether you need a local number.",
     ] },
 
+    "To get a real travel eSIM price for this comparison, open the page for your country, such as our [United States eSIM plans](/destinations/united-states) or [Japan eSIM plans](/destinations/japan).",
+
     { h2: "Common myths" },
     { ul: [
       "**\"An eSIM replaces my phone number.\"** A data-only travel eSIM adds a data line; your number stays on your home SIM.",

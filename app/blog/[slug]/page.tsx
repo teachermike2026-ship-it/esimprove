@@ -21,6 +21,7 @@ import { getI18n } from "@/lib/i18n/server";
 import { localeIntl, locales, localeDescriptors } from "@/lib/i18n/config";
 import { EDITORIAL_ARTICLES, EDITORIAL_AUTHOR, getEditorialArticle } from "@/lib/editorial";
 import { editorialArticleMetadata, EditorialArticlePage } from "@/components/blog/editorial-article-page";
+import { hasPriceText, markAppPrices } from "@/lib/blog-app-prices";
 import { ArticleDiagram } from "@/components/blog/article-diagram";
 import { CountryPriceTable } from "@/components/blog/country-price-table";
 import { TRAVEL_GUIDES, getTravelGuide } from "@/lib/travel-guides";
@@ -222,7 +223,7 @@ export default async function BlogArticlePage({
         <header className="blog-article-header">
           {article.categoryName ? <p className="es-eyebrow">{article.categoryName}</p> : null}
           <h1>{article.title}</h1>
-          {article.excerpt ? <p className="es-page-lead">{article.excerpt}</p> : null}
+          {article.excerpt ? <p className="es-page-lead" data-app-price={hasPriceText(article.excerpt) ? "" : undefined}>{article.excerpt}</p> : null}
           <p className="small muted">
             {t("blog.by", { author: authorName })} ·{" "}
             {article.publishedAt ? (
@@ -255,7 +256,7 @@ export default async function BlogArticlePage({
           className="blog-article-body"
           lang={meta.lang}
           dir={bodyDir}
-          dangerouslySetInnerHTML={{ __html: demoteBodyH1(article.bodyHtml) }}
+          dangerouslySetInnerHTML={{ __html: markAppPrices(demoteBodyH1(article.bodyHtml)) }}
         />
 
         {priceCountry ? (
@@ -279,7 +280,7 @@ export default async function BlogArticlePage({
           <section className="blog-faq" aria-labelledby="faq-heading" lang={meta.lang} dir={bodyDir}>
             <h2 id="faq-heading">{t("blog.faqTitle")}</h2>
             {meta.faq.map((item, index) => (
-              <details key={index} className="blog-faq-item">
+              <details key={index} className="blog-faq-item" data-app-price={hasPriceText(`${item.question} ${item.answer}`) ? "" : undefined}>
                 <summary>{item.question}</summary>
                 <p>{item.answer}</p>
               </details>

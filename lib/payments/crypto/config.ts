@@ -6,6 +6,14 @@
  * never passed to React components.
  */
 
+import {
+  CRYPTO_ASSETS,
+  NATIVE_CONFIRMATIONS,
+  NATIVE_TOKEN,
+  NATIVE_WALLETS,
+  type NativeAssetKey,
+} from "@/lib/payments/crypto/assets";
+
 export const CRYPTO_PAYMENT_CONSTANTS = {
   network: "BNB Smart Chain",
   standard: "BEP-20",
@@ -209,6 +217,28 @@ export function assertCryptoPaymentConfig(
     throw new Error(`Crypto payment configuration is incomplete: ${result.problems.join("; ")}`);
   }
   return result.config;
+}
+
+/** Bitcoin and Ethereum need no secrets: only public addresses and public data. */
+export function nativeCryptoPaymentConfig(key: NativeAssetKey): CryptoPaymentConfig {
+  const asset = CRYPTO_ASSETS[key];
+  return {
+    wallet: NATIVE_WALLETS[key],
+    tokenContract: NATIVE_TOKEN,
+    chainId: asset.chainId,
+    rpcUrl: "",
+    rpcFallbackUrl: null,
+    confirmationsRequired: NATIVE_CONFIRMATIONS[key],
+    paymentWindowMinutes: CRYPTO_PAYMENT_CONSTANTS.paymentWindowMinutes,
+    verificationIntervalSeconds: CRYPTO_PAYMENT_CONSTANTS.verificationIntervalSeconds,
+    tokenDecimals: asset.decimals,
+    network: asset.network,
+    standard: asset.standard,
+    asset: asset.asset,
+    assetSymbol: asset.symbol,
+    bscScanTxBaseUrl: asset.txBaseUrl,
+    latePaymentWindowHours: CRYPTO_PAYMENT_CONSTANTS.latePaymentWindowHours,
+  };
 }
 
 /** Safe projection for the payment page. Contains no secrets. */

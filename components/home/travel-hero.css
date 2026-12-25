@@ -1,0 +1,535 @@
+/* Website home page: headline, search, five countries and the payment bar on one screen. */
+.es-travel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: 56px;
+  background:
+    radial-gradient(60% 46% at 50% 100%, rgba(214, 230, 255, 0.95), transparent 72%),
+    linear-gradient(180deg, transparent 38%, rgba(247, 249, 255, 0.86) 82%),
+    linear-gradient(90deg, #a5d3f8 0%, #cfe5f8 30%, #eceef3 52%, #fadfc4 76%, #f7c797 100%);
+}
+
+.es-travel-top {
+  position: relative;
+  padding: 104px 24px 70px;
+}
+
+.es-travel-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.es-art {
+  position: absolute;
+  bottom: -14px;
+  overflow: visible;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.es-art-left {
+  left: 0;
+  width: clamp(330px, 36.5vw, 520px);
+  stroke: rgba(63, 116, 176, 0.62);
+}
+
+.es-art-right {
+  right: 0;
+  width: clamp(370px, 40vw, 580px);
+  stroke: rgba(170, 100, 52, 0.62);
+}
+
+.es-art-cloud {
+  fill: rgba(255, 255, 255, 0.72);
+  stroke: none;
+}
+
+.es-art-solid {
+  fill: rgba(63, 116, 176, 0.35);
+}
+
+.es-art-trail {
+  stroke-dasharray: 5 6;
+}
+
+.es-art-globe {
+  opacity: 0.42;
+}
+
+.es-art-land {
+  fill: rgba(255, 255, 255, 0.35);
+}
+
+.es-art-spark {
+  fill: #fff;
+  stroke: none;
+}
+
+.es-travel-copy {
+  max-width: 900px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.es-travel-copy h1 {
+  margin: 0;
+  color: #17203a;
+  font-size: clamp(2.1rem, 4.5vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+
+.es-travel-copy h1:lang(ar) {
+  letter-spacing: 0;
+}
+
+.es-travel-copy h1 > span {
+  background: linear-gradient(90deg, #1450cc 0%, #4a5fd0 55%, #a65a9c 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* Three ticked steps joined by a dotted flight line; the last one is "online". */
+.es-travel-steps {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0 26px;
+  padding: 0;
+  color: #26304a;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+  font-weight: 600;
+  list-style: none;
+}
+
+.es-travel-steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.es-travel-steps li + li::before {
+  width: clamp(18px, 4vw, 44px);
+  margin-inline: 14px 5px;
+  border-top: 2px dotted rgba(20, 80, 204, 0.5);
+  content: "";
+}
+
+.es-travel-steps span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1450cc;
+  box-shadow: 0 5px 14px rgba(20, 80, 204, 0.3);
+  color: #fff;
+}
+
+.es-travel-steps li:last-child span {
+  background: #16834a;
+  box-shadow: 0 5px 14px rgba(22, 131, 74, 0.35);
+}
+
+.es-travel-steps svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .es-travel-steps svg {
+    animation: es-step-tick 420ms cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
+  }
+
+  .es-travel-steps li:nth-child(1) svg {
+    animation-delay: 250ms;
+  }
+
+  .es-travel-steps li:nth-child(2) svg {
+    animation-delay: 650ms;
+  }
+
+  .es-travel-steps li:nth-child(3) svg {
+    animation-delay: 1050ms;
+  }
+}
+
+@keyframes es-step-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+}
+
+.es-travel-phones {
+  display: flex;
+  justify-content: center;
+  margin-top: 44px;
+}
+
+.es-travel-copy .es-search {
+  max-width: 580px;
+  min-height: 62px;
+  margin-inline: auto;
+  padding: 7px 7px 7px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(30, 50, 90, 0.14);
+  text-align: start;
+}
+
+.es-travel-copy .es-search:dir(rtl) {
+  padding: 7px 18px 7px 7px;
+}
+
+.es-travel-copy .es-search-button {
+  border-radius: 10px;
+}
+
+.es-travel-plans {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+}
+
+.es-travel-plans ul {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  width: 100%;
+  max-width: 1110px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-travel-plans li > a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  height: 100%;
+  min-height: 172px;
+  padding: 18px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 30px rgba(30, 50, 90, 0.12);
+  color: #17203a;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.es-travel-plans li > a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgba(30, 50, 90, 0.18);
+}
+
+.es-travel-plans .es-flag {
+  width: 52px;
+  height: 38px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+}
+
+.es-travel-plans .es-flag img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.es-travel-plans strong {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.es-travel-plans small {
+  color: #4b556b;
+  font-size: 0.88rem;
+}
+
+.es-travel-plans b {
+  font-size: 1.16rem;
+  font-weight: 800;
+}
+
+.es-travel-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: #1450cc;
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.es-travel-all:hover {
+  text-decoration: underline;
+}
+
+.es-travel-all svg {
+  width: 16px;
+  height: 16px;
+}
+
+.es-travel-all:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+
+.es-travel-pay {
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px auto 0;
+  padding: 14px 22px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 12px 30px rgba(30, 50, 90, 0.1);
+  text-align: center;
+}
+
+.es-travel-pay p {
+  margin: 0 0 12px;
+  color: #26304a;
+  font-size: 0.92rem;
+}
+
+.es-travel-pay ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-travel-pay li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 78px;
+  height: 46px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(30, 50, 90, 0.1);
+  color: #17203a;
+}
+
+.es-travel-pay li svg {
+  width: auto;
+  height: 26px;
+}
+
+.es-travel-pay .es-pay-visa {
+  color: #1a1f71;
+  font-size: 1.3rem;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.es-travel-pay .es-pay-word {
+  font-size: 1.08rem;
+  font-weight: 650;
+}
+
+.es-travel-pay .es-pay-word svg {
+  height: 19px;
+}
+
+@media (max-width: 1000px) {
+  .es-travel-top {
+    padding: 64px 20px 150px;
+  }
+
+  .es-travel-plans ul {
+    gap: 12px;
+  }
+
+  .es-travel-plans li > a {
+    padding-inline: 6px;
+  }
+
+  .es-travel-plans small {
+    font-size: 0.8rem;
+  }
+
+  .es-art-left {
+    width: 46vw;
+  }
+
+  .es-art-right {
+    width: 48vw;
+  }
+}
+
+/* All payment logos on one line; phones show two even rows of four. */
+@media (min-width: 681px) {
+  .es-travel-pay ul {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 680px) {
+  .es-travel {
+    padding-bottom: 36px;
+  }
+
+  .es-travel-top {
+    padding: 40px 16px 158px;
+  }
+
+  .es-travel-copy h1 > span {
+    display: block;
+  }
+
+  /* Circle on top, words below, so long words fit in every language. */
+  .es-travel-steps {
+    margin: 16px 0 20px;
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  .es-travel-steps li {
+    position: relative;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    padding-inline: 4px;
+  }
+
+  .es-travel-steps li + li::before {
+    position: absolute;
+    top: 14px;
+    inset-inline-end: calc(50% + 21px);
+    width: calc(100% - 42px);
+    margin: 0;
+  }
+
+  .es-travel-phones {
+    margin-top: 32px;
+  }
+
+  /* Long words (French, Spanish) wrap instead of leaving the screen. */
+  .es-travel-phones .es-float-copy strong {
+    white-space: normal;
+  }
+
+  .es-travel-plans ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .es-travel-plans li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .es-travel-plans li > a {
+    min-height: 150px;
+    padding: 14px 8px;
+  }
+
+  .es-travel-pay {
+    padding: 14px;
+  }
+
+  .es-travel-pay ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 72px));
+  }
+
+  .es-travel-pay li {
+    width: auto;
+    height: 42px;
+  }
+}
+
+/* Smallest phones: keep the back phone inside the screen. */
+@media (max-width: 350px) {
+  .es-travel-phones .es-phone-back {
+    left: 44%;
+  }
+}
+
+html[data-theme="dark"] .es-travel {
+  background:
+    linear-gradient(180deg, transparent 38%, rgba(11, 15, 25, 0.86) 86%),
+    linear-gradient(90deg, #12304d 0%, #141f36 40%, #241d2a 62%, #4a2f1e 100%);
+}
+
+html[data-theme="dark"] .es-art-left {
+  stroke: rgba(139, 190, 242, 0.55);
+}
+
+html[data-theme="dark"] .es-art-right {
+  stroke: rgba(240, 180, 130, 0.5);
+}
+
+html[data-theme="dark"] .es-art-cloud {
+  fill: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] .es-art-land {
+  fill: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .es-travel-copy h1,
+html[data-theme="dark"] .es-travel-steps,
+html[data-theme="dark"] .es-travel-pay p {
+  color: #e4e9f6;
+}
+
+html[data-theme="dark"] .es-travel-copy h1 > span {
+  background-image: linear-gradient(90deg, #7ea6ff 0%, #a5a8ff 55%, #e3a0d8 100%);
+}
+
+html[data-theme="dark"] .es-travel-copy .es-search,
+html[data-theme="dark"] .es-travel-plans li > a {
+  border-color: #30415a;
+  background: #111622;
+  color: #e4e9f6;
+}
+
+html[data-theme="dark"] .es-travel-plans small {
+  color: #b7bfce;
+}
+
+html[data-theme="dark"] .es-travel-all {
+  color: #7ea6ff;
+}
+
+html[data-theme="dark"] .es-travel-pay {
+  border-color: #30415a;
+  background: rgba(17, 22, 34, 0.6);
+}
+
+html[data-theme="dark"] .es-travel-steps li + li::before {
+  border-color: rgba(126, 166, 255, 0.6);
+}
+
+html[data-theme="dark"] .es-travel-steps span {
+  border-color: #24344f;
+}
+
+/* The phones' dark frames would disappear on the dark background. */
+html[data-theme="dark"] .es-travel-phones .es-phone-frame {
+  border-color: #33435f;
+  background: #33435f;
+}

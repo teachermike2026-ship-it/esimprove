@@ -359,7 +359,6 @@ export default async function DestinationPage({
         <div className="destination-hero-copy">
           <p className="eyebrow">{regionName}</p>
           <h1>{topCountryHeading(row.destination.slug, locale) ?? t("catalog.destinationTitle", { country })}</h1>
-          <p className="lead" data-app-trim="">{destinationDescription}</p>
           <div className="pill-row">
             <span className="badge badge-neutral">
               <PlayCount
@@ -384,6 +383,150 @@ export default async function DestinationPage({
         </div>
       </section>
 
+      <section className="section" aria-labelledby="destination-plans">
+        <div className="section-heading">
+          <div>
+            <h2 id="destination-plans">
+              {t("catalog.plansFor", { country: row.destination.name })}
+            </h2>
+          </div>
+          <Link
+            className="button button-ghost"
+            href={href(`/plans?destination=${row.destination.slug}`)}
+          >
+            {t("catalog.filterAllPlans")}
+          </Link>
+        </div>
+        <div className="grid grid-3">
+          {plans.map((plan) => (
+            <PlanCard key={plan.id} plan={plan} />
+          ))}
+        </div>
+        {/* Explanations stay below the plans, so the plans are seen first. */}
+        <div className="dest-plans-note">
+          <p className="lead" data-app-trim="">{destinationDescription}</p>
+          <p className="muted" data-app-trim="">{t("catalog.compareBody")}</p>
+        </div>
+      </section>
+
+      {covering.length ? (
+        <section
+          className="section"
+          aria-labelledby="destination-regional"
+          data-play-unlisted={covering.slice(0, 12).some((group) => (group.appPlanCount ?? group.planCount) > 0) ? undefined : ""}
+        >
+          <div className="section-heading">
+            <div>
+              <h2 id="destination-regional">{t("dest.regionalTitle", { country })}</h2>
+              <p className="muted" data-app-trim="">{t("dest.regionalBody")}</p>
+            </div>
+          </div>
+          <ul className="pill-row" data-play-web="">
+            {covering.slice(0, 12).map((group) => (
+              <li key={group.destinationSlug}>
+                <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
+                  {group.destinationName} ·{" "}
+                  <AppText
+                    web={t("dest.regionalLine", { count: group.planCount, price: money(group.fromPriceMinor) })}
+                    app={t("appCatalogue.dest.regionalLine", { count: group.planCount })}
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {/* Android app (play_billing): bundles with plans in the Google Play list, counting only those. */}
+          <ul className="pill-row" data-play-only="flex" hidden data-dest-regional-app="">
+            <AppPart>
+            {covering
+              .slice(0, 12)
+              .filter((group) => (group.appPlanCount ?? group.planCount) > 0)
+              .map((group) => (
+                <li key={group.destinationSlug}>
+                  <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
+                    {group.destinationName} · {t("appCatalogue.dest.regionalLine", { count: group.appPlanCount ?? group.planCount })}
+                  </Link>
+                </li>
+              ))}
+            </AppPart>
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="section dest-install" aria-labelledby="destination-install" data-dest-install="">
+        <h2 id="destination-install">{t("dest.installTitle", { country })}</h2>
+        <p className="lead" data-app-trim="">{t("dest.installLead")}</p>
+        <div className="grid grid-2">
+          <div className="card form">
+            <h3>{t("dest.installIphoneTitle")}</h3>
+            <ol>
+              <li>{t("dest.installIphone1")}</li>
+              <li>{t("dest.installIphone2")}</li>
+              <li>{t("dest.installIphone3")}</li>
+            </ol>
+          </div>
+          <div className="card form">
+            <h3>{t("dest.installAndroidTitle")}</h3>
+            <ol>
+              <li>{t("dest.installAndroid1")}</li>
+              <li>{t("dest.installAndroid2")}</li>
+              <li>{t("dest.installAndroid3")}</li>
+            </ol>
+          </div>
+        </div>
+        <p>{t("dest.installArrive", { country })}</p>
+        <p className="muted">
+          {t("dest.installGuides")} <Link href={href("/guides/install-ios")}>{t("dest.installGuideIos")}</Link>
+          {" · "}
+          <Link href={href("/guides/install-android")}>{t("dest.installGuideAndroid")}</Link>
+        </p>
+      </section>
+
+      {faq.length ? (
+        <section className="section" aria-labelledby="destination-faq" data-app-trim="">
+          <h2 id="destination-faq">{t("dest.faqTitle", { country })}</h2>
+          <div className="stack">
+            {faq.map((item) => (
+              <details key={item.q} className="card dest-faq" data-app-price={item.price ? "" : undefined}>
+                <summary>
+                  <h3>{item.q}</h3>
+                </summary>
+                <p>
+                  {item.appA ? <AppText web={item.a} app={item.appA} /> : item.a}
+                  {item.device ? (
+                    <>
+                      {" "}
+                      <Link href={href("/compatibility")}>{t("footer.deviceCompatibility")}</Link>
+                    </>
+                  ) : null}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="section" aria-labelledby="region-more" data-play-unlisted={appOtherDestinations.length ? undefined : ""}>
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">{t("catalog.keepExploring")}</p>
+            <h2 id="region-more">{t("catalog.moreIn", { region: regionName })}</h2>
+          </div>
+        </div>
+        <div className="grid grid-4" data-play-web="">
+          {otherDestinations.slice(0, 4).map((destination) => (
+            <DestinationCard key={destination.id} destination={destination} />
+          ))}
+        </div>
+        {/* Android app: four destinations that have plans in the app. */}
+        <div className="grid grid-4" data-play-only="grid" hidden>
+          <AppPart>
+            {appOtherDestinations.slice(0, 4).map((destination) => (
+              <DestinationCard key={destination.id} destination={destination} />
+            ))}
+          </AppPart>
+        </div>
+      </section>
+      {/* Last on the website, plans come first. The app keeps it under the title (android-app-ui.css). */}
       {facts ? (
         <section className="section dest-facts" aria-labelledby="destination-facts">
           <div className="card form">
@@ -515,147 +658,6 @@ export default async function DestinationPage({
           ) : null}
         </section>
       ) : null}
-
-      <section className="section" aria-labelledby="destination-plans">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow" data-app-trim="">{t("catalog.compare")}</p>
-            <h2 id="destination-plans">
-              {t("catalog.plansFor", { country: row.destination.name })}
-            </h2>
-            <p className="muted" data-app-trim="">{t("catalog.compareBody")}</p>
-          </div>
-          <Link
-            className="button button-ghost"
-            href={href(`/plans?destination=${row.destination.slug}`)}
-          >
-            {t("catalog.filterAllPlans")}
-          </Link>
-        </div>
-        <div className="grid grid-3">
-          {plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} />
-          ))}
-        </div>
-      </section>
-
-      {covering.length ? (
-        <section
-          className="section"
-          aria-labelledby="destination-regional"
-          data-play-unlisted={covering.slice(0, 12).some((group) => (group.appPlanCount ?? group.planCount) > 0) ? undefined : ""}
-        >
-          <div className="section-heading">
-            <div>
-              <h2 id="destination-regional">{t("dest.regionalTitle", { country })}</h2>
-              <p className="muted" data-app-trim="">{t("dest.regionalBody")}</p>
-            </div>
-          </div>
-          <ul className="pill-row" data-play-web="">
-            {covering.slice(0, 12).map((group) => (
-              <li key={group.destinationSlug}>
-                <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
-                  {group.destinationName} ·{" "}
-                  <AppText
-                    web={t("dest.regionalLine", { count: group.planCount, price: money(group.fromPriceMinor) })}
-                    app={t("appCatalogue.dest.regionalLine", { count: group.planCount })}
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {/* Android app (play_billing): bundles with plans in the Google Play list, counting only those. */}
-          <ul className="pill-row" data-play-only="flex" hidden data-dest-regional-app="">
-            <AppPart>
-            {covering
-              .slice(0, 12)
-              .filter((group) => (group.appPlanCount ?? group.planCount) > 0)
-              .map((group) => (
-                <li key={group.destinationSlug}>
-                  <Link className="badge badge-neutral" href={href(`/destinations/${group.destinationSlug}`)}>
-                    {group.destinationName} · {t("appCatalogue.dest.regionalLine", { count: group.appPlanCount ?? group.planCount })}
-                  </Link>
-                </li>
-              ))}
-            </AppPart>
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="section dest-install" aria-labelledby="destination-install" data-dest-install="">
-        <h2 id="destination-install">{t("dest.installTitle", { country })}</h2>
-        <p className="lead" data-app-trim="">{t("dest.installLead")}</p>
-        <div className="grid grid-2">
-          <div className="card form">
-            <h3>{t("dest.installIphoneTitle")}</h3>
-            <ol>
-              <li>{t("dest.installIphone1")}</li>
-              <li>{t("dest.installIphone2")}</li>
-              <li>{t("dest.installIphone3")}</li>
-            </ol>
-          </div>
-          <div className="card form">
-            <h3>{t("dest.installAndroidTitle")}</h3>
-            <ol>
-              <li>{t("dest.installAndroid1")}</li>
-              <li>{t("dest.installAndroid2")}</li>
-              <li>{t("dest.installAndroid3")}</li>
-            </ol>
-          </div>
-        </div>
-        <p>{t("dest.installArrive", { country })}</p>
-        <p className="muted">
-          {t("dest.installGuides")} <Link href={href("/guides/install-ios")}>{t("dest.installGuideIos")}</Link>
-          {" · "}
-          <Link href={href("/guides/install-android")}>{t("dest.installGuideAndroid")}</Link>
-        </p>
-      </section>
-
-      {faq.length ? (
-        <section className="section" aria-labelledby="destination-faq" data-app-trim="">
-          <h2 id="destination-faq">{t("dest.faqTitle", { country })}</h2>
-          <div className="stack">
-            {faq.map((item) => (
-              <details key={item.q} className="card dest-faq" data-app-price={item.price ? "" : undefined}>
-                <summary>
-                  <h3>{item.q}</h3>
-                </summary>
-                <p>
-                  {item.appA ? <AppText web={item.a} app={item.appA} /> : item.a}
-                  {item.device ? (
-                    <>
-                      {" "}
-                      <Link href={href("/compatibility")}>{t("footer.deviceCompatibility")}</Link>
-                    </>
-                  ) : null}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      <section className="section" aria-labelledby="region-more" data-play-unlisted={appOtherDestinations.length ? undefined : ""}>
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">{t("catalog.keepExploring")}</p>
-            <h2 id="region-more">{t("catalog.moreIn", { region: regionName })}</h2>
-          </div>
-        </div>
-        <div className="grid grid-4" data-play-web="">
-          {otherDestinations.slice(0, 4).map((destination) => (
-            <DestinationCard key={destination.id} destination={destination} />
-          ))}
-        </div>
-        {/* Android app: four destinations that have plans in the app. */}
-        <div className="grid grid-4" data-play-only="grid" hidden>
-          <AppPart>
-            {appOtherDestinations.slice(0, 4).map((destination) => (
-              <DestinationCard key={destination.id} destination={destination} />
-            ))}
-          </AppPart>
-        </div>
-      </section>
       {/* Android app: a destination without plans in the app is not shown there. */}
       {appPlanCount === 0 && androidPurchaseMode() === "play_billing" ? <AppUnlistedRedirect target={href("/")} /> : null}
     </WebsiteFactsOnly>

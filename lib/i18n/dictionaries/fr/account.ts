@@ -131,7 +131,7 @@ export const account = {
   "checkoutEntry.guestTitle": "Continuer en tant qu'invité",
   "checkoutEntry.guestLead": "Sans compte, sans e-mail, sans nom. Payez et recevez votre eSIM sur une page de commande privée.",
   "checkoutEntry.guestPoint1": "Aucune inscription ni donnée personnelle",
-  "checkoutEntry.guestPoint2": "Payez par carte ou en USDT",
+  "checkoutEntry.guestPoint2": "Payez par carte ou en crypto (BTC, ETH, USDT)",
   "checkoutEntry.guestPoint3": "Code QR sur un lien privé et sécurisé à conserver",
   "checkoutEntry.guestButton": "Continuer en tant qu'invité",
   "checkoutEntry.signedInAs": "Connecté en tant que {email}. Cette commande sera enregistrée dans votre compte.",
@@ -197,7 +197,7 @@ export const account = {
   "checkout.termsLink": "Conditions d'utilisation",
   "checkout.termsMiddle": "et la",
   "checkout.privacyLink": "Politique de confidentialité",
-  "checkout.termsSuffix": ". ESIMPROVE n'ajoute aucuns frais par la suite. Pour les paiements par carte, Apple Pay et Google Pay, notre prestataire de paiement peut ajouter la taxe de vente ou la TVA applicable dans votre pays ; elle est affichée dans le formulaire de paiement avant que vous payiez. Les paiements en USDT sont facturés exactement au total affiché.",
+  "checkout.termsSuffix": ". ESIMPROVE n'ajoute aucuns frais par la suite. Pour les paiements par carte, Apple Pay et Google Pay, notre prestataire de paiement peut ajouter la taxe de vente ou la TVA applicable dans votre pays ; elle est affichée dans le formulaire de paiement avant que vous payiez. Les paiements en cryptomonnaie sont facturés exactement au total affiché, converti dans la monnaie que vous choisissez.",
   "checkout.creatingOrder": "Création de la commande…",
   "checkout.continuePayment": "Continuer vers le paiement",
   "checkout.priceNote": "Prix et taxes sont confirmés avant que votre commande ne soit passée.",
@@ -211,7 +211,7 @@ export const account = {
   "checkout.stepReview": "Vérification",
   "checkout.choosePaymentTitle": "Comment souhaitez-vous payer ?",
   "checkout.choosePaymentLead":
-    "Le paiement par carte inclut Apple Pay et Google Pay si votre appareil les prend en charge. L'USDT se paie séparément sur BNB Smart Chain.",
+    "Le paiement par carte inclut Apple Pay et Google Pay si votre appareil les prend en charge. Les cryptomonnaies (Bitcoin, Ethereum ou USDT) se paient séparément depuis votre portefeuille.",
   "checkout.cardTitle": "Carte de crédit / débit",
   "checkout.cardLead": "Paiement sécurisé par carte via Whop.",
   "checkout.cardNetworksAria": "Réseaux de cartes pris en charge",
@@ -224,6 +224,20 @@ export const account = {
   "checkout.methodSelectedNote": "Moyen sélectionné : {method}",
   "checkout.continueWithCard": "Commande avec obligation de paiement — carte",
   "checkout.continueWithCrypto": "Commande avec obligation de paiement — USDT",
+  "checkout.coinTitle": "Choisissez votre cryptomonnaie",
+  "checkout.continueWithCoin": "Commande avec obligation de paiement — {coin}",
+  "checkout.coinOrderNote": "Vous payez le total en {coin}. Le montant est fixé au prix du marché lorsque vous continuez et reste valable 30 minutes ; les frais de réseau de votre portefeuille s'ajoutent. La commande est payée une fois le transfert confirmé par le réseau (confirmations requises : {count}).",
+  "checkout.coinTotal": "Montant à envoyer ({symbol})",
+  "checkout.coinRateNote": "Calculé au taux de 1 {symbol} = {rate}. Les derniers chiffres du montant identifient votre commande : envoyez exactement le montant affiché.",
+  "checkout.coinAmountNote": "Les derniers chiffres identifient votre commande. Un montant différent ne peut pas être associé automatiquement.",
+  "checkout.coinWarning": "Envoyez uniquement des {symbol} sur le réseau {network}. Une autre cryptomonnaie ou un autre réseau peut entraîner une perte définitive.",
+  "checkout.coinQrNote": "Scannez avec votre portefeuille Bitcoin. La plupart remplissent l'adresse et le montant ; vérifiez les deux avant d'envoyer.",
+  "checkout.coinPaidNote": "Le paiement a été vérifié sur le réseau {network} et votre commande est en cours de traitement.",
+  "checkout.coinBtcTime": "Une confirmation Bitcoin prend généralement de 10 à 30 minutes. Vous pouvez fermer cette page une fois le transfert détecté ; le lien de votre commande reste valable.",
+  "checkout.coinViewExplorer": "Voir sur l'explorateur de blocs",
+  "checkout.coinTxInvalid": "Saisissez l'identifiant complet de la transaction (64 lettres et chiffres ; ceux d'Ethereum commencent par 0x).",
+  "checkout.coinFees": "Votre portefeuille ajoute les frais de réseau. Si vous envoyez depuis une plateforme d'échange, vérifiez que ses frais ne sont pas déduits du montant.",
+  "checkout.coinHelp": "Dans votre portefeuille, choisissez {symbol}, collez l'adresse ci-dessus et saisissez le montant exact. Vérifiez le réseau ({network}) avant de confirmer.",
   "checkout.selectMethodFirst":
     "Sélectionnez un moyen de paiement pour continuer",
   "checkout.previewOnlyNote":
@@ -251,7 +265,7 @@ export const account = {
   "checkout.cardFieldsComingSoon":
     "Temporairement indisponible",
   "checkout.cardFieldsComingSoonBody":
-    "Le paiement par carte est temporairement indisponible. Réessayez plus tard ou payez en USDT (BEP-20).",
+    "Le paiement par carte est temporairement indisponible. Réessayez plus tard ou payez en crypto.",
   "checkout.cardFieldsHostedBody":
     "Après avoir continué, le formulaire de paiement sécurisé de Whop s'ouvre à l'étape suivante sur ce site. ESIMPROVE ne voit ni ne conserve jamais votre numéro de carte.",
   "checkout.cardNameLabel":
@@ -350,7 +364,7 @@ export const account = {
 
   "checkout.cryptoPageMetaTitle": "Paiement en cryptomonnaie",
   "checkout.cryptoPageMetaDescription":
-    "Payez votre commande eSIM avec Binance-Peg USDT sur BNB Smart Chain.",
+    "Payez votre commande eSIM en Bitcoin, Ethereum ou USDT.",
   "checkout.cryptoPaymentTitle": "Finalisez votre paiement en cryptomonnaie",
   "checkout.cryptoPaymentLead":
     "Envoyez le montant exact ci-dessous depuis votre portefeuille. La commande n'est confirmée qu'après une vérification indépendante sur la blockchain.",

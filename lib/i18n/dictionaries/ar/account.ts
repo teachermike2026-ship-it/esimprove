@@ -131,7 +131,7 @@ export const account = {
   "checkoutEntry.guestTitle": "المتابعة كضيف",
   "checkoutEntry.guestLead": "بدون حساب أو بريد إلكتروني أو اسم. ادفع واحصل على شريحة eSIM في صفحة طلب خاصة.",
   "checkoutEntry.guestPoint1": "بدون تسجيل أو بيانات شخصية",
-  "checkoutEntry.guestPoint2": "ادفع بالبطاقة أو بعملة USDT",
+  "checkoutEntry.guestPoint2": "ادفع بالبطاقة أو بالعملات الرقمية (BTC وETH وUSDT)",
   "checkoutEntry.guestPoint3": "رمز QR عبر رابط خاص وآمن يمكنك حفظه",
   "checkoutEntry.guestButton": "المتابعة كضيف",
   "checkoutEntry.signedInAs": "تم تسجيل الدخول باسم {email}. سيُحفظ هذا الطلب في حسابك.",
@@ -197,7 +197,7 @@ export const account = {
   "checkout.termsLink": "بنود وشروط",
   "checkout.termsMiddle": "وأقر بـ",
   "checkout.privacyLink": "سياسة الخصوصية",
-  "checkout.termsSuffix": ". لا تُضيف ESIMPROVE أي رسوم لاحقاً. في الدفع بالبطاقة وApple Pay وGoogle Pay قد يُضيف مزوّد الدفع ضريبة المبيعات أو ضريبة القيمة المضافة المطبّقة في بلدك، وتظهر في نموذج الدفع قبل السداد. يُحصَّل الدفع بعملة USDT بالإجمالي المعروض تماماً.",
+  "checkout.termsSuffix": ". لا تُضيف ESIMPROVE أي رسوم لاحقاً. في الدفع بالبطاقة وApple Pay وGoogle Pay قد يُضيف مزوّد الدفع ضريبة المبيعات أو ضريبة القيمة المضافة المطبّقة في بلدك، وتظهر في نموذج الدفع قبل السداد. يُحصَّل الدفع بالعملات الرقمية بالإجمالي المعروض تماماً بعد تحويله إلى العملة التي تختارها.",
   "checkout.creatingOrder": "جارٍ إنشاء الطلب…",
   "checkout.continuePayment": "متابعة إلى الدفع",
   "checkout.priceNote": "تُؤكد الأسعار والضرائب قبل تقديم طلبك.",
@@ -211,7 +211,7 @@ export const account = {
   "checkout.stepReview": "المراجعة",
   "checkout.choosePaymentTitle": "كيف تريد الدفع؟",
   "checkout.choosePaymentLead":
-    "يشمل الدفع بالبطاقة Apple Pay وGoogle Pay إذا كان جهازك يدعمهما. يُدفع USDT بشكل منفصل على شبكة BNB Smart Chain.",
+    "يشمل الدفع بالبطاقة Apple Pay وGoogle Pay إذا كان جهازك يدعمهما. وتُدفع العملات الرقمية (Bitcoin أو Ethereum أو USDT) بشكل منفصل من محفظتك.",
   "checkout.cardTitle": "بطاقة ائتمان / خصم",
   "checkout.cardLead": "دفع آمن بالبطاقة عبر Whop.",
   "checkout.cardNetworksAria": "شبكات البطاقات المدعومة",
@@ -224,6 +224,20 @@ export const account = {
   "checkout.methodSelectedNote": "الطريقة المحددة: {method}",
   "checkout.continueWithCard": "اشترِ الآن — الدفع بالبطاقة",
   "checkout.continueWithCrypto": "اشترِ الآن — الدفع بـUSDT",
+  "checkout.coinTitle": "اختر العملة",
+  "checkout.continueWithCoin": "اشترِ الآن — الدفع بـ{coin}",
+  "checkout.coinOrderNote": "تدفع إجمالي الطلب بعملة {coin}. يُحدَّد المبلغ بسعر السوق عند المتابعة ويبقى ثابتًا لمدة 30 دقيقة، وتُضاف رسوم الشبكة من محفظتك. ويُعدّ الطلب مدفوعًا بعد أن تؤكد الشبكة التحويل (عدد التأكيدات المطلوبة: {count}).",
+  "checkout.coinTotal": "المبلغ المطلوب إرساله ({symbol})",
+  "checkout.coinRateNote": "محسوب بسعر 1 {symbol} = {rate}. الأرقام الأخيرة من المبلغ تحدد طلبك، لذا أرسل المبلغ المعروض بالضبط.",
+  "checkout.coinAmountNote": "الأرقام الأخيرة تحدد طلبك. لا يمكن مطابقة مبلغ مختلف تلقائيًا.",
+  "checkout.coinWarning": "أرسل {symbol} فقط على شبكة {network}. قد يؤدي استخدام عملة أو شبكة أخرى إلى خسارة نهائية.",
+  "checkout.coinQrNote": "امسح الرمز بمحفظة Bitcoin. تملأ معظم المحافظ العنوان والمبلغ تلقائيًا؛ تحقق منهما قبل الإرسال.",
+  "checkout.coinPaidNote": "تم التحقق من الدفع على شبكة {network} ويجري تنفيذ طلبك.",
+  "checkout.coinBtcTime": "يستغرق تأكيد Bitcoin عادةً من 10 إلى 30 دقيقة. يمكنك إغلاق هذه الصفحة بعد اكتشاف التحويل، ويبقى رابط طلبك صالحًا.",
+  "checkout.coinViewExplorer": "عرض على مستكشف الكتل",
+  "checkout.coinTxInvalid": "أدخل معرّف المعاملة كاملًا من محفظتك (64 حرفًا ورقمًا؛ وتبدأ معرّفات Ethereum بـ 0x).",
+  "checkout.coinFees": "تضيف محفظتك رسوم الشبكة فوق المبلغ. إذا أرسلت من منصة تداول، فتأكد من عدم خصم رسومها من المبلغ.",
+  "checkout.coinHelp": "في محفظتك، اختر {symbol} والصق العنوان أعلاه وأدخل المبلغ بالضبط. تحقق من الشبكة ({network}) قبل التأكيد.",
   "checkout.selectMethodFirst": "اختر طريقة دفع للمتابعة",
   "checkout.previewOnlyNote":
     "معاينة محلية للواجهة فقط. لا يتم إنشاء أي طلب، ولا التحقق من أي معاملة على سلسلة الكتل، ولا قبول أي أموال.",
@@ -248,7 +262,7 @@ export const account = {
   "checkout.cardFieldsComingSoon":
     "غير متاح مؤقتًا",
   "checkout.cardFieldsComingSoonBody":
-    "الدفع بالبطاقة غير متاح مؤقتًا. حاول لاحقًا أو ادفع بـ USDT (BEP-20).",
+    "الدفع بالبطاقة غير متاح مؤقتًا. حاول لاحقًا أو ادفع بالعملات الرقمية.",
   "checkout.cardFieldsHostedBody":
     "بعد المتابعة، يظهر نموذج الدفع الآمن من Whop في الخطوة التالية على هذا الموقع. لا يرى ESIMPROVE رقم بطاقتك ولا يخزّنه أبداً.",
   "checkout.cardNameLabel":
@@ -342,7 +356,7 @@ export const account = {
 
   "checkout.cryptoPageMetaTitle": "الدفع بالعملات الرقمية",
   "checkout.cryptoPageMetaDescription":
-    "ادفع مقابل طلب eSIM باستخدام Binance-Peg USDT على BNB Smart Chain.",
+    "ادفع مقابل طلب eSIM بعملة Bitcoin أو Ethereum أو USDT.",
   "checkout.cryptoPaymentTitle": "أكمل دفعتك بالعملات الرقمية",
   "checkout.cryptoPaymentLead":
     "أرسل المبلغ الدقيق الموضح أدناه من محفظتك. لا يتم تأكيد الطلب إلا بعد التحقق المستقل على سلسلة الكتل.",

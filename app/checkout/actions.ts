@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getI18n } from "@/lib/i18n/server";
 import { getDb } from "@/lib/db/client";
 import { getCurrentUser } from "@/lib/auth/session";
 import { readCartToken } from "@/lib/cart-session";
@@ -11,6 +12,7 @@ import { recordConsent } from "@/lib/consents";
 import { recordConsentEvent } from "@/lib/consent";
 import { rememberGuestOrder } from "@/lib/guest-orders";
 import { isCheckoutPaymentMethod } from "@/lib/checkout-payment";
+import { isCryptoAssetKey } from "@/lib/payments/crypto/assets";
 import { onlineCheckoutAvailable, paymentProviderKey } from "@/lib/config";
 import { checkRequestRateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
@@ -89,6 +91,8 @@ export async function createCheckoutAction(
     return { error: "Select a valid payment method." };
   }
   const paymentMethod = isCheckoutPaymentMethod(requestedMethod) ? requestedMethod : "card";
+  const cryptoAsset = formString(formData, "cryptoAsset") || "usdt";
+  if (!isCryptoAssetKey(cryptoAsset)) return { error: "Select a valid payment method." };
   // The card UI is disabled until Whop is configured; enforce the same rule
   // here because a Server Action can be called directly. This reads config
   // only and never contacts Whop.
@@ -96,7 +100,7 @@ export async function createCheckoutAction(
     paymentMethod === "card" &&
     !(paymentProviderKey() === "whop" && onlineCheckoutAvailable())
   ) {
-    return { error: "Card payments are coming soon. Please pay with crypto (USDT BEP-20)." };
+    return { error: "Card payments are coming soon. Please pay with crypto." };
   }
 
   if (parsed.data.termsVersion !== LEGAL_DOCUMENT_VERSION) {
@@ -128,6 +132,7 @@ export async function createCheckoutAction(
       userId: user?.id ?? null,
       termsVersion: LEGAL_DOCUMENT_VERSION,
       paymentMethod,
+      cryptoAsset,
     });
     redirectUrl = result.redirectUrl;
 
@@ -181,5 +186,6 @@ export async function createCheckoutAction(
     };
   }
 
-  redirect(redirectUrl);
+  // Keep the customer's language on the page with the payment instructions.
+  redirect(redirectUrl.startsWith("/checkout/crypto/") ? (await getI18n()).href(redirectUrl) : redirectUrl);
 }

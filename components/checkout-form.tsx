@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { createCheckoutAction } from "@/app/checkout/actions";
 import { LEGAL_DOCUMENT_VERSION } from "@/lib/legal-profile";
 import {
@@ -19,6 +19,11 @@ import {
   DEFAULT_CHECKOUT_PAYMENT_METHOD,
   type CheckoutPaymentMethod,
 } from "@/lib/checkout-payment";
+import { CoinIcon } from "@/components/coin-icon";
+import { CRYPTO_ASSETS, NATIVE_CONFIRMATIONS, type CryptoAssetKey } from "@/lib/payments/crypto/assets";
+
+/** Coins in the order the owner lists them. */
+const COINS: CryptoAssetKey[] = ["btc", "eth", "usdt"];
 
 type CheckoutState = { error?: string };
 
@@ -47,6 +52,13 @@ export function CheckoutForm({
   const [method, setMethod] = useState<CheckoutPaymentMethod>(
     DEFAULT_CHECKOUT_PAYMENT_METHOD,
   );
+  const [coin, setCoin] = useState<CryptoAssetKey>("usdt");
+  // A tap before the page has finished loading ticks the radio without telling
+  // React; without this the form would stay on "card" and ignore later taps.
+  const cryptoInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (cryptoInput.current?.checked) setMethod("crypto");
+  }, []);
   const cryptoSelected = method === "crypto";
   const cardBlocked = !cryptoSelected && !cardReady;
 
@@ -67,6 +79,7 @@ export function CheckoutForm({
       <input type="hidden" name="previewOnly" value={previewOnly ? "1" : "0"} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="termsVersion" value={LEGAL_DOCUMENT_VERSION} />
+      <input type="hidden" name="cryptoAsset" value={coin} />
       <input type="hidden" name="paymentMethod" value={method} />
       <AppPaymentContextFields />
 
@@ -125,6 +138,7 @@ export function CheckoutForm({
           >
             <input
               id="payment-method-crypto"
+              ref={cryptoInput}
               className="payment-method-input"
               type="radio"
               name="paymentMethodChoice"
@@ -150,12 +164,11 @@ export function CheckoutForm({
               </span>
             </span>
             <span className="payment-method-badges">
-              <span className="payment-network" dir="ltr">
-                Binance-Peg USDT · BEP-20
-              </span>
-              <span className="payment-network" dir="ltr">
-                BNB Smart Chain
-              </span>
+              {COINS.map((key) => (
+                <span className="payment-network" dir="ltr" key={key}>
+                  {CRYPTO_ASSETS[key].symbol}
+                </span>
+              ))}
             </span>
             {!cryptoAvailable ? (
               <span className="payment-method-note" id="crypto-unavailable-note">
@@ -165,6 +178,29 @@ export function CheckoutForm({
           </label>
         </div>
       </fieldset>
+
+      {cryptoSelected ? (
+        <fieldset className="coin-picker" data-app-usdt-ui="">
+          <legend className="payment-method-legend">{t("checkout.coinTitle")}</legend>
+          {COINS.map((key) => (
+            <label className={`coin-option${coin === key ? " is-selected" : ""}`} key={key}>
+              <input
+                type="radio"
+                name="cryptoAssetChoice"
+                value={key}
+                checked={coin === key}
+                onChange={() => setCoin(key)}
+                disabled={disabled}
+              />
+              <CoinIcon coin={key} />
+              <span dir="ltr">
+                <strong>{CRYPTO_ASSETS[key].name}</strong>
+                <small>{key === "usdt" ? "BEP-20 · BNB Smart Chain" : CRYPTO_ASSETS[key].symbol}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
 
       {!cryptoSelected ? <CardDetailsFields cardReady={cardReady} /> : null}
 
@@ -218,14 +254,23 @@ export function CheckoutForm({
           : pending
             ? t("checkout.creatingOrder")
             : cryptoSelected
-              ? t("checkout.continueWithCrypto")
+              ? coin === "usdt"
+                ? t("checkout.continueWithCrypto")
+                : t("checkout.continueWithCoin", { coin: CRYPTO_ASSETS[coin].name })
               : cardReady
                 ? t("checkout.continueWithCard")
                 : t("checkout.cardUnavailableSubmit")}
       </button>
       <p className="form-note">
         <LockIcon className="inline-icon" />{" "}
-        {cryptoSelected ? t("checkout.cryptoOrderNote") : t("checkout.priceNote")}
+        {!cryptoSelected
+          ? t("checkout.priceNote")
+          : coin === "usdt"
+            ? t("checkout.cryptoOrderNote")
+            : t("checkout.coinOrderNote", {
+                coin: CRYPTO_ASSETS[coin].name,
+                count: NATIVE_CONFIRMATIONS[coin],
+              })}
       </p>
     </form>
   );

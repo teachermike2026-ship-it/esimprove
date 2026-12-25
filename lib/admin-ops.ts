@@ -221,7 +221,7 @@ export async function getNeedsAttention(db: Database, now = new Date()): Promise
         orderId: row.orderId,
         orderNumber: row.orderNumber,
         reference: row.id,
-        summary: "USDT transfer detected but still confirming after an hour.",
+        summary: "Crypto transfer detected but still confirming after an hour.",
         since,
       });
     } else {
@@ -231,7 +231,7 @@ export async function getNeedsAttention(db: Database, now = new Date()): Promise
         orderId: row.orderId,
         orderNumber: row.orderNumber,
         reference: row.id,
-        summary: `USDT payment is "${row.status}"${row.lastError ? `: ${row.lastError.slice(0, 160)}` : ""}.`,
+        summary: `Crypto payment is "${row.status}"${row.lastError ? `: ${row.lastError.slice(0, 160)}` : ""}.`,
         since: row.updatedAt,
       });
     }
@@ -438,7 +438,7 @@ export async function getRevenueReport(db: Database, from: Date, to: Date, curre
     refundByOrder.set(r.orderId, (refundByOrder.get(r.orderId) ?? 0) + Number(r.amountMinor ?? 0));
   }
   const methodByOrder = new Map<string, string>();
-  for (const m of methods) methodByOrder.set(m.orderId, m.provider === "crypto" ? "USDT (crypto)" : m.provider === "whop" ? "Card (Whop)" : m.provider);
+  for (const m of methods) methodByOrder.set(m.orderId, m.provider === "crypto" ? "Crypto" : m.provider === "whop" ? "Card (Whop)" : m.provider);
 
   const delivered = new Set(inCurrency.filter((o) => o.fulfillmentStatus === "delivered").map((o) => o.id));
   const costByOrder = new Map<string, number>();

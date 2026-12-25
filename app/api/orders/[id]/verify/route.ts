@@ -21,7 +21,8 @@ export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 4 * 1024;
 const ORDER_ID_PATTERN = /^[A-Za-z0-9_-]{1,100}$/;
-const TX_HASH_PATTERN = /^0x[0-9a-fA-F]{64}$/;
+/** 0x on Ethereum and BNB Smart Chain, none on Bitcoin; the service checks the coin. */
+const TX_HASH_PATTERN = /^(0x)?[0-9a-fA-F]{64}$/;
 
 const noStoreHeaders: Record<string, string> = {
   "Cache-Control": "no-store, max-age=0",

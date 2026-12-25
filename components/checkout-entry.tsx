@@ -39,7 +39,7 @@ export async function CheckoutEntry({
           <h2>{t("checkoutEntry.accountTitle")}</h2>
           <p className="muted">{t("checkoutEntry.accountLead")}</p>
           <OAuthButtons next={checkoutPath} />
-          <Link className="button button-secondary button-wide" href={`${href("/register")}${back}`}>
+          <Link className="button button-wide" href={`${href("/register")}${back}`}>
             <MailIcon className="inline-icon" /> {t("checkoutEntry.signUpEmail")}
           </Link>
           <OAuthLegalNote />

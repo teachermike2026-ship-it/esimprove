@@ -42,7 +42,7 @@ export default async function RevenuePage({
     {
       label: "Payment fees (estimate)",
       value: usd(report.estimatedPaymentFeesMinor),
-      hint: `Card: ${(policy.feeBps / 100).toFixed(1)}% + ${usd(policy.feeFixedMinor)}; USDT: none`,
+      hint: `Card: ${(policy.feeBps / 100).toFixed(1)}% + ${usd(policy.feeFixedMinor)}; crypto: none`,
     },
     { label: "Profit (estimate)", value: usd(report.estimatedProfitMinor), hint: "Net sales − supplier cost − estimated fees" },
     { label: "Average order value", value: usd(report.averageOrderMinor), hint: "Gross sales ÷ paid orders" },

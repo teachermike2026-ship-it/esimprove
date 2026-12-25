@@ -23,16 +23,14 @@ describe("app mode hides website prices and catalogue counts", () => {
     }
   });
 
-  it("marks the home page counts, plan prices and the price-showing phone mock-up", () => {
-    const home = source("app/page.tsx");
-    expect(home).toContain('<div className="es-hero-visual" data-app-price="">');
-    expect(home).toMatch(/<li data-app-price="">\s*<span className="es-check-mark">\s*<CheckIcon \/>\s*<\/span>\s*\{t\("home\.explorer\.destinationsCount"/);
-    expect(home).toMatch(/<li data-app-price="">\s*<span className="es-check-mark">\s*<CheckIcon \/>\s*<\/span>\s*\{t\("home\.explorer\.planOptions"/);
-    expect(home).toMatch(/<li data-app-price="">\s*<GlobeIcon \/>/);
-    expect(home).toMatch(/<li data-app-price="">\s*<SignalIcon \/>/);
-    expect(home).toContain('<strong className="es-plan-option-price" dir="ltr" data-app-price="">');
-    expect(home).toMatch(/web=\{t\("home\.hero\.lead", \{[\s\S]*?\}\)\}\s*app=\{t\("appCatalogue\.home\.lead"\)\}/);
-    expect(home).toMatch(/web=\{t\("home\.features\.globalBody", \{[\s\S]*?\}\)\}\s*app=\{t\("appCatalogue\.home\.globalBody"\)\}/);
+  it("marks the home page country prices and the country count", () => {
+    const cards = source("components/home/country-cards.tsx");
+    expect(source("app/page.tsx")).toContain("<HomeCountryCards");
+    expect(cards).toMatch(/<b dir="ltr" data-app-price="">\s*\{formatMoney\(card\.priceMinor, card\.currency\)\}/);
+    expect(cards).toMatch(/className="es-travel-all" href=\{href\("\/destinations"\)\} data-app-price="">\s*\{t\("home\.travel\.seeAll"/);
+    // No other price is written on the page, and the count appears only in that link.
+    expect(cards.match(/formatMoney\(/g)).toHaveLength(1);
+    expect(source("app/page.tsx")).not.toContain("formatMoney");
     expect(source("components/home/destination-explorer.tsx").match(/className="es-destination-price" data-app-price=""/g)).toHaveLength(2);
   });
 

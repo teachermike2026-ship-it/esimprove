@@ -68,6 +68,7 @@ export const useEsimAndPhysicalSimDualSim: TravelGuide = {
         "**Travel eSIM:** handles all mobile data at local prices."
       ]
     },
+    "The travel eSIM can be a plan for one country, for example our [Japan eSIM plans](/destinations/japan) or [Turkey eSIM plans](/destinations/turkey). Your home SIM stays the same on every trip.",
     "Receiving SMS while roaming is free on many operators, but calls and some SMS can still cost money. Check your home operator's roaming prices for calls and SMS before you travel.",
     {
       "h2": "How do you use two SIMs on an iPhone abroad?",

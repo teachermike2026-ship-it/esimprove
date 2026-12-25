@@ -32,7 +32,9 @@ export interface OrderItemView extends OrderItemRow {
 export interface OrderCryptoPaymentView {
   id: string;
   status: string;
+  /** Amount in the chosen coin (see chainId), despite the column name. */
   amountUsdt: string;
+  chainId: number;
   txHash: string | null;
   expiresAt: Date;
   confirmations: number;
@@ -42,7 +44,7 @@ export interface OrderView {
   order: OrderRow;
   items: OrderItemView[];
   events: Array<typeof orderEvents.$inferSelect>;
-  /** The order's USDT (BEP-20) payment request, when crypto was chosen. */
+  /** The order's crypto payment request, when crypto was chosen. */
   cryptoPayment?: OrderCryptoPaymentView | null;
 }
 
@@ -167,6 +169,7 @@ export async function getOrderView(db: Database, orderId: string): Promise<Order
       id: cryptoPayments.id,
       status: cryptoPayments.status,
       amountUsdt: cryptoPayments.amountUsdt,
+      chainId: cryptoPayments.chainId,
       txHash: cryptoPayments.txHash,
       expiresAt: cryptoPayments.expiresAt,
       confirmations: cryptoPayments.confirmations,

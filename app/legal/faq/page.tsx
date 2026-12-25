@@ -81,7 +81,7 @@ export default async function LegalFaqPage() {
           {" · "}
           <Link href={href("/legal/refunds")}>{t("legal.refunds")}</Link>
           {" · "}
-          <Link href={href("/#faq")}>{t("footer.faq")}</Link>
+          <Link href={href("/guides")}>{t("footer.helpCentre")}</Link>
           {" · "}
           <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} dir="ltr">
             {LEGAL_CONTACT_EMAIL}

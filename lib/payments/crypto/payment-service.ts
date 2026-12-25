@@ -14,8 +14,21 @@ import { runOutboxAndJobs } from "@/lib/fulfillment";
 import {
   CRYPTO_PAYMENT_CONSTANTS,
   assertCryptoPaymentConfig,
+  nativeCryptoPaymentConfig,
   type CryptoPaymentConfig,
 } from "@/lib/payments/crypto/config";
+import {
+  cryptoAssetByChain,
+  isCryptoTxHash,
+  type CryptoAssetKey,
+  type NativeAssetKey,
+} from "@/lib/payments/crypto/assets";
+import {
+  BTC_CLOCK_TOLERANCE_MS,
+  nativeChain,
+  type NativeChain,
+} from "@/lib/payments/crypto/native-chains";
+import { fetchUsdRateCents, generateNativeAmount } from "@/lib/payments/crypto/quote";
 import {
   formatRawTokenAmount,
   generateCryptoPaymentReference,
@@ -39,6 +52,33 @@ import {
 const SCAN_CURSOR_KEY = "scanCursorBlock";
 /** Blocks re-scanned behind the cursor to tolerate short reorgs / lagging nodes. */
 const SCAN_REORG_MARGIN_BLOCKS = 200;
+/** Ethereum scans stop two blocks behind the newest one, so a small margin is enough. */
+const ETH_REORG_MARGIN_BLOCKS = 5;
+
+/**
+ * How long after the payment window a Bitcoin or Ethereum payment still
+ * counts as on time. Bitcoin blocks are slow and irregular, and the transfer
+ * may first be seen by the 15-minute background job.
+ */
+const NATIVE_GRACE_MS: Record<NativeAssetKey, number> = { btc: 60 * 60 * 1000, eth: 5 * 60 * 1000 };
+
+function nativeKey(payment: CryptoPaymentRow): NativeAssetKey | null {
+  const { key } = cryptoAssetByChain(payment.chainId);
+  return key === "usdt" ? null : key;
+}
+
+function isLate(payment: CryptoPaymentRow, blockTime: Date): boolean {
+  const key = nativeKey(payment);
+  const deadline = payment.expiresAt.getTime() + (key ? NATIVE_GRACE_MS[key] : 0);
+  // A Bitcoin transfer seen in time is on time, however long its block takes.
+  if (key === "btc" && payment.detectedAt && payment.detectedAt.getTime() <= deadline) return false;
+  return blockTime.getTime() > deadline;
+}
+
+function isBeforeOrder(payment: CryptoPaymentRow, order: CryptoOrderRow, blockTime: Date): boolean {
+  const tolerance = nativeKey(payment) === "btc" ? BTC_CLOCK_TOLERANCE_MS : 0;
+  return blockTime.getTime() < order.createdAt.getTime() - tolerance;
+}
 
 export type CryptoPaymentStatus =
   | "pending"
@@ -70,6 +110,15 @@ export interface CreateCryptoPaymentInput {
   amountMinor: number;
   currency: string;
   userId?: string | null;
+  /** USDT when omitted. */
+  asset?: CryptoAssetKey;
+  /** Market price in US cents from quoteCryptoRate; required for BTC and ETH. */
+  rateCents?: bigint | null;
+}
+
+/** Live price for Bitcoin and Ethereum; null for USDT, which is always 1:1. */
+export async function quoteCryptoRate(asset: CryptoAssetKey): Promise<bigint | null> {
+  return asset === "usdt" ? null : fetchUsdRateCents(asset);
 }
 
 export interface CreateCryptoPaymentResult {
@@ -185,7 +234,9 @@ export async function createCryptoPayment(
   input: CreateCryptoPaymentInput,
   options: { config?: CryptoPaymentConfig; now?: Date } = {},
 ): Promise<CreateCryptoPaymentResult> {
-  const config = options.config ?? assertCryptoPaymentConfig();
+  const native = input.asset && input.asset !== "usdt" ? input.asset : null;
+  const config = native ? nativeCryptoPaymentConfig(native) : (options.config ?? assertCryptoPaymentConfig());
+  const rateCents = native ? (input.rateCents ?? (await fetchUsdRateCents(native))) : null;
   const now = options.now ?? new Date();
   const existing = await getCryptoPaymentByOrderId(db, input.orderId);
   if (existing) {
@@ -201,7 +252,10 @@ export async function createCryptoPayment(
 
   let lastError: unknown = null;
   for (let attempt = 0; attempt < 40; attempt += 1) {
-    const generated = generatePaymentAmount(input.amountMinor, input.currency);
+    const generated =
+      native && rateCents !== null
+        ? generateNativeAmount(native, input.amountMinor, input.currency, rateCents)
+        : generatePaymentAmount(input.amountMinor, input.currency);
     const cryptoPaymentId = newId("cryptopay");
     const paymentId = newId("pay");
     const reference = generateCryptoPaymentReference();
@@ -244,6 +298,7 @@ export async function createCryptoPayment(
             network: config.network,
             standard: config.standard,
             confirmationsRequired: config.confirmationsRequired,
+            ...(rateCents !== null ? { usdRateCents: rateCents.toString() } : {}),
           },
         });
         await tx.insert(paymentEvents).values({
@@ -265,7 +320,9 @@ export async function createCryptoPayment(
           id: newId("orderevent"),
           orderId: input.orderId,
           type: "crypto.payment.created",
-          message: "Crypto payment request created. Waiting for the exact Binance-Peg USDT amount.",
+          message: native
+            ? `Crypto payment request created. Waiting for the exact ${config.assetSymbol} amount.`
+            : "Crypto payment request created. Waiting for the exact Binance-Peg USDT amount.",
           metadata: {
             reference,
             amountRaw: generated.amountRawString,
@@ -473,9 +530,10 @@ async function markManualReview(
 }
 
 /** Tolerance for treating a transfer as a wrong amount for one specific order. */
-function amountMismatchTolerance(expected: bigint): bigint {
+function amountMismatchTolerance(expected: bigint, native: boolean): bigint {
   const oneUsdt = 10n ** 18n;
   const tenPercent = expected / 10n;
+  if (native) return tenPercent;
   return tenPercent > oneUsdt ? tenPercent : oneUsdt;
 }
 
@@ -502,7 +560,9 @@ async function findAmountMismatch(
   const reserved = await db
     .select({ id: cryptoPayments.id, amountRaw: cryptoPayments.amountRaw })
     .from(cryptoPayments)
-    .where(isNull(cryptoPayments.amountReleasedAt));
+    .where(
+      and(isNull(cryptoPayments.amountReleasedAt), eq(cryptoPayments.chainId, payment.chainId)),
+    );
   for (const transfer of transfers) {
     if (transfer.timestamp.getTime() < payment.createdAt.getTime()) continue;
     if (await txHashClaimedByAnother(db, payment.id, transfer.hash)) continue;
@@ -515,7 +575,7 @@ async function findAmountMismatch(
     const near = reserved.filter((row) => {
       const amount = parseRawAmountFromDb(row.amountRaw);
       const diff = amount > value ? amount - value : value - amount;
-      return diff <= amountMismatchTolerance(amount);
+      return diff <= amountMismatchTolerance(amount, nativeKey(payment) !== null);
     });
     if (near.length === 1 && near[0]!.id === payment.id && value !== expected) {
       return { txHash: transfer.hash, receivedRaw: value };
@@ -692,7 +752,7 @@ async function markPaid(
   const metadata = {
     ...(payment.metadata ?? {}),
     blockTime: settlement.blockTime.toISOString(),
-    verifiedBy: "bnb-rpc",
+    verifiedBy: nativeKey(payment) ?? "bnb-rpc",
   };
 
   let newlyPaid = false;
@@ -799,7 +859,7 @@ async function markPaid(
         tx,
         payment.orderId,
         "crypto.payment.confirmed",
-        "Crypto payment confirmed on BNB Smart Chain. Fulfillment is queued.",
+        `Crypto payment confirmed on ${cryptoAssetByChain(payment.chainId).network}. Fulfillment is queued.`,
         {
           cryptoPaymentId: payment.id,
           txHash: settlement.txHash,
@@ -877,6 +937,8 @@ export interface VerifyCryptoPaymentOptions {
   config?: CryptoPaymentConfig;
   explorer?: ExplorerProvider;
   rpc?: BscRpcClient;
+  /** Test seam for Bitcoin and Ethereum; production uses public nodes. */
+  native?: NativeChain;
   now?: Date;
   actor?: "customer" | "worker";
 }
@@ -900,10 +962,14 @@ export async function verifyCryptoPayment(
   cryptoPaymentId: string,
   options: VerifyCryptoPaymentOptions = {},
 ): Promise<CryptoVerificationResult> {
-  const config = options.config ?? assertCryptoPaymentConfig();
   const now = options.now ?? new Date();
   const payment = await getCryptoPaymentById(db, cryptoPaymentId);
   if (!payment) throw new CryptoPaymentNotFoundError();
+  const native = nativeKey(payment);
+  // A payment is always checked against the coin and address it was created for.
+  const config = native
+    ? { ...nativeCryptoPaymentConfig(native), wallet: payment.receivingAddress }
+    : (options.config ?? assertCryptoPaymentConfig());
   if (payment.status === "paid" || payment.status === "late_payment" || payment.status === "manual_review") {
     return result(payment, config, now);
   }
@@ -960,15 +1026,33 @@ async function verifyCryptoPaymentLocked(
   const order = orderRows[0];
   if (!order) throw new Error("Crypto payment references an unknown order");
 
-  const rpc =
+  const key = nativeKey(payment);
+  const native = key ? (options.native ?? nativeChain(key, config.wallet)) : null;
+  const rpc = native ? null : (
     options.rpc ??
     (config.rpcFallbackUrl
       ? new FailoverBnbRpcClient([
           new HttpBnbRpcClient({ url: config.rpcUrl }),
           new HttpBnbRpcClient({ url: config.rpcFallbackUrl }),
         ])
-      : new HttpBnbRpcClient({ url: config.rpcUrl }));
+      : new HttpBnbRpcClient({ url: config.rpcUrl }))
+  );
+  const verifyTx: VerifyTransfer = (txHash) =>
+    native
+      ? native.verify(txHash, {
+          amountRaw,
+          requiredConfirmations: config.confirmationsRequired,
+          now,
+        })
+      : verifyBnbTransfer(rpc!, txHash, {
+          tokenContract: config.tokenContract,
+          wallet: config.wallet,
+          amountRaw,
+          requiredConfirmations: config.confirmationsRequired,
+          expectedChainId: config.chainId,
+        });
   const explorer =
+    native ??
     options.explorer ??
     new RpcLogTransferProvider({
       rpcUrl: config.rpcUrl,
@@ -979,14 +1063,15 @@ async function verifyCryptoPaymentLocked(
   const amountRaw = parseRawAmountFromDb(payment.amountRaw);
   const amountRawString = amountRaw.toString();
   const submittedTxHash =
-    options.submittedTxHash && /^0x[0-9a-fA-F]{64}$/.test(options.submittedTxHash)
+    options.submittedTxHash &&
+    isCryptoTxHash(cryptoAssetByChain(payment.chainId).key, options.submittedTxHash)
       ? options.submittedTxHash
       : null;
 
   // If a transaction is already assigned, re-verify it directly. Explorer
   // discovery is not needed and an explorer outage must not erase progress.
   if (payment.txHash) {
-    return verifyKnownTransaction(db, payment, order, config, rpc, now, options.actor);
+    return verifyKnownTransaction(db, payment, order, config, verifyTx, now, options.actor);
   }
 
   const candidateHashes = new Set<string>();
@@ -1010,11 +1095,14 @@ async function verifyCryptoPaymentLocked(
         // worker does not rescan the whole window every minute.
         fromBlock:
           typeof cursor === "number" && Number.isSafeInteger(cursor)
-            ? Math.max(0, cursor - SCAN_REORG_MARGIN_BLOCKS)
+            ? Math.max(0, cursor - (key ? ETH_REORG_MARGIN_BLOCKS : SCAN_REORG_MARGIN_BLOCKS))
             : undefined,
       });
       scanTruncated = scan.truncated;
-      if (scan.scannedToBlock !== undefined && scan.scannedToBlock >= 0) {
+      // Ethereum keeps its cursor until a found payment is verified, so a node
+      // error right after discovery cannot make the next scan skip it.
+      const foundExact = scan.transfers.some((transfer) => transfer.valueRaw === amountRawString);
+      if (scan.scannedToBlock !== undefined && scan.scannedToBlock >= 0 && !(key && foundExact)) {
         const metadata = { ...(payment.metadata ?? {}), [SCAN_CURSOR_KEY]: scan.scannedToBlock };
         await db
           .update(cryptoPayments)
@@ -1029,6 +1117,14 @@ async function verifyCryptoPaymentLocked(
           wrongAmountTransfers.push(transfer);
           continue;
         }
+        if (transfer.viaContract) {
+          return markManualReview(
+            db,
+            payment,
+            `The exact amount arrived through a smart contract (block ${transfer.blockNumber}); check it on the block explorer`,
+            now,
+          );
+        }
         candidateHashes.add(transfer.hash);
         explorerCandidate = true;
       }
@@ -1037,7 +1133,7 @@ async function verifyCryptoPaymentLocked(
     }
   }
 
-  if (scanTruncated && candidateHashes.size === 0) {
+  if (scanTruncated && candidateHashes.size === 0 && key !== "eth") {
     return markVerificationError(
       db,
       payment,
@@ -1050,7 +1146,7 @@ async function verifyCryptoPaymentLocked(
     const mismatch = await findAmountMismatch(db, payment, amountRaw, wrongAmountTransfers);
     if (mismatch) {
       const kind = mismatch.receivedRaw < amountRaw ? "Underpaid" : "Overpaid";
-      const reason = `${kind}: received ${formatRawTokenAmount(mismatch.receivedRaw)} USDT, expected ${formatRawTokenAmount(amountRaw)} USDT (transaction ${mismatch.txHash})`;
+      const reason = `${kind}: received ${formatRawTokenAmount(mismatch.receivedRaw, config.tokenDecimals)} ${config.assetSymbol}, expected ${formatRawTokenAmount(amountRaw, config.tokenDecimals)} ${config.assetSymbol} (transaction ${mismatch.txHash})`;
       return markManualReview(db, payment, reason, now, {
         metadata: {
           ...(payment.metadata ?? {}),
@@ -1064,6 +1160,13 @@ async function verifyCryptoPaymentLocked(
         },
       });
     }
+  }
+
+  if (scanTruncated && candidateHashes.size === 0) {
+    // Ethereum: the wallet is busy and this pass ran out of time. The next
+    // check continues from the saved block; never expire on a partial scan.
+    await db.update(cryptoPayments).set({ lastVerifiedAt: now }).where(eq(cryptoPayments.id, payment.id));
+    return result(payment, config, now);
   }
 
   if (candidateHashes.size === 0) {
@@ -1146,20 +1249,14 @@ async function verifyCryptoPaymentLocked(
   const candidateHash = [...candidateHashes][0]!;
   let verification;
   try {
-    verification = await verifyBnbTransfer(rpc, candidateHash, {
-      tokenContract: config.tokenContract,
-      wallet: config.wallet,
-      amountRaw,
-      requiredConfirmations: config.confirmationsRequired,
-      expectedChainId: config.chainId,
-    });
+    verification = await verifyTx(candidateHash);
   } catch (error) {
     return markVerificationError(db, payment, error, now);
   }
 
   if (verification.outcome === "rejected") {
     if (verification.reason === "wrong_network") {
-      return markVerificationError(db, payment, new Error("RPC network is not chain 56"), now);
+      return markVerificationError(db, payment, new Error(`RPC network is not chain ${config.chainId}`), now);
     }
     if (
       verification.reason === "transaction_not_found" ||
@@ -1243,7 +1340,7 @@ async function verifyCryptoPaymentLocked(
     );
   }
 
-  if (settlement.blockTime.getTime() < order.createdAt.getTime()) {
+  if (isBeforeOrder(payment, order, settlement.blockTime)) {
     return markManualReview(
       db,
       payment,
@@ -1253,7 +1350,7 @@ async function verifyCryptoPaymentLocked(
     );
   }
 
-  if (settlement.blockTime.getTime() > payment.expiresAt.getTime()) {
+  if (isLate(payment, settlement.blockTime)) {
     return markLatePayment(db, payment, settlement, now);
   }
 
@@ -1306,34 +1403,39 @@ async function verifyExpiredNoCandidate(
   });
 }
 
+type VerifyTransfer = (txHash: string) => ReturnType<typeof verifyBnbTransfer>;
+
 async function verifyKnownTransaction(
   db: Database,
   payment: CryptoPaymentRow,
   order: CryptoOrderRow,
   config: CryptoPaymentConfig,
-  rpc: BscRpcClient,
+  verifyTx: VerifyTransfer,
   now: Date,
   actor: "customer" | "worker" = "customer",
 ): Promise<CryptoVerificationResult> {
-  const amountRaw = parseRawAmountFromDb(payment.amountRaw);
   let verification;
   try {
-    verification = await verifyBnbTransfer(rpc, payment.txHash!, {
-      tokenContract: config.tokenContract,
-      wallet: config.wallet,
-      amountRaw,
-      requiredConfirmations: config.confirmationsRequired,
-      expectedChainId: config.chainId,
-    });
+    verification = await verifyTx(payment.txHash!);
   } catch (error) {
     return markVerificationError(db, payment, error, now);
   }
 
   if (verification.outcome === "rejected") {
     if (verification.reason === "wrong_network") {
-      return markVerificationError(db, payment, new Error("RPC network is not chain 56"), now);
+      return markVerificationError(db, payment, new Error(`RPC network is not chain ${config.chainId}`), now);
     }
     if (verification.reason === "transaction_not_found" || verification.reason === "receipt_pending") {
+      if (nativeKey(payment) === "btc") {
+        // An unconfirmed Bitcoin transfer can be replaced (higher fee) or
+        // dropped. Let discovery find its replacement; detectedAt is kept.
+        await db
+          .update(cryptoPayments)
+          .set({ status: "pending", txHash: null, blockNumber: null, confirmations: 0, lastVerifiedAt: now, updatedAt: now })
+          .where(and(eq(cryptoPayments.id, payment.id), eq(cryptoPayments.status, "confirming")));
+        const latest = await getCryptoPaymentById(db, payment.id);
+        return result(latest ?? payment, config, now);
+      }
       return result(payment, config, now, { messageCode: "confirming" });
     }
     if (verification.reason === "failed_receipt") {
@@ -1358,7 +1460,7 @@ async function verifyKnownTransaction(
           blockTime: verification.blockTime,
         };
 
-  if (settlement.blockTime.getTime() < order.createdAt.getTime()) {
+  if (isBeforeOrder(payment, order, settlement.blockTime)) {
     return markManualReview(
       db,
       payment,
@@ -1367,7 +1469,7 @@ async function verifyKnownTransaction(
       { txHash: settlement.txHash },
     );
   }
-  if (settlement.blockTime.getTime() > payment.expiresAt.getTime()) {
+  if (isLate(payment, settlement.blockTime)) {
     return markLatePayment(db, payment, settlement, now);
   }
   if (verification.outcome === "confirming") {
@@ -1402,6 +1504,7 @@ export async function monitorCryptoPayments(
     /** Test seams; production uses the configured RPC clients. */
     explorer?: ExplorerProvider;
     rpc?: BscRpcClient;
+    native?: NativeChain;
   } = {},
 ): Promise<CryptoMonitorResult> {
   const config = options.config ?? assertCryptoPaymentConfig();
@@ -1467,6 +1570,7 @@ export async function monitorCryptoPayments(
         actor: "worker",
         explorer: options.explorer,
         rpc: options.rpc,
+        native: options.native,
       });
       if (verified.status === "paid") out.paid += 1;
       else if (verified.status === "confirming") out.confirming += 1;

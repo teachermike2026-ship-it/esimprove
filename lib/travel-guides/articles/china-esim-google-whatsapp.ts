@@ -3,7 +3,7 @@ import type { TravelGuide } from "../types";
 export const chinaEsimGoogleWhatsapp: TravelGuide = {
   "slug": "china-esim-google-whatsapp",
   "title": "China eSIM: Can You Use Google and WhatsApp Without a VPN? (2026)",
-  "seoTitle": "China eSIM 2026: Google and WhatsApp Without VPN? | Esimprove",
+  "seoTitle": "China eSIM 2026: Google, WhatsApp Without VPN? | Esimprove",
   "description": "China eSIM guide: why roaming eSIMs often reach Google, WhatsApp and Instagram, when they may not, plans from $2.09, and setup tips before you fly.",
   "excerpt": "China eSIM guide: why roaming eSIMs often reach Google, WhatsApp and Instagram, when they may not, and setup tips before you fly.",
   "category": "destination-guides",

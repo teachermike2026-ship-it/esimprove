@@ -37,11 +37,9 @@ describe("Trustpilot Review Collector", () => {
     }
   });
 
-  it("is on the home page, in the footer and on the paid order page", () => {
-    const home = source("app/page.tsx");
-    expect(count(home, "<TrustpilotWidget")).toBe(1);
-    expect(home.indexOf("<TrustpilotWidget")).toBeGreaterThan(home.indexOf('className="es-reviews"'));
-    expect(home.indexOf("<TrustpilotWidget")).toBeLessThan(home.indexOf('className="es-faq"'));
+  it("is in the footer (so also under the home page) and on the paid order page", () => {
+    // The home page has no reviews section of its own, so the widget never shows twice there.
+    expect(count(source("app/page.tsx"), "<TrustpilotWidget")).toBe(0);
     expect(count(source("components/site-footer.tsx"), "<TrustpilotWidget")).toBe(1);
     expect(source("app/checkout/success/page.tsx")).toContain("{paid ? <TrustpilotWidget");
   });

@@ -269,12 +269,12 @@ describe("blog wiring", () => {
     }
   });
 
-  it("puts Blog in the main navigation and the guides section on the homepage before the footer", () => {
+  it("puts Blog in the main navigation, which the homepage shows too", () => {
     const header = readFileSync(join(ROOT, "components/site-header.tsx"), "utf8");
     expect(header).toContain('{ href: "/blog", label: t("nav.blog") }');
     const home = readFileSync(join(ROOT, "app/page.tsx"), "utf8");
-    // The blog section is the last element of the homepage (the footer follows in the layout).
-    expect(home.trimEnd()).toMatch(/<HomeBlogSection \/>\s*<\/div>\s*<\/>\s*\);\s*\}$/);
+    // The phones under the payment bar are the last element of the homepage (the footer follows in the layout).
+    expect(home.trimEnd()).toMatch(/<PaymentBar \/>\s*\{phones \? \(\s*<WebsiteFactsOnly>\s*<div className="es-shell es-travel-phones" data-app-price="">\s*<PhoneShowcase \{\.\.\.phones\} \/>\s*<\/div>\s*<\/WebsiteFactsOnly>\s*\) : null\}\s*<\/section>\s*<\/div>\s*<\/>\s*\);\s*\}$/);
     expect(en["nav.blog"]).toBe("Blog");
     expect(en["home.blog.cta"]).toBe("Explore all articles");
   });

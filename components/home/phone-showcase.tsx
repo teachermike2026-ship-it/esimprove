@@ -54,7 +54,7 @@ export interface PhonePlan {
   currency: string;
 }
 
-interface PhoneShowcaseProps {
+export interface PhoneShowcaseProps {
   destinations: PhoneDestination[];
   regions: PhoneRegion[];
   destinationCount: number;

@@ -86,6 +86,8 @@ export const howMuchData: EditorialArticle = {
       },
     },
 
+    "Now compare your estimate with the sizes on a country page, for example our [Japan eSIM plans](/destinations/japan), [Thailand eSIM plans](/destinations/thailand) or [United States eSIM plans](/destinations/united-states).",
+
     { h2: "How to make your data last longer" },
     { ul: [
       "**Download offline maps** of the cities and regions you are visiting while on Wi-Fi. Google Maps and other map apps support this.",
