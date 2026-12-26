@@ -15,7 +15,7 @@ import { systemSettings } from "@/lib/db/schema";
 import { newId } from "@/lib/ids";
 import { costMicroUsd, type AgentUsage } from "./claude";
 
-export const AI_JOB_TYPES = ["write", "improve", "check", "site", "mistakes", "keywords"] as const;
+export const AI_JOB_TYPES = ["write", "improve", "check", "site", "mistakes", "keywords", "promote"] as const;
 export type AiJobType = (typeof AI_JOB_TYPES)[number];
 export type AiJobStatus = "queued" | "running" | "saving" | "done" | "failed";
 
@@ -61,7 +61,14 @@ export interface AiJobResult {
   findings?: CheckFinding[];
   checked?: { articles: number; categories: number; links: number };
   /** Counted by the website check. */
-  site?: { pages: number; links: number };
+  site?: { pages: number; links: number; bots?: string[]; averageMs?: number; slowest?: { path: string; ms: number }[] };
+  /** Web searches of travellers' questions: where this shop stands in the results (1 = first, null = not found). */
+  visibility?: { words: string; position: number | null; others: string[] }[];
+  /** Other websites that name the shop. */
+  mentions?: { title: string; url: string }[];
+  /** Texts for the owner to post. Nothing is sent. */
+  replies?: { url: string; question: string; reply: string }[];
+  pitches?: { audience: string; subject: string; text: string }[];
   /** Counted by the search for mistakes. */
   read?: number;
   keywords?: KeywordIdea[];

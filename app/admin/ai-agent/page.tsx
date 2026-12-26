@@ -23,6 +23,7 @@ const JOB_NAMES: Record<AiJobType, string> = {
   site: "Check website",
   mistakes: "Find mistakes",
   keywords: "Suggest keywords",
+  promote: "Get found elsewhere",
 };
 
 const STATUS: Record<AiJob["status"], { label: string; badge: string }> = {
@@ -76,6 +77,59 @@ function JobResult({ job, draft }: { job: AiJob; draft: DraftState | undefined }
           Opened {result.site.pages} pages and {result.site.links} more links.{" "}
           {result.findings?.length ? `Problems found: ${result.findings.length}.` : "No problems found."}
         </p>
+      ) : null}
+      {result.site?.averageMs !== undefined ? (
+        <p className="small">
+          Average time to open a page: {(result.site.averageMs / 1000).toFixed(1)} seconds.
+          {result.site.slowest?.length ? ` Slowest: ${result.site.slowest.slice(0, 3).map((item) => `${item.path} (${(item.ms / 1000).toFixed(1)} s)`).join(", ")}.` : ""}
+        </p>
+      ) : null}
+      {result.site?.bots?.length ? <p className="small">These crawlers can enter: {result.site.bots.join(", ")}.</p> : null}
+      {result.visibility?.length ? (
+        <details open>
+          <summary>Is your shop in the search results?</summary>
+          <ul className="small">
+            {result.visibility.map((item, index) => (
+              <li key={index}>
+                <span className="strong">{item.words}</span>: {item.position ? `yes, number ${item.position}` : "not found"}
+                <br /><span className="muted">Others: {item.others.join(", ")}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {result.mentions ? (
+        <p className="small">
+          Other websites that name ESIMPROVE: {result.mentions.length ? result.mentions.map((item, index) => (
+            <span key={item.url}>{index ? ", " : ""}<a className="link" href={item.url} target="_blank" rel="noopener noreferrer nofollow">{item.title || item.url}</a></span>
+          )) : "none found in this search"}.
+        </p>
+      ) : null}
+      {result.replies?.length ? (
+        <details>
+          <summary>Answers you can post ({result.replies.length})</summary>
+          <ul className="small">
+            {result.replies.map((item) => (
+              <li key={item.url}>
+                <a className="link" href={item.url} target="_blank" rel="noopener noreferrer nofollow">{new URL(item.url).hostname.replace(/^www\./, "")}</a>: {item.question}
+                <br /><span className="muted">{item.reply}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {result.pitches?.length ? (
+        <details>
+          <summary>Messages to other websites ({result.pitches.length})</summary>
+          <ul className="small">
+            {result.pitches.map((item, index) => (
+              <li key={index}>
+                <span className="strong">{item.subject}</span> (for: {item.audience})
+                <br /><span className="muted">{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       ) : null}
       {result.read ? (
         <p className="small">
@@ -236,7 +290,7 @@ export default async function AiAgentPage({
 
         <section className="card ai-card">
           <h2>Check the whole website</h2>
-          <p className="small muted">Opens every English page in the sitemap and checks titles, descriptions, headings, pictures, broken links and what Google is told. Free: it does not use Claude.</p>
+          <p className="small muted">Opens every English page in the sitemap and checks titles, descriptions, headings, pictures, links, phone setting, structured data, languages, robots.txt, page speed, and whether Google, ChatGPT and other crawlers can enter. Free: it does not use Claude.</p>
           <JobForm type="site" button="Check the website" />
         </section>
 
@@ -254,6 +308,17 @@ export default async function AiAgentPage({
               <input id="agent-focus" name="topic" type="text" maxLength={300} placeholder="For example: family trips in Asia" />
             </div>
             <p className="small muted">The agent searches the web for questions travellers ask and compares them with your site. It has no search volume data.</p>
+          </JobForm>
+        </section>
+
+        <section className="card ai-card">
+          <h2>Get found on other websites</h2>
+          <JobForm type="promote" button="Find places" disabled={!connected}>
+            <div className="field">
+              <label htmlFor="agent-place">Country or topic (optional)</label>
+              <input id="agent-place" name="topic" type="text" maxLength={300} placeholder="For example: Japan" />
+            </div>
+            <p className="small muted">Searches the web for your shop and for travellers&apos; questions, and writes answers and messages for you. You post them yourself: the agent never posts or sends anything.</p>
           </JobForm>
         </section>
       </div>

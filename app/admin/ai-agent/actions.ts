@@ -18,6 +18,7 @@ const STARTED: Record<AiJobType, string> = {
   site: "Started. The result appears below in a few minutes.",
   mistakes: "Started. The mistakes appear below in a few minutes.",
   keywords: "Started. The ideas appear below in a few minutes.",
+  promote: "Started. The texts appear below in a few minutes.",
 };
 
 function text(formData: FormData, key: string, max: number): string {
@@ -31,7 +32,7 @@ export async function startJobAction(_prev: AgentActionState, formData: FormData
   const db = await getDb();
 
   const input: AiJobInput = {};
-  if (type === "write" || type === "keywords") {
+  if (type === "write" || type === "keywords" || type === "promote") {
     const topic = text(formData, "topic", 300);
     if (topic) input.topic = topic;
   }

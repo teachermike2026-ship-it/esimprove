@@ -10,6 +10,8 @@ export interface SiteCheckTask {
   output: "site";
   base: string;
   paths: string[];
+  /** Also check robots.txt, crawlers, headings, phone setting, structured data, languages and answer times. */
+  full?: boolean;
 }
 
 export const siteCheckSchema = z.object({
@@ -17,6 +19,10 @@ export const siteCheckSchema = z.object({
   opened: z.number().int().nonnegative(),
   links: z.number().int().nonnegative(),
   notChecked: z.number().int().nonnegative(),
+  /** Crawlers of search engines and AI assistants that can open the site. */
+  bots: z.array(z.string().max(60)).max(30).optional(),
+  averageMs: z.number().int().nonnegative().optional(),
+  slowest: z.array(z.object({ path: z.string().max(500), ms: z.number().int().nonnegative() })).max(5).optional(),
 });
 export type SiteCheckAnswer = z.infer<typeof siteCheckSchema>;
 
@@ -105,6 +111,63 @@ export function readPage(html: string, path: string, base: string): PageFacts {
   return { title, description, problems, links: [...links] };
 }
 
+/** Search engines and AI assistants that should be able to read the shop: name in robots.txt, and who it is. */
+const BOTS: [string, string][] = [
+  ["Googlebot", "Google"],
+  ["Bingbot", "Bing"],
+  ["OAI-SearchBot", "ChatGPT search"],
+  ["PerplexityBot", "Perplexity"],
+  ["Claude-SearchBot", "Claude search"],
+  ["Applebot", "Apple"],
+];
+const SLOW_MS = 4_000;
+const LITTLE_TEXT_WORDS = 120;
+
+/** Checks beyond the basics in readPage: headings, phone setting, structured data, share picture, languages, amount of text. */
+export function readMore(html: string, path: string): string[] {
+  const problems: string[] = [];
+  const plain = html.replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, " ");
+  const metas = plain.match(/<meta\b[^>]*>/gi) ?? [];
+  if (!metas.some((tag) => attr(tag, "name")?.toLowerCase() === "viewport" && /width=device-width/i.test(attr(tag, "content") ?? ""))) problems.push("The page has no phone setting (viewport).");
+  if (!metas.some((tag) => attr(tag, "property")?.toLowerCase() === "og:image" && attr(tag, "content"))) problems.push("The page has no picture for shared links.");
+  if (!/<script\b[^>]*application\/ld\+json/i.test(html)) problems.push("The page has no data for Google (structured data).");
+
+  const main = /<main\b[^>]*>([\s\S]*)<\/main>/i.exec(plain)?.[1] ?? plain;
+  const words = decode(main.replace(/<[^>]+>/g, " ")).split(" ").filter(Boolean).length;
+  if (words < LITTLE_TEXT_WORDS) problems.push(`The page has very little text (${words} words).`);
+  const levels = [...main.matchAll(/<h([1-4])\b/gi)].map((match) => Number(match[1]));
+  if (words >= 300 && !levels.includes(2)) problems.push("The page has no smaller headings (H2).");
+  const jump = levels.findIndex((level, index) => index > 0 && level > levels[index - 1]! + 1);
+  if (jump > 0) problems.push(`A heading level is skipped (H${levels[jump - 1]} is followed by H${levels[jump]}).`);
+
+  const languages = (plain.match(/<link\b[^>]*>/gi) ?? []).filter((tag) => attr(tag, "hreflang")).length;
+  if (!languages && !/^\/blog(\/|$)/.test(path)) problems.push("The page does not tell Google about its other languages (hreflang).");
+  return problems;
+}
+
+/** True when robots.txt keeps this crawler away from the whole site. */
+export function blockedByRobots(robots: string, bot: string): boolean {
+  const groups: { agents: string[]; rules: [string, string][] }[] = [];
+  let open = false;
+  for (const raw of robots.split(/\r?\n/)) {
+    const [, field, value] = /^\s*([a-z-]+)\s*:\s*([^#]*)/i.exec(raw) ?? [];
+    if (!field) continue;
+    const name = field.toLowerCase();
+    if (name === "user-agent") {
+      if (!open) groups.push({ agents: [], rules: [] });
+      open = true;
+      groups.at(-1)!.agents.push(value!.trim().toLowerCase());
+    } else if (name === "allow" || name === "disallow") {
+      open = false;
+      groups.at(-1)?.rules.push([name, value!.trim()]);
+    }
+  }
+  const own = groups.filter((group) => group.agents.includes(bot.toLowerCase()));
+  const rules = (own.length ? own : groups.filter((group) => group.agents.includes("*"))).flatMap((group) => group.rules);
+  const has = (name: string) => rules.some(([kind, value]) => kind === name && (value === "/" || value === "/*"));
+  return has("disallow") && !has("allow");
+}
+
 async function inTurns<T>(items: T[], work: (item: T) => Promise<void>): Promise<void> {
   const queue = [...items];
   await Promise.all(
@@ -124,14 +187,16 @@ export async function checkSite(task: SiteCheckTask, options: { fetch?: typeof f
   let opened = 0;
   let notChecked = 0;
 
+  const times: { path: string; ms: number }[] = [];
+
   /** The answer, or null when the page could not be reached or the time is over. */
-  const open = async (path: string): Promise<Response | null> => {
+  const open = async (path: string, agent = "ESIMPROVE-seo-check"): Promise<Response | null> => {
     if (Date.now() > end) return null;
     try {
       const response = await load(new URL(path, task.base), {
         redirect: "manual",
         signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
-        headers: { "user-agent": "ESIMPROVE-seo-check" },
+        headers: { "user-agent": agent },
       });
       if (response.status < 500 && response.status !== 429) return response;
       await response.body?.cancel();
@@ -141,7 +206,42 @@ export async function checkSite(task: SiteCheckTask, options: { fetch?: typeof f
     }
   };
 
+  /** robots.txt, the sitemap, the secure address, and a visit with the name of each crawler. */
+  const checkAccess = async (): Promise<string[]> => {
+    const robotsAnswer = await open("/robots.txt");
+    const robots = robotsAnswer?.status === 200 ? await robotsAnswer.text() : "";
+    if (robotsAnswer && !robots) findings.push({ path: "/robots.txt", problem: "The file robots.txt does not open." });
+    if (robots && !/^\s*sitemap\s*:/im.test(robots)) findings.push({ path: "/robots.txt", problem: "robots.txt does not name the sitemap." });
+    const sitemap = await open("/sitemap.xml");
+    if (sitemap && sitemap.status !== 200) findings.push({ path: "/sitemap.xml", problem: "The sitemap does not open." });
+    await sitemap?.body?.cancel();
+
+    if (task.base.startsWith("https://")) {
+      const plain = await open(task.base.replace(/^https/, "http"));
+      if (plain && !(plain.status >= 300 && plain.status < 400 && plain.headers.get("location")?.startsWith("https://"))) {
+        findings.push({ path: "/", problem: "The address with http:// does not send visitors to the secure https:// address." });
+      }
+      await plain?.body?.cancel();
+    }
+
+    const welcome: string[] = [];
+    await inTurns(BOTS, async ([bot, who]) => {
+      if (blockedByRobots(robots, bot)) {
+        findings.push({ path: "/robots.txt", problem: `robots.txt keeps ${who} (${bot}) away.` });
+        return;
+      }
+      const answer = await open("/", `Mozilla/5.0 (compatible; ${bot}/1.0)`);
+      await answer?.body?.cancel();
+      if (!answer) notChecked += 1;
+      else if (answer.status >= 400) findings.push({ path: "/", problem: `A visit with the name of ${who} (${bot}) is refused (error ${answer.status}).` });
+      else welcome.push(who);
+    });
+    return welcome;
+  };
+  const bots = task.full ? await checkAccess() : undefined;
+
   await inTurns(task.paths, async (path) => {
+    const asked = Date.now();
     const response = await open(path);
     if (!response) {
       notChecked += 1;
@@ -161,7 +261,10 @@ export async function checkSite(task: SiteCheckTask, options: { fetch?: typeof f
       notChecked += 1;
       return;
     }
+    const ms = Date.now() - asked;
+    times.push({ path, ms });
     const facts = readPage(html, path, task.base);
+    if (task.full) facts.problems.push(...readMore(html, path));
     pages.set(path, facts);
     for (const problem of facts.problems) findings.push({ path, problem });
     for (const link of facts.links) if (!visited.has(link) && !linkedFrom.has(link)) linkedFrom.set(link, path);
@@ -192,5 +295,24 @@ export async function checkSite(task: SiteCheckTask, options: { fetch?: typeof f
     if (response.status >= 400) findings.push({ path: linkedFrom.get(path)!, problem: `Broken link: ${path} (page not found).` });
   });
 
-  return { findings, opened, links, notChecked };
+  if (!task.full) return { findings, opened, links, notChecked };
+
+  // One slow answer can be chance (the site was just waking up), so slow pages are opened a second time.
+  for (const item of times.filter((entry) => entry.ms > SLOW_MS).slice(0, 10)) {
+    const asked = Date.now();
+    const again = await open(item.path);
+    if (!again) continue;
+    await again.text().catch(() => "");
+    item.ms = Math.min(item.ms, Date.now() - asked);
+    if (item.ms > SLOW_MS) findings.push({ path: item.path, problem: `The page is slow: it took ${(item.ms / 1000).toFixed(1)} seconds or more to arrive, twice.` });
+  }
+  return {
+    findings,
+    opened,
+    links,
+    notChecked,
+    bots,
+    averageMs: times.length ? Math.round(times.reduce((sum, item) => sum + item.ms, 0) / times.length) : 0,
+    slowest: times.sort((a, b) => b.ms - a.ms).slice(0, 5),
+  };
 }

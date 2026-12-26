@@ -2,7 +2,7 @@
 import { z } from "zod";
 import type { Database } from "@/lib/db/client";
 import { recordAudit } from "@/lib/audit";
-import { articleSchema, keywordsSchema, maxCostMicroUsd, mistakesSchema, type AgentOutcome } from "./claude";
+import { articleSchema, keywordsSchema, maxCostMicroUsd, mistakesSchema, promoteSchema, type AgentOutcome, type WebSearch } from "./claude";
 import { checkContent } from "./check";
 import { loadSiteContent, type SiteContent } from "./content";
 import { saveAgentDraft } from "./drafts";
@@ -21,7 +21,7 @@ import {
   type CreateJobResult,
 } from "./jobs";
 import { htmlToText } from "@/lib/sanitize";
-import { buildAgentRequest, buildAgentTask } from "./prompts";
+import { BRAND_SEARCH, buildAgentRequest, buildAgentTask, knownPaths } from "./prompts";
 import { siteCheckSchema } from "./site-check";
 import { runAgentTask, type AgentTask } from "./work";
 
@@ -124,7 +124,7 @@ const usageSchema = z.object({
 });
 
 export const outcomeSchema = z.discriminatedUnion("ok", [
-  z.object({ ok: z.literal(true), text: z.string().max(400_000), usage: usageSchema, corrections: z.array(z.string()).nullish(), found: z.array(z.string()).max(500).optional() }),
+  z.object({ ok: z.literal(true), text: z.string().max(400_000), usage: usageSchema, corrections: z.array(z.string()).nullish(), found: z.array(z.string()).max(500).optional(), searches: z.array(z.object({ words: z.string().max(500), pages: z.array(z.object({ title: z.string(), url: z.string() })).max(50) })).max(20).optional() }),
   z.object({ ok: z.literal(false), error: z.string().max(500), usage: usageSchema.nullable(), billed: z.boolean() }),
 ]);
 
@@ -137,11 +137,12 @@ function siteResult(text: string): AiJobResult {
   const notes: string[] = [];
   if (site.findings.length > MAX_FINDINGS) notes.push(`Only the first ${MAX_FINDINGS} of ${site.findings.length} problems are shown.`);
   if (site.notChecked) notes.push(`${site.notChecked} page(s) or link(s) could not be opened in time. Run the check again later.`);
-  notes.push("English pages only. The other languages use the same page code. Speed and Google rankings are not measured here.");
+  notes.push("English pages only. The other languages use the same page code.");
+  notes.push("Not measured here: Google's own speed score, rankings, and which pages Google has saved. See Search Console for those.");
   return {
     findings: site.findings.slice(0, MAX_FINDINGS).map((item) => ({ area: "page", name: item.path, href: item.path, problem: item.problem, builtIn: false })),
     notes,
-    site: { pages: site.opened, links: site.links },
+    site: { pages: site.opened, links: site.links, bots: site.bots, averageMs: site.averageMs, slowest: site.slowest },
   };
 }
 
@@ -182,10 +183,52 @@ function mistakesResult(text: string, content: SiteContent): AiJobResult {
 /** Web addresses are compared without spaces: some services put spaces into them. */
 const address = (url: string) => url.replace(/\s+/g, "").replace(/[).,]+$/, "").replace(/\/+$/, "").toLowerCase();
 
-async function saveAnswer(db: Database, job: AiJob, { text, corrections, found }: Extract<AgentOutcome, { ok: true }>): Promise<AiJobResult> {
+const OWN_HOST = "esimprove.com";
+const DISCLOSED = /\b(?:i|we) (?:work|run|own|am|are)\b[^.!?]*esimprove|\bour (?:shop|store|site)\b|\bmy (?:shop|store|site)\b/i;
+
+function hostOf(url: string): string {
+  return URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : "";
+}
+
+function promoteResult(text: string, searches: WebSearch[], content: SiteContent): AiJobResult {
+  const { replies, pitches } = promoteSchema.parse(JSON.parse(text));
+  const isOwn = (url: string) => hostOf(url) === OWN_HOST || hostOf(url).endsWith(`.${OWN_HOST}`);
+  const web = searches.map((search) => ({ ...search, pages: search.pages.filter((page) => /^https?:\/\//i.test(page.url) && hostOf(page.url)) }));
+  const real = new Map(web.flatMap((search) => search.pages.map((page) => [address(page.url), page.url])));
+  const body = (value: string) => htmlToText(value).trim().slice(0, 1_500);
+  const used = new Set<string>();
+  const known = knownPaths(content);
+  const linksWork = (value: string) => (value.match(/https?:\/\/[^\s)<>"']+/g) ?? []).every((url) => isOwn(url) && known.has(new URL(url).pathname.replace(/[.,;:!?]+$/, "").replace(/\/+$/, "") || "/"));
+  return {
+    // Counted from the search results themselves, not from what Claude says about them.
+    visibility: web
+      .filter((search) => search.words !== BRAND_SEARCH && search.pages.length)
+      .map((search) => {
+        const index = search.pages.findIndex((page) => isOwn(page.url));
+        return { words: search.words, position: index < 0 ? null : index + 1, others: [...new Set(search.pages.filter((page) => !isOwn(page.url)).map((page) => hostOf(page.url)))].slice(0, 5) };
+      }),
+    mentions: [...new Map(web.flatMap((search) => search.pages).filter((page) => !isOwn(page.url) && /esimprove/i.test(`${page.title} ${page.url}`)).map((page) => [page.url, { title: page.title.slice(0, 200), url: page.url }])).values()].slice(0, 10),
+    replies: replies.slice(0, 10).flatMap((item) => {
+      const url = real.get(address(item.url));
+      if (!url || isOwn(url) || used.has(url) || !item.reply.trim() || !linksWork(item.reply)) return [];
+      used.add(url);
+      const reply = body(item.reply);
+      // Naming the shop without saying who you are is hidden advertising.
+      return [{ url, question: body(item.question).slice(0, 300), reply: /esimprove/i.test(reply) && !DISCLOSED.test(reply) ? `${reply} (I work for ESIMPROVE.)` : reply }];
+    }),
+    pitches: pitches.slice(0, 5).filter((item) => linksWork(item.text)).map((item) => ({ audience: body(item.audience).slice(0, 200), subject: body(item.subject).slice(0, 120), text: body(item.text) })),
+    notes: [
+      "Nothing was posted or sent. Read each text, change it to your own words, follow the rules of the website, and post only a few a week.",
+      "The search results come from one web search tool. Google, ChatGPT and Perplexity can show something different to each person.",
+    ],
+  };
+}
+
+async function saveAnswer(db: Database, job: AiJob, { text, corrections, found, searches }: Extract<AgentOutcome, { ok: true }>): Promise<AiJobResult> {
   if (job.type === "site") return siteResult(text);
   const content = await loadSiteContent(db);
   if (job.type === "mistakes") return mistakesResult(text, content);
+  if (job.type === "promote") return promoteResult(text, searches ?? [], content);
   if (job.type === "keywords") {
     const real = new Map((found ?? []).filter((url) => /^https?:\/\//i.test(url)).map((url) => [address(url), url]));
     const { keywords } = keywordsSchema.parse(JSON.parse(text));
