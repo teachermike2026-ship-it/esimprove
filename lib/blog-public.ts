@@ -1,7 +1,8 @@
 /**
  * Public blog listing: merges code-managed editorial articles
  * (lib/editorial) with articles published in the admin CMS (database).
- * Editorial slugs are reserved, so the two sources never collide.
+ * Editorial slugs are reserved; the only admin article that can use one is a
+ * replacement for it (lib/blog-overrides.ts), which then takes its place.
  */
 import type { Database } from "@/lib/db/client";
 import { listAllPublishedArticles, listCategoriesWithCounts } from "@/lib/blog";
@@ -17,6 +18,8 @@ import {
   type EditorialArticle,
 } from "@/lib/editorial";
 import type { ArtTheme } from "@/lib/editorial/types";
+import { publishedOverrides } from "@/lib/blog-overrides";
+import { getTravelGuide } from "@/lib/travel-guides";
 
 export interface BlogCard {
   key: string;
@@ -72,22 +75,23 @@ export function editorialImageUrl(base: string, slug: string): string {
 }
 
 async function cmsCards(db: Database): Promise<BlogCard[]> {
-  const rows = await listAllPublishedArticles(db);
+  const [rows, overrides] = await Promise.all([listAllPublishedArticles(db), publishedOverrides(db)]);
   return rows
-    .filter((row) => !getEditorialArticle(row.slug))
-    .map((row) => ({
+    .filter((row) => !getEditorialArticle(row.slug) || overrides.has(row.slug))
+    .map((row) => ({ row, builtIn: overrides.has(row.slug) ? (getEditorialArticle(row.slug) ?? getTravelGuide(row.slug)) : undefined }))
+    .map(({ row, builtIn }) => ({
       key: `c:${row.id}`,
       source: "cms" as const,
       slug: row.slug,
       title: row.title,
       excerpt: row.excerpt,
-      categorySlug: row.categorySlug,
-      categoryName: row.categoryName,
+      categorySlug: builtIn?.category ?? row.categorySlug,
+      categoryName: builtIn ? editorialCategoryName(builtIn.category) : row.categoryName,
       publishedAt: row.publishedAt ?? row.createdAt,
       updatedAt: row.updatedAt,
       readingMinutes: Math.max(1, Math.round(row.bodyText.split(/\s+/).filter(Boolean).length / 230)),
       authorName: row.authorName,
-      art: null,
+      art: builtIn && !row.featuredImage ? builtIn.art : null,
       image: row.featuredImage ? { src: row.featuredImage, alt: row.featuredAlt || row.title } : null,
       featured: false,
       popular: false,
@@ -100,8 +104,10 @@ export async function listBlogCards(
   options: { categorySlug?: string; query?: string } = {},
 ): Promise<BlogCard[]> {
   const query = options.query?.trim().slice(0, 100) ?? "";
+  const overrides = await publishedOverrides(db);
   const editorial = EDITORIAL_ARTICLES.filter(
     (article) =>
+      !overrides.has(article.slug) &&
       (!options.categorySlug || article.category === options.categorySlug) &&
       (!query || matchesEditorialSearch(article, query)),
   ).map(editorialCard);

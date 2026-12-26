@@ -1,6 +1,7 @@
 import type { Database } from "@/lib/db/client";
 import { listBlogCards, listBlogCategories, type BlogCard, type BlogCategoryLink } from "@/lib/blog-public";
 import { EDITORIAL_CATEGORIES } from "@/lib/editorial";
+import { publishedOverrides } from "@/lib/blog-overrides";
 import { TRAVEL_GUIDES, isTravelGuideSlug, travelGuideCards } from "@/lib/travel-guides";
 
 /** Every public blog card (editorial, travel guides and CMS), newest first. */
@@ -8,8 +9,9 @@ export async function listAllBlogCards(
   db: Database,
   options: { categorySlug?: string; query?: string } = {},
 ): Promise<BlogCard[]> {
-  const others = (await listBlogCards(db, options)).filter((card) => !isTravelGuideSlug(card.slug));
-  return [...travelGuideCards(options), ...others].sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
+  const overrides = await publishedOverrides(db);
+  const others = (await listBlogCards(db, options)).filter((card) => !isTravelGuideSlug(card.slug) || overrides.has(card.slug));
+  return [...travelGuideCards(options).filter((card) => !overrides.has(card.slug)), ...others].sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime());
 }
 
 export async function listAllBlogCategories(db: Database): Promise<BlogCategoryLink[]> {

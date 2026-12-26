@@ -9,6 +9,7 @@ import { getBlogArticleAdmin, listAllCategories, listAllPublishedArticles, listA
 import { blogArticlePath, loadBlogMeta } from "@/lib/blog-meta";
 import { EDITORIAL_ARTICLES } from "@/lib/editorial";
 import { TRAVEL_GUIDES } from "@/lib/travel-guides";
+import { getRevision } from "@/lib/ai-agent/drafts";
 import { ArticleForm } from "../../article-form";
 
 export const metadata: Metadata = {
@@ -36,17 +37,18 @@ export default async function EditArticlePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; indexnow?: string }>;
+  searchParams: Promise<{ saved?: string; indexnow?: string; revision?: string }>;
 }) {
   await requireStaff("/admin/blog", "blog");
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const db = await getDb();
-  const [article, meta, categories, tags, links] = await Promise.all([
+  const [article, meta, categories, tags, links, revision] = await Promise.all([
     getBlogArticleAdmin(db, id),
     loadBlogMeta(db, id),
     listAllCategories(db),
     listAllTags(db),
     linkOptions(db, id),
+    getRevision(db, id),
   ]);
   if (!article) notFound();
   const livePath = blogArticlePath(article.slug, meta.lang);
@@ -66,6 +68,18 @@ export default async function EditArticlePage({
           <Link href="/admin/blog" className="link-button">← Back to articles</Link>
         </div>
       </div>
+      {revision && query.revision === "failed" ? (
+        <div className="alert alert-error" role="alert">
+          Not published. The old article was changed or deleted after this version was made. Run “Improve” again in the AI Agent.
+        </div>
+      ) : null}
+      {revision ? (
+        <div className="alert alert-warn">
+          {revision.kind === "improved"
+            ? `This is a new version of “${revision.sourceTitle}”. Publish puts it at /blog/${revision.sourceSlug} in place of the old text. The address stays the same.`
+            : `This is the old text of /blog/${revision.sourceSlug}. Publish puts it back.`}
+        </div>
+      ) : null}
       {query.saved === "published" && query.indexnow ? (
         <p className="muted small">Bing / IndexNow: {query.indexnow === "skipped" ? "not sent (INDEXNOW_KEY is not set, or this is not the live site)" : query.indexnow}</p>
       ) : null}

@@ -53,6 +53,7 @@ Netlify Functions at runtime, **M** = migration/test tooling only.
 | `STAGING_ACCESS_ENABLED` | Prod | ✓ | ✓ | No | `false` |
 | `DATABASE_SSL` | Optional | ✓ | ✓ | No | `require` (recommended) |
 | `DATABASE_POOL_MAX` | Optional | ✓ | ✓ | No | `3` (1–10) |
+| `ANTHROPIC_API_KEY` | Optional | — | ✓ | **Yes** | Claude API key for Admin > AI Agent (scope: Functions). Without it only the free check works |
 | `HEALTH_CHECK_TOKEN` | Optional | — | ✓ | **Yes** | Random token for detailed health diagnostics |
 
 ### Deploy preview / staging

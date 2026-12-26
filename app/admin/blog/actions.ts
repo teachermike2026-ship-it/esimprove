@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { and, eq, ne } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/guards";
 import { getDb } from "@/lib/db/client";
@@ -31,6 +32,8 @@ import {
 } from "@/lib/blog-meta";
 import { checkBlogImage, saveBlogImage } from "@/lib/blog-media";
 import { submitToIndexNow } from "@/lib/indexnow";
+import { overrideArticleId } from "@/lib/blog-overrides";
+import { deleteRevision, getRevision, publishRevision } from "@/lib/ai-agent/drafts";
 
 export type BlogActionState = {
   ok?: boolean;
@@ -110,7 +113,13 @@ export async function saveArticleAction(
   const bodyHtmlRaw = String(formData.get("bodyHtml") ?? "").slice(0, 200_000);
   const bodyHtml = sanitizeBlogHtml(bodyHtmlRaw);
   const bodyText = htmlToText(bodyHtml);
-  const status = parseIntent(formData);
+  const intent = parseIntent(formData);
+  // An improved version of an article (AI Agent) is saved as a draft first; publishRevision then puts it in place.
+  const revision = id ? await getRevision(db, id) : null;
+  if (revision && intent === "scheduled") {
+    return { error: "A new version of an existing article cannot be scheduled. Use Publish." };
+  }
+  const status = revision ? "draft" : intent;
   const meta = parseMeta(formData);
   const publishedDate = str(formData, "publishedDate", 10);
   const featuredImage = str(formData, "featuredImage", 500);
@@ -129,7 +138,7 @@ export async function saveArticleAction(
   if (!slug || !isValidSlug(slug)) {
     return { error: "Slug is required and may only contain lowercase letters, numbers, and hyphens." };
   }
-  if (isEditorialSlug(slug) || isTravelGuideSlug(slug)) {
+  if ((isEditorialSlug(slug) || isTravelGuideSlug(slug)) && (!id || (await overrideArticleId(db, slug)) !== id)) {
     return { error: `The slug "${slug}" is used by a built-in editorial article. Choose another slug.` };
   }
   if (!bodyHtml.trim()) return { error: "Article content is required." };
@@ -240,6 +249,14 @@ export async function saveArticleAction(
 
   await saveBlogMeta(db, articleId, meta);
 
+  if (revision && intent === "published") {
+    const published = await publishRevision(db, articleId);
+    if (!published.ok) return { error: published.error };
+    revalidateBlog(published.slug);
+    const sent = await submitToIndexNow([blogArticlePath(published.slug, meta.lang), "/blog"]);
+    return { ok: true, id: published.id, slug: published.slug, status: "published", ...(sent ? { indexNow: sent } : {}) };
+  }
+
   revalidateBlog(slug);
   // Newly live (or changed while live): tell Bing through IndexNow.
   const indexNow =
@@ -252,8 +269,10 @@ export async function checkSlugAction(slugInput: string, articleId: string | nul
   await requireAdmin("/admin/blog");
   const slug = normalizeSlug(String(slugInput ?? "").slice(0, 150));
   if (!slug || !isValidSlug(slug)) return { slug, ok: false, message: "Use lowercase letters, numbers and hyphens." };
-  if (isEditorialSlug(slug) || isTravelGuideSlug(slug)) return { slug, ok: false, message: "A built-in article already uses this address." };
   const db = await getDb();
+  if ((isEditorialSlug(slug) || isTravelGuideSlug(slug)) && (!articleId || (await overrideArticleId(db, slug)) !== articleId)) {
+    return { slug, ok: false, message: "A built-in article already uses this address." };
+  }
   const rows = await db
     .select({ id: blogArticles.id })
     .from(blogArticles)
@@ -313,6 +332,7 @@ export async function deleteArticleAction(formData: FormData): Promise<void> {
   if (!article) return;
   await db.delete(blogArticles).where(eq(blogArticles.id, id));
   await deleteBlogMeta(db, id);
+  await deleteRevision(db, id);
   revalidateBlog(article.slug);
 }
 
@@ -328,6 +348,12 @@ export async function setArticleStatusAction(formData: FormData): Promise<void> 
     .where(eq(blogArticles.id, id))
     .limit(1);
   if (!article) return;
+  if (target !== "draft" && (await getRevision(db, id))) {
+    const published = await publishRevision(db, id);
+    if (!published.ok) redirect(`/admin/blog/${id}/edit?revision=failed`);
+    revalidateBlog(published.slug);
+    return;
+  }
   await db
     .update(blogArticles)
     .set({

@@ -11,6 +11,8 @@ import { blogArticles } from "@/lib/db/schema";
 import { inArray } from "drizzle-orm";
 import { cleanupAnalytics } from "@/lib/retention";
 import { runPlanAlerts } from "@/lib/plan-alerts";
+import { startDailyDraft } from "@/lib/ai-agent/run";
+import { dispatchAgentJob } from "@/lib/ai-agent/dispatch";
 import { cleanupExpiredRateLimitCounters } from "@/lib/rate-limit";
 import { monitorCryptoPayments } from "@/lib/payments/crypto/payment-service";
 import { loadCryptoPaymentConfig } from "@/lib/payments/crypto/config";
@@ -108,6 +110,14 @@ export async function POST(request: NextRequest) {
         console.error("IndexNow after scheduled publish failed", error instanceof Error ? error.name : "unknown error");
       }
     }
+    // AI Agent: one draft article a day, only when the admin switched it on.
+    let dailyDraft = "not due";
+    try {
+      dailyDraft = await startDailyDraft(db, dispatchAgentJob);
+    } catch (error) {
+      console.error("Daily AI draft failed", error instanceof Error ? error.name : "unknown error");
+      dailyDraft = "failed";
+    }
     // Retention is owned by data_retention_settings (see lib/retention.ts), not
     // by an environment variable that can drift from the reviewed policy.
     const analyticsCleanup = await cleanupAnalytics(db);
@@ -165,6 +175,7 @@ export async function POST(request: NextRequest) {
         cryptoMonitor,
         playBilling,
         planAlerts,
+        dailyDraft,
         outboxProcessed: result.outbox.processed,
         outboxFailed: result.outbox.failed,
         jobsProcessed: result.jobs.processed,

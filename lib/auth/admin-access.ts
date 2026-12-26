@@ -23,6 +23,7 @@ export type AdminSection =
   | "monitoring"
   | "seo"
   | "blog"
+  | "ai_agent"
   | "help"
   | "support"
   | "audit"
@@ -59,6 +60,7 @@ export const ADMIN_SECTION_ACCESS: Record<AdminSection, AdminSectionAccess> = {
   monitoring: { kind: "admin" },
   seo: { kind: "admin" },
   blog: { kind: "admin" },
+  ai_agent: { kind: "admin" },
   help: { kind: "staff" },
   support: { kind: "permission", permission: "support.read" },
   audit: { kind: "admin" },
@@ -121,6 +123,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       { section: "analytics", href: "/admin/analytics?tab=funnel", label: "Marketing Funnel", icon: "funnel" },
       { section: "plans", href: "/admin/plans", label: "Catalog", icon: "layers" },
       { section: "coupons", href: "/admin/coupons", label: "Promotions", icon: "tag" },
+      { section: "ai_agent", href: "/admin/ai-agent", label: "AI Agent", icon: "bulb" },
       { section: "emails", href: "/admin/emails", label: "Email Center", icon: "mail" },
       { section: "alerts", href: "/admin/alerts", label: "Alerts", icon: "bell", badge: "alerts" },
       { section: "audit", href: "/admin/audit", label: "Audit Log", icon: "file" },
