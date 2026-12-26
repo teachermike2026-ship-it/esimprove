@@ -11,12 +11,16 @@ export interface Guide {
   /** Longer text for search results, when the on-page summary is short. */
   metaDescription?: string;
   readingTime: string;
+  /** Day the text went into the site; `updatedAt` only when the text really changed. */
+  publishedAt: string;
+  updatedAt?: string;
   sections: GuideSection[];
 }
 
 export const guides: Guide[] = [
   {
     slug: "before-you-travel",
+    publishedAt: "2026-11-23",
     title: "Before you travel: eSIM checklist",
     summary:
       "A short, provider-neutral checklist for checking your device, installing a plan, and avoiding common travel-data mistakes.",
@@ -58,6 +62,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "install-ios",
+    publishedAt: "2026-11-23",
     title: "Install an eSIM on iPhone",
     summary:
       "General iOS steps for adding an eSIM with a QR code or manual details. Exact labels vary by iOS version and region.",
@@ -99,6 +104,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "install-android",
+    publishedAt: "2026-11-23",
     title: "Install an eSIM on Android",
     summary:
       "General Android steps for adding an eSIM. Menu names differ across Samsung, Google, Motorola, and other manufacturers.",
@@ -140,6 +146,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "qr-or-manual",
+    publishedAt: "2026-11-23",
     title: "QR code or manual activation?",
     summary:
       "Understand the two common eSIM activation paths and how to keep the activation details safe.",
@@ -175,6 +182,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "troubleshooting",
+    publishedAt: "2026-11-23",
     title: "Troubleshooting an eSIM installation",
     summary:
       "A safe checklist for common installation problems.",
@@ -210,6 +218,7 @@ export const guides: Guide[] = [
   },
   {
     slug: "what-is-an-esim",
+    publishedAt: "2026-11-27",
     title: "What is an eSIM, and how does a travel eSIM work?",
     summary:
       "A plain-language explanation of eSIMs for travellers: what they are, what you need, how a prepaid travel data plan works, and what it does not include.",

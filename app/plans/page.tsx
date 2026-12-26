@@ -9,6 +9,10 @@ import { androidPurchaseMode } from "@/lib/android-app";
 import type { PlanSummary } from "@/lib/catalog";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { absoluteLocalizedUrl } from "@/lib/i18n/config";
+import { siteUrl } from "@/lib/config";
+import { collectionSchema } from "@/lib/page-schema";
+import { JsonLd } from "@/components/json-ld";
 import {
   demoPlan,
   demoPlanMatchesFilters,
@@ -46,7 +50,7 @@ export default async function PlansPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const { t, href } = await getI18n();
+  const { t, href, locale } = await getI18n();
   const db = await getDb();
   const [regions, destinations] = await Promise.all([getRegions(db), getDestinations(db)]);
   const maxPrice = numeric(params.maxPrice);
@@ -86,6 +90,18 @@ export default async function PlansPage({
 
   return (
     <>
+      <JsonLd
+        data={collectionSchema({
+          title: t("catalog.metaPlansTitle"),
+          description: t("catalog.metaPlansDescription"),
+          url: absoluteLocalizedUrl("/plans", locale, siteUrl),
+          locale,
+          items: dbPlans.map((plan) => ({
+            name: plan.name,
+            url: absoluteLocalizedUrl(`/plans/${plan.slug}`, locale, siteUrl),
+          })),
+        })}
+      />
       <div className="section-heading">
         <div>
           <p className="eyebrow">{t("catalog.plansEyebrow")}</p>

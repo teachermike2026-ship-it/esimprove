@@ -4,6 +4,10 @@ import { CompatibilityChecker } from "@/components/compatibility-checker";
 import { ArrowRight, QrIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { absoluteLocalizedUrl } from "@/lib/i18n/config";
+import { siteUrl } from "@/lib/config";
+import { articleSchema, PAGE_DATES } from "@/lib/page-schema";
+import { JsonLd } from "@/components/json-ld";
 import { AppText } from "@/components/app-text";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,9 +20,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CompatibilityPage() {
-  const { t, href } = await getI18n();
+  const { t, href, locale } = await getI18n();
   return (
     <>
+      <JsonLd
+        data={articleSchema({
+          title: t("compatibility.title"),
+          description: t("compatibility.metaDescription"),
+          url: absoluteLocalizedUrl("/compatibility", locale, siteUrl),
+          locale,
+          ...PAGE_DATES.compatibility,
+        })}
+      />
       <div className="section-heading">
         <div>
           <p className="eyebrow">{t("compatibility.eyebrow")}</p>

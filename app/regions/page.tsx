@@ -7,6 +7,10 @@ import { AppText } from "@/components/app-text";
 import { ArrowRight, GlobeIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { absoluteLocalizedUrl } from "@/lib/i18n/config";
+import { siteUrl } from "@/lib/config";
+import { collectionSchema } from "@/lib/page-schema";
+import { JsonLd } from "@/components/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -18,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RegionsPage() {
-  const { t, href } = await getI18n();
+  const { t, href, locale } = await getI18n();
   const db = await getDb();
   const regions = await getRegions(db);
   const destinationCount = regions.reduce(
@@ -29,6 +33,18 @@ export default async function RegionsPage() {
 
   return (
     <div className="es-page">
+      <JsonLd
+        data={collectionSchema({
+          title: t("regions.metaTitle"),
+          description: t("regions.metaDescription"),
+          url: absoluteLocalizedUrl("/regions", locale, siteUrl),
+          locale,
+          items: regions.map((region) => ({
+            name: t(`region.${region.slug}`),
+            url: absoluteLocalizedUrl(`/regions/${region.slug}`, locale, siteUrl),
+          })),
+        })}
+      />
       <section className="es-page-hero" aria-labelledby="regions-title">
         <p className="es-eyebrow">{t("regions.eyebrow")}</p>
         <h1 id="regions-title">

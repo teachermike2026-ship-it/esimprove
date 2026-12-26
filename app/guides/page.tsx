@@ -4,6 +4,10 @@ import { guides } from "@/lib/guides";
 import { ArrowRight, ClockIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { absoluteLocalizedUrl } from "@/lib/i18n/config";
+import { siteUrl } from "@/lib/config";
+import { articleSchema, PAGE_DATES } from "@/lib/page-schema";
+import { JsonLd } from "@/components/json-ld";
 
 const GUIDE_TITLE_KEYS: Record<string, string> = {
   "before-you-travel": "guides.beforeYouTravel",
@@ -22,9 +26,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function GuidesPage() {
-  const { t, href } = await getI18n();
+  const { t, href, locale } = await getI18n();
   return (
     <>
+      <JsonLd
+        data={articleSchema({
+          title: t("guides.title"),
+          description: t("guides.metaDescription"),
+          url: absoluteLocalizedUrl("/guides", locale, siteUrl),
+          locale,
+          ...PAGE_DATES.guides,
+          parts: guides.map((guide) => ({
+            name: GUIDE_TITLE_KEYS[guide.slug] ? t(GUIDE_TITLE_KEYS[guide.slug]!) : guide.title,
+            url: absoluteLocalizedUrl(`/guides/${guide.slug}`, locale, siteUrl),
+          })),
+        })}
+      />
       <div className="section-heading">
         <div>
           <p className="eyebrow">{t("guides.eyebrow")}</p>
