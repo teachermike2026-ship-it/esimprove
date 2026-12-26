@@ -59,6 +59,8 @@ export default async function DestinationsPage({
         ))}
       </nav>
 
+      {/* Read by search engines and screen readers only: the cards below are h3. */}
+      {destinations.length > 0 ? <h2 className="visually-hidden">{t("catalog.destinationsEyebrow")}</h2> : null}
       {destinations.length > 0 ? (
         <div className="grid grid-4">
           {destinations.map((destination) => (

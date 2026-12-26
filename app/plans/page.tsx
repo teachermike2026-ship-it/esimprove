@@ -121,6 +121,8 @@ export default async function PlansPage({
           </p>
         </div>
 
+        {/* Read by search engines and screen readers only: the cards below are h3. */}
+        {list.length > 0 ? <h2 className="visually-hidden">{t("catalog.plansEyebrow")}</h2> : null}
         {list.length > 0 ? (
           <div className="grid grid-3">
             {list.map((plan) => (

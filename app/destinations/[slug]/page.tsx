@@ -28,7 +28,7 @@ import { AppUnlistedRedirect, PlayCount } from "@/components/app-play-list";
 import { AppUnlistedRedirectScript } from "@/components/app-play-redirect-script";
 import { countAppPlans, isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 import { androidPurchaseMode } from "@/lib/android-app";
-import { fitTitle, topCountryHeading, topCountrySeo } from "@/lib/destination-seo";
+import { fitDescription, fitTitle, topCountryHeading, topCountrySeo } from "@/lib/destination-seo";
 
 export async function generateMetadata({
   params,
@@ -66,7 +66,7 @@ export async function generateMetadata({
     title,
     absoluteTitle: absolute,
     description: values
-      ? (top?.description ?? t("dest.metaDescription", { country, ...values }))
+      ? fitDescription(top?.description ?? t("dest.metaDescription", { country, ...values }))
       : row.destination.summary || t("catalog.destinationSummary", { country }),
     openGraph: {
       images: [

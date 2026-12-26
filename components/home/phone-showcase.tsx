@@ -221,6 +221,8 @@ export function PhoneShowcase({
       onFocus={() => setFocusWithin(true)}
       onBlur={onBlur}
     >
+      {/* Read by search engines and screen readers only: the phone screens use h3. */}
+      <h2 className="visually-hidden">{t("home.features.title")}</h2>
       <div className="es-phone-halo" aria-hidden="true" />
 
       <div className="es-phone es-phone-back" aria-hidden="true">
