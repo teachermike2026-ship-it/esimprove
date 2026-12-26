@@ -87,6 +87,9 @@ export function keepAllowedLinks(html: string, paths: Set<string>, outside: Set<
 
 export const PRICE_PATTERN = /(?:[$€£]\s?\d|\b\d+(?:[.,]\d+)?\s?(?:USD|EUR|GBP|dollars|euros)\b)/i;
 
+/** The shop has no signal data, so a sentence that rates the signal somewhere is a guess. */
+const SIGNAL_CLAIM = /\b(?:good|strong|reliable|solid|excellent|great|weak|weaker|patchy|poor|no|full) (?:mobile |4G |5G |phone )*(?:signal|coverage|reception)\b|\b(?:signal|coverage|reception) (?:is|are|gets?) (?:usually |generally |very )*(?:good|strong|reliable|solid|excellent|great|weak|weaker|patchy|poor|thin|thinner)\b/i;
+
 async function freeSlug(db: Database, wanted: string): Promise<string> {
   const base = (isValidSlug(wanted) ? wanted : "travel-esim-guide").slice(0, 90).replace(/-+$/, "");
   for (let n = 1; ; n += 1) {
@@ -147,6 +150,8 @@ export async function saveAgentDraft(
   if (PRICE_PATTERN.test([title, article.excerpt, article.metaDescription, bodyText, ...faq.flatMap((f) => [f.question, f.answer])].join(" "))) {
     notes.push("The text mentions a price. Check it or remove it: prices change.");
   }
+  const signal = SIGNAL_CLAIM.exec(bodyText)?.[0];
+  if (signal) notes.push(`The text rates the signal ("${signal}"). The shop has no signal data: check it or remove it.`);
   if (words < 600) notes.push(`The article is short (${words} words).`);
   if (!country) notes.push("No country page is chosen. Pick one in the editor if the article is about a country.");
   notes.push("Read the facts before you publish: the agent can make mistakes.");

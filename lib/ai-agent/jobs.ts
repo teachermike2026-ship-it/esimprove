@@ -15,7 +15,7 @@ import { systemSettings } from "@/lib/db/schema";
 import { newId } from "@/lib/ids";
 import { costMicroUsd, type AgentUsage } from "./claude";
 
-export const AI_JOB_TYPES = ["write", "improve", "check", "keywords"] as const;
+export const AI_JOB_TYPES = ["write", "improve", "check", "site", "mistakes", "keywords"] as const;
 export type AiJobType = (typeof AI_JOB_TYPES)[number];
 export type AiJobStatus = "queued" | "running" | "saving" | "done" | "failed";
 
@@ -24,16 +24,22 @@ export interface AiJobInput {
   countrySlug?: string;
   /** "cms:<article id>" or "builtin:<slug>". */
   source?: string;
+  /** Mistakes to fix in that article, found by an earlier job. */
+  fixes?: string;
 }
 
 export interface CheckFinding {
-  area: "article" | "category";
+  area: "article" | "category" | "page";
   name: string;
   /** Where the owner can fix or read it. */
   href: string;
   problem: string;
   /** Built into the website's code: cannot be edited in the admin. */
   builtIn: boolean;
+  /** A mistake in the text: the sentence, how to fix it, and the article for the Improve job. */
+  quote?: string;
+  fix?: string;
+  source?: string;
 }
 
 export interface KeywordIdea {
@@ -41,6 +47,8 @@ export interface KeywordIdea {
   titleIdea: string;
   countrySlug: string;
   why: string;
+  /** Pages the web search really returned. */
+  sources?: string[];
 }
 
 export interface AiJobResult {
@@ -48,8 +56,14 @@ export interface AiJobResult {
   draftTitle?: string;
   notes?: string[];
   changes?: string[];
+  /** What the self-check corrected in the article. */
+  corrections?: string[];
   findings?: CheckFinding[];
   checked?: { articles: number; categories: number; links: number };
+  /** Counted by the website check. */
+  site?: { pages: number; links: number };
+  /** Counted by the search for mistakes. */
+  read?: number;
   keywords?: KeywordIdea[];
 }
 

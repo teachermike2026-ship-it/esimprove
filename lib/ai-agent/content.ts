@@ -145,8 +145,8 @@ export async function findSource(db: Database, ref: string): Promise<SourceArtic
 }
 
 /** Plan facts for the prompt, without prices: prices change, the page shows them live. */
-export async function countryFacts(db: Database, destination: DestinationSummary): Promise<string> {
-  const plans: PlanSummary[] = (await getAllPublishedPlansUncached(db)).filter((plan) => plan.destinationId === destination.id);
+export async function countryFacts(db: Database, destination: DestinationSummary, all?: PlanSummary[]): Promise<string> {
+  const plans: PlanSummary[] = (all ?? (await getAllPublishedPlansUncached(db))).filter((plan) => plan.destinationId === destination.id);
   const facts = destinationFacts(plans);
   if (!facts) return `${destination.name}: no plans on sale now.`;
   return [

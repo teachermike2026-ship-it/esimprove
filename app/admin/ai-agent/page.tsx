@@ -20,6 +20,8 @@ const JOB_NAMES: Record<AiJobType, string> = {
   write: "Write article",
   improve: "Improve article",
   check: "Check articles",
+  site: "Check website",
+  mistakes: "Find mistakes",
   keywords: "Suggest keywords",
 };
 
@@ -69,10 +71,27 @@ function JobResult({ job, draft }: { job: AiJob; draft: DraftState | undefined }
           {result.findings?.length ? `Problems found: ${result.findings.length}.` : "No problems found."}
         </p>
       ) : null}
+      {result.site ? (
+        <p className="small">
+          Opened {result.site.pages} pages and {result.site.links} more links.{" "}
+          {result.findings?.length ? `Problems found: ${result.findings.length}.` : "No problems found."}
+        </p>
+      ) : null}
+      {result.read ? (
+        <p className="small">
+          Read {result.read} articles. {result.findings?.length ? `Possible mistakes: ${result.findings.length}.` : "No mistakes found."}
+        </p>
+      ) : null}
       {result.changes?.length ? (
         <details>
           <summary>What changed ({result.changes.length})</summary>
           <ul className="small">{result.changes.map((item, index) => <li key={index}>{item}</li>)}</ul>
+        </details>
+      ) : null}
+      {result.corrections ? (
+        <details>
+          <summary>Self-check: {result.corrections.length ? `${result.corrections.length} corrected` : "nothing to correct"}</summary>
+          <ul className="small">{result.corrections.map((item, index) => <li key={index}>{item}</li>)}</ul>
         </details>
       ) : null}
       {result.findings?.length ? (
@@ -81,8 +100,11 @@ function JobResult({ job, draft }: { job: AiJob; draft: DraftState | undefined }
           <ul className="small">
             {result.findings.map((item, index) => (
               <li key={index}>
-                <Link className="link" href={item.href} target={item.builtIn ? "_blank" : undefined}>{item.name}</Link>: {item.problem}
-                {item.builtIn ? <span className="muted"> (built-in article: use Improve to replace it)</span> : null}
+                <Link className="link" href={item.href} target={item.builtIn || item.source || item.area === "page" ? "_blank" : undefined}>{item.name}</Link>: {item.problem}
+                {item.quote ? <><br /><span className="muted">Text: “{item.quote}”</span></> : null}
+                {item.fix ? <><br /><span className="muted">Fix: {item.fix}</span></> : null}
+                {item.source ? <> <Link className="link" href={`/admin/ai-agent?${new URLSearchParams({ article: item.source })}#improve`}>Let the agent fix this article</Link></> : null}
+                {item.builtIn && !item.source ? <span className="muted"> (built-in article: use Improve to replace it)</span> : null}
               </li>
             ))}
           </ul>
@@ -95,6 +117,11 @@ function JobResult({ job, draft }: { job: AiJob; draft: DraftState | undefined }
             {result.keywords.map((item, index) => (
               <li key={index}>
                 <span className="strong">{item.keyword}</span>: {item.titleIdea}<br /><span className="muted">{item.why}</span>{" "}
+                {item.sources?.length ? (
+                  <span className="muted">
+                    Seen on: {item.sources.map((url, n) => <span key={url}>{n ? ", " : ""}<a className="link" href={url} target="_blank" rel="noopener noreferrer nofollow">{new URL(url).hostname.replace(/^www\./, "")}</a></span>)}.{" "}
+                  </span>
+                ) : null}
                 <Link
                   className="link"
                   href={`/admin/ai-agent?${new URLSearchParams({ topic: `${item.titleIdea} (search: ${item.keyword})`, country: item.countrySlug })}#write`}
@@ -120,6 +147,7 @@ export default async function AiAgentPage({
   const params = await searchParams;
   const topic = typeof params.topic === "string" ? params.topic.slice(0, 300) : "";
   const country = typeof params.country === "string" ? params.country : "";
+  const article = typeof params.article === "string" ? params.article : "";
   const db = await getDb();
   const [overview, content] = await Promise.all([getAgentOverview(db), loadSiteContent(db)]);
   const { settings, jobs } = overview;
@@ -143,14 +171,14 @@ export default async function AiAgentPage({
         <div>
           <p className="eyebrow">Content</p>
           <h1>AI Agent</h1>
-          <p className="muted">Writes and improves blog articles with {AGENT_MODEL_NAME}. Every article is saved as a draft. It goes live only when you press Publish.</p>
+          <p className="muted">Checks your website, finds mistakes and keywords, and writes and improves articles with {AGENT_MODEL_NAME}. Every article is saved as a draft. It goes live only when you press Publish.</p>
         </div>
         <Link href="/admin/blog?status=draft" className="btn btn-secondary">All drafts</Link>
       </div>
 
       {!connected ? (
         <div className="alert alert-warn" role="status">
-          Claude is not connected yet. Add ANTHROPIC_API_KEY in Netlify, then deploy again. The free check works without it.
+          Claude is not connected yet. Add ANTHROPIC_API_KEY in Netlify, then deploy again. The two free checks work without it.
         </div>
       ) : null}
       {overview.limitReached ? (
@@ -184,18 +212,18 @@ export default async function AiAgentPage({
           </JobForm>
         </section>
 
-        <section className="card ai-card">
+        <section className="card ai-card" id="improve">
           <h2>Improve an old article</h2>
-          <JobForm type="improve" button="Write new version" disabled={!connected}>
+          <JobForm key={article} type="improve" button="Write new version" disabled={!connected}>
             <div className="field">
               <label htmlFor="agent-source">Article</label>
-              <select id="agent-source" name="source" required defaultValue="">
+              <select id="agent-source" name="source" required defaultValue={content.live.some((item) => item.ref === article) ? article : ""}>
                 <option value="" disabled>Choose an article</option>
                 {[...content.live].sort((a, b) => a.updatedAt.getTime() - b.updatedAt.getTime()).map((item) => (
                   <option key={item.ref} value={item.ref}>{item.title}</option>
                 ))}
               </select>
-              <p className="small muted">Oldest first. The live article stays as it is until you publish the new version. The address does not change.</p>
+              <p className="small muted">Oldest first. The live article stays as it is until you publish the new version. The address does not change. Mistakes from the last “Find mistakes” job are fixed too.</p>
             </div>
           </JobForm>
         </section>
@@ -207,13 +235,25 @@ export default async function AiAgentPage({
         </section>
 
         <section className="card ai-card">
-          <h2>Suggest new keywords</h2>
-          <JobForm type="keywords" button="Suggest keywords" disabled={!connected}>
+          <h2>Check the whole website</h2>
+          <p className="small muted">Opens every English page in the sitemap and checks titles, descriptions, headings, pictures, broken links and what Google is told. Free: it does not use Claude.</p>
+          <JobForm type="site" button="Check the website" />
+        </section>
+
+        <section className="card ai-card">
+          <h2>Find mistakes in the articles</h2>
+          <p className="small muted">Claude reads all published articles and lists wrong facts, contradictions, promises the shop cannot prove and language mistakes. Nothing is changed.</p>
+          <JobForm type="mistakes" button="Find mistakes" disabled={!connected} />
+        </section>
+
+        <section className="card ai-card">
+          <h2>Find new keywords online</h2>
+          <JobForm type="keywords" button="Find keywords" disabled={!connected}>
             <div className="field">
               <label htmlFor="agent-focus">Focus (optional)</label>
               <input id="agent-focus" name="topic" type="text" maxLength={300} placeholder="For example: family trips in Asia" />
             </div>
-            <p className="small muted">The agent only sees your own site. It has no search volume data.</p>
+            <p className="small muted">The agent searches the web for questions travellers ask and compares them with your site. It has no search volume data.</p>
           </JobForm>
         </section>
       </div>
@@ -234,7 +274,7 @@ export default async function AiAgentPage({
       <section className="card section-tight ai-card">
         <h2>Jobs</h2>
         <p className="small muted">
-          Cost is counted from the tokens Claude reports, at ${AGENT_PRICES.input} per million tokens read and ${AGENT_PRICES.output} per million written. Your Claude Console bill is the exact amount. Times are UTC.
+          Cost is counted from the tokens Claude reports, at ${AGENT_PRICES.input} per million tokens read and ${AGENT_PRICES.output} per million written. A web search costs $0.01 more. The balance at your key’s provider is the exact amount. Times are UTC.
         </p>
         {jobs.length === 0 ? <p className="muted">No jobs yet.</p> : null}
         <ul className="ai-jobs">

@@ -2,9 +2,9 @@
 import { z } from "zod";
 import type { Database } from "@/lib/db/client";
 import { recordAudit } from "@/lib/audit";
-import { askClaude, articleSchema, keywordsSchema, maxCostMicroUsd, type AgentOutcome, type AgentRequest } from "./claude";
+import { articleSchema, keywordsSchema, maxCostMicroUsd, mistakesSchema, type AgentOutcome } from "./claude";
 import { checkContent } from "./check";
-import { loadSiteContent } from "./content";
+import { loadSiteContent, type SiteContent } from "./content";
 import { saveAgentDraft } from "./drafts";
 import {
   claimJob,
@@ -17,9 +17,15 @@ import {
   type AiJobInput,
   type AiJobResult,
   type AiJobType,
+  type CheckFinding,
   type CreateJobResult,
 } from "./jobs";
-import { buildAgentRequest } from "./prompts";
+import { htmlToText } from "@/lib/sanitize";
+import { buildAgentRequest, buildAgentTask } from "./prompts";
+import { siteCheckSchema } from "./site-check";
+import { runAgentTask, type AgentTask } from "./work";
+
+const taskMaxCost = (task: AgentTask) => (task.output === "site" ? 0 : maxCostMicroUsd(task));
 
 export function claudeKeyIsSet(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY?.trim());
@@ -62,14 +68,14 @@ export async function startAgentJob(
       return { ok: false, error: message };
     }
   }
-  if (!claudeKeyIsSet()) return { ok: false, error: MISSING_KEY_ERROR };
-  let request: AgentRequest;
+  if (input.type !== "site" && !claudeKeyIsSet()) return { ok: false, error: MISSING_KEY_ERROR };
+  let request: AgentTask;
   try {
-    request = await buildAgentRequest(db, input.type, input.input);
+    request = await buildAgentTask(db, input.type, input.input);
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "The job could not be prepared." };
   }
-  const created = await createJob(db, { ...input, reserveMicroUsd: maxCostMicroUsd(request) });
+  const created = await createJob(db, { ...input, reserveMicroUsd: taskMaxCost(request) });
   if (!created.ok) return created;
   await recordAudit(db, {
     actorType: "admin",
@@ -93,13 +99,13 @@ export async function startDailyDraft(db: Database, dispatch: Dispatch, now = ne
 }
 
 /** The worker's first call: takes the job and gets the request for Claude. */
-export async function claimAgentRequest(db: Database, jobId: string): Promise<AgentRequest | null> {
+export async function claimAgentRequest(db: Database, jobId: string): Promise<AgentTask | null> {
   const job = await claimJob(db, jobId);
   if (!job) return null;
   try {
-    const request = await buildAgentRequest(db, job.type, job.input);
+    const request = await buildAgentTask(db, job.type, job.input);
     // The site may have grown since the job was created: never ask for more than was reserved.
-    if (maxCostMicroUsd(request) > job.reservedMicroUsd) throw new Error("The job became larger than planned. Start it again.");
+    if (taskMaxCost(request) > job.reservedMicroUsd) throw new Error("The job became larger than planned. Start it again.");
     return request;
   } catch (error) {
     await recordJobCost(db, jobId, { usage: null, billed: false });
@@ -114,18 +120,74 @@ const usageSchema = z.object({
   cacheWrite5mTokens: z.number().int().nonnegative(),
   cacheWrite1hTokens: z.number().int().nonnegative(),
   cacheReadTokens: z.number().int().nonnegative(),
+  webSearches: z.number().int().nonnegative().optional(),
 });
 
 export const outcomeSchema = z.discriminatedUnion("ok", [
-  z.object({ ok: z.literal(true), text: z.string().max(400_000), usage: usageSchema }),
+  z.object({ ok: z.literal(true), text: z.string().max(400_000), usage: usageSchema, corrections: z.array(z.string()).nullish(), found: z.array(z.string()).max(500).optional() }),
   z.object({ ok: z.literal(false), error: z.string().max(500), usage: usageSchema.nullable(), billed: z.boolean() }),
 ]);
 
 const INVENTED_NUMBERS = /\d[\d,.]*\s*k?\s*(?:monthly\s+)?(?:searches|visits|visitors|clicks|impressions)|search volume|keyword difficulty/i;
 
-async function saveAnswer(db: Database, job: AiJob, text: string): Promise<AiJobResult> {
+const MAX_FINDINGS = 150;
+
+function siteResult(text: string): AiJobResult {
+  const site = siteCheckSchema.parse(JSON.parse(text));
+  const notes: string[] = [];
+  if (site.findings.length > MAX_FINDINGS) notes.push(`Only the first ${MAX_FINDINGS} of ${site.findings.length} problems are shown.`);
+  if (site.notChecked) notes.push(`${site.notChecked} page(s) or link(s) could not be opened in time. Run the check again later.`);
+  notes.push("English pages only. The other languages use the same page code. Speed and Google rankings are not measured here.");
+  return {
+    findings: site.findings.slice(0, MAX_FINDINGS).map((item) => ({ area: "page", name: item.path, href: item.path, problem: item.problem, builtIn: false })),
+    notes,
+    site: { pages: site.opened, links: site.links },
+  };
+}
+
+/** Only letters and digits, so quotes match whatever the punctuation or spacing. */
+const letters = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+function mistakesResult(text: string, content: SiteContent): AiJobResult {
+  const { mistakes } = mistakesSchema.parse(JSON.parse(text));
+  const findings: CheckFinding[] = [];
+  let dropped = 0;
+  for (const item of mistakes.slice(0, 60)) {
+    const article = content.live.find((live) => live.ref === item.ref);
+    const quote = letters(htmlToText(item.quote));
+    const whole = article
+      ? letters([article.title, article.seoTitle, article.description, article.excerpt, htmlToText(article.html), ...article.faq.flatMap((faq) => [faq.question, faq.answer])].join(" "))
+      : "";
+    // Claude may misremember a sentence: show only what is really in the article.
+    if (!article || quote.length < 3 || !whole.includes(quote)) {
+      dropped += 1;
+      continue;
+    }
+    findings.push({
+      area: "article",
+      name: article.title,
+      href: `/blog/${article.slug}`,
+      builtIn: article.ref.startsWith("builtin:"),
+      problem: htmlToText(item.problem).slice(0, 500),
+      quote: htmlToText(item.quote).slice(0, 300),
+      fix: htmlToText(item.fix).slice(0, 500),
+      source: article.ref,
+    });
+  }
+  const notes = ["Claude can be wrong. Read each point before you change an article."];
+  if (dropped) notes.unshift(`${dropped} point(s) were left out because the quoted words are not in the article.`);
+  return { findings, notes, read: content.live.length };
+}
+
+/** Web addresses are compared without spaces: some services put spaces into them. */
+const address = (url: string) => url.replace(/\s+/g, "").replace(/[).,]+$/, "").replace(/\/+$/, "").toLowerCase();
+
+async function saveAnswer(db: Database, job: AiJob, { text, corrections, found }: Extract<AgentOutcome, { ok: true }>): Promise<AiJobResult> {
+  if (job.type === "site") return siteResult(text);
   const content = await loadSiteContent(db);
+  if (job.type === "mistakes") return mistakesResult(text, content);
   if (job.type === "keywords") {
+    const real = new Map((found ?? []).filter((url) => /^https?:\/\//i.test(url)).map((url) => [address(url), url]));
     const { keywords } = keywordsSchema.parse(JSON.parse(text));
     const line = (value: string, max: number) => value.replace(/\s+/g, " ").trim().slice(0, max);
     return {
@@ -136,9 +198,13 @@ async function saveAnswer(db: Database, job: AiJob, text: string): Promise<AiJob
           titleIdea: line(item.titleIdea, 160),
           countrySlug: content.destinations.some((d) => d.slug === item.countrySlug) ? item.countrySlug : "",
           why: INVENTED_NUMBERS.test(item.why) ? "" : line(item.why, 300),
+          ...(found ? { sources: [...new Set((item.sources ?? []).flatMap((url) => real.get(address(url)) ?? []))].slice(0, 3) } : {}),
         }))
         .filter((item) => item.keyword),
-      notes: ["Ideas from Claude, not measured search data. Check real searches in Search Console."],
+      notes: [
+        found?.length ? `Claude looked at ${found.length} pages from a web search.` : "No web search results were used.",
+        "These are ideas, not measured search numbers. Check real searches in Search Console.",
+      ],
     };
   }
   const article = articleSchema.parse(JSON.parse(text));
@@ -148,7 +214,8 @@ async function saveAnswer(db: Database, job: AiJob, text: string): Promise<AiJob
   return {
     draftId: draft.id,
     draftTitle: draft.title,
-    notes: draft.notes,
+    notes: corrections === null ? ["The self-check could not be done. Read this draft extra carefully.", ...draft.notes] : draft.notes,
+    corrections: corrections?.slice(0, 15).map((item) => item.slice(0, 300)),
     changes: source ? article.changes.slice(0, 10).map((item) => item.slice(0, 300)) : [],
   };
 }
@@ -165,7 +232,7 @@ export async function completeAgentJob(db: Database, jobId: string, outcome: Age
     return true;
   }
   try {
-    await finishJob(db, jobId, { result: await saveAnswer(db, job, outcome.text) });
+    await finishJob(db, jobId, { result: await saveAnswer(db, job, outcome) });
   } catch (error) {
     console.error("AI agent answer could not be saved", error instanceof Error ? error.name : "unknown error");
     const readable = error instanceof Error && !(error instanceof z.ZodError) && !(error instanceof SyntaxError) ? error.message : "";
@@ -178,5 +245,5 @@ export async function completeAgentJob(db: Database, jobId: string, outcome: Age
 export async function runAgentJobHere(db: Database, jobId: string): Promise<void> {
   const request = await claimAgentRequest(db, jobId);
   if (!request) return;
-  await completeAgentJob(db, jobId, await askClaude(request, { apiKey: process.env.ANTHROPIC_API_KEY ?? "" }));
+  await completeAgentJob(db, jobId, await runAgentTask(request, process.env.ANTHROPIC_API_KEY?.trim()));
 }
