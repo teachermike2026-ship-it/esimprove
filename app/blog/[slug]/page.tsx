@@ -19,18 +19,33 @@ import { loadSeoSettings, buildArticleJsonLd, buildBreadcrumbJsonLd } from "@/li
 import { noIndex, siteUrl } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 import { localeIntl, locales, localeDescriptors } from "@/lib/i18n/config";
-import { EDITORIAL_ARTICLES, EDITORIAL_AUTHOR, getEditorialArticle } from "@/lib/editorial";
+import { EDITORIAL_ARTICLES, EDITORIAL_AUTHOR, editorialCategoryName, getEditorialArticle } from "@/lib/editorial";
 import { editorialArticleMetadata, EditorialArticlePage } from "@/components/blog/editorial-article-page";
 import { hasPriceText, markAppPrices } from "@/lib/blog-app-prices";
 import { ArticleDiagram } from "@/components/blog/article-diagram";
 import { CountryPriceTable } from "@/components/blog/country-price-table";
 import { TRAVEL_GUIDES, getTravelGuide } from "@/lib/travel-guides";
+import { publishedOverrides } from "@/lib/blog-overrides";
 import { travelGuideMetadata, TravelGuidePage } from "@/components/blog/travel-guide-page";
 
 export const dynamic = "force-dynamic";
 
 function absoluteUrl(path: string): string {
   return `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+/** The built-in article at this address, unless an admin article replaces it. */
+async function builtInArticle(slug: string) {
+  const editorial = getEditorialArticle(slug);
+  const guide = editorial ? undefined : getTravelGuide(slug);
+  if (!editorial && !guide) return {};
+  let replaced = false;
+  try {
+    replaced = (await publishedOverrides(await getDb())).has(slug);
+  } catch {
+    // Built-in articles do not need the database.
+  }
+  return replaced ? {} : { editorial, guide };
 }
 
 /**
@@ -65,9 +80,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const editorial = getEditorialArticle(slug);
+  const { editorial, guide } = await builtInArticle(slug);
   if (editorial) return editorialArticleMetadata(editorial);
-  const guide = getTravelGuide(slug);
   if (guide) return travelGuideMetadata(guide);
   const db = await getDb();
   const article = await getPublishedArticleBySlug(db, slug);
@@ -131,16 +145,20 @@ export default async function BlogArticlePage({
 }) {
   const { t, href, locale } = await getI18n();
   const { slug } = await params;
-  const editorial = getEditorialArticle(slug);
+  const { editorial, guide } = await builtInArticle(slug);
   if (editorial) return <EditorialArticlePage article={editorial} />;
-  const guide = getTravelGuide(slug);
   if (guide) return <TravelGuidePage guide={guide} />;
   const db = await getDb();
-  const [article, settings] = await Promise.all([
+  const [found, settings] = await Promise.all([
     getPublishedArticleBySlug(db, slug),
     loadSeoSettings(db),
   ]);
-  if (!article) notFound();
+  if (!found) notFound();
+  // A replacement for a built-in article keeps that article's category.
+  const builtInCategory = (getEditorialArticle(slug) ?? getTravelGuide(slug))?.category;
+  const article = builtInCategory
+    ? { ...found, categorySlug: builtInCategory, categoryName: editorialCategoryName(builtInCategory) }
+    : found;
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const formatDate = (date: Date | null): string => {
     if (!date) return "";

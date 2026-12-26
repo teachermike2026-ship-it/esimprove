@@ -17,6 +17,7 @@ import { guides } from "@/lib/guides";
 import { EDITORIAL_ARTICLES, EDITORIAL_CATEGORIES, MIN_INDEXABLE_CATEGORY_ARTICLES } from "@/lib/editorial";
 import { TRAVEL_GUIDES } from "@/lib/travel-guides";
 import { blogArticlePath, loadAllBlogMeta } from "@/lib/blog-meta";
+import { publishedOverrides } from "@/lib/blog-overrides";
 
 /** Blog content is English-only: no hreflang alternates (see lib/blog-seo.ts). */
 function isBlogPath(path: string): boolean {
@@ -103,7 +104,7 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
   const editorialSlugs = new Set([...EDITORIAL_ARTICLES, ...TRAVEL_GUIDES].map((article) => article.slug));
   const editorialCategorySlugs = new Set(EDITORIAL_CATEGORIES.map((category) => category.slug));
 
-  const [publishedArticles, categoriesWithArticles, tagsWithArticles, planUpdates, blogMeta] = await Promise.all([
+  const [publishedArticles, categoriesWithArticles, tagsWithArticles, planUpdates, blogMeta, overrides] = await Promise.all([
     db
       .select({
         id: blogArticles.id,
@@ -163,6 +164,7 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
       .where(eq(plans.status, "published"))
       .groupBy(plans.destinationId, destinationsTable.regionId),
     loadAllBlogMeta(db),
+    publishedOverrides(db),
   ]);
 
   const destinationLastMod = new Map<string, Date>();
@@ -214,7 +216,7 @@ export async function buildSitemap(db: Database): Promise<MetadataRoute.Sitemap>
     })),
     ...[...TRAVEL_GUIDES, ...EDITORIAL_ARTICLES].map((article) => ({
       url: `${base}/blog/${article.slug}`,
-      lastModified: new Date(`${article.updatedAt}T00:00:00Z`),
+      lastModified: overrides.get(article.slug) ?? new Date(`${article.updatedAt}T00:00:00Z`),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

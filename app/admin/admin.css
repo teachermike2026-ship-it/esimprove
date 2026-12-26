@@ -2608,3 +2608,46 @@ html[data-admin-theme="dark"] .seo-counter.is-short {
     margin-top: 0;
   }
 }
+
+/* AI Agent */
+.ai-jobs,
+.ai-ideas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ai-jobs > li {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+.ai-ideas > li {
+  padding: 5px 0;
+}
+.ai-job-head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.ai-job-cost {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  margin-left: auto;
+}
+.admin-shell .ai-card {
+  padding: 20px;
+}
+.ai-card > h2 {
+  margin-bottom: 8px;
+}
+.ai-card > p + .form {
+  margin-top: 14px;
+}
+.ai-card .form {
+  padding: 0;
+}
+.ai-jobs p,
+.ai-jobs details,
+.ai-jobs li > ul {
+  margin: 8px 0 0;
+}
