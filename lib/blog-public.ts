@@ -17,6 +17,7 @@ import {
   readingMinutes,
   type EditorialArticle,
 } from "@/lib/editorial";
+import { coverArt } from "@/lib/editorial/cover-art";
 import type { ArtTheme } from "@/lib/editorial/types";
 import { publishedOverrides } from "@/lib/blog-overrides";
 import { getTravelGuide } from "@/lib/travel-guides";
@@ -33,7 +34,7 @@ export interface BlogCard {
   updatedAt: Date;
   readingMinutes: number;
   authorName: string | null;
-  /** Editorial articles draw their thumbnail from a theme. */
+  /** Articles without an uploaded picture have a drawn one. */
   art: { theme: ArtTheme; alt: string } | null;
   /** CMS articles may have an uploaded image. */
   image: { src: string; alt: string } | null;
@@ -91,7 +92,7 @@ async function cmsCards(db: Database): Promise<BlogCard[]> {
       updatedAt: row.updatedAt,
       readingMinutes: Math.max(1, Math.round(row.bodyText.split(/\s+/).filter(Boolean).length / 230)),
       authorName: row.authorName,
-      art: builtIn && !row.featuredImage ? builtIn.art : null,
+      art: row.featuredImage ? null : (builtIn?.art ?? coverArt(row)),
       image: row.featuredImage ? { src: row.featuredImage, alt: row.featuredAlt || row.title } : null,
       featured: false,
       popular: false,

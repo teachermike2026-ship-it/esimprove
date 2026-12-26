@@ -8,6 +8,7 @@
  * nested components): Satori only accepts intrinsic elements inside <svg>.
  */
 import type { ArtTheme } from "@/lib/editorial/types";
+import { coverScene } from "./article-scenes";
 
 const NAVY = "#11182c";
 const GREEN = "#22b45f";
@@ -279,7 +280,6 @@ function scene(theme: ArtTheme) {
         </g>
       );
     case "whatsapp":
-    default:
       return (
         <g>
           <rect width={320} height={180} fill={NAVY} />
@@ -292,6 +292,8 @@ function scene(theme: ArtTheme) {
           <path d="M 76 132 H 160 M 76 142 H 128" stroke={NAVY} strokeWidth={4} strokeLinecap="round" />
         </g>
       );
+    default:
+      return coverScene(theme);
   }
 }
 

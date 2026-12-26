@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import type { BlogArticleWithRelations } from "@/lib/blog";
 import { BLOG_LANGS, type BlogArticleMeta, type BlogFaqItem, type BlogLang } from "@/lib/blog-meta";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
+import { ArticleArt } from "@/components/blog/article-art";
+import { coverArt } from "@/lib/editorial/cover-art";
 import {
   checkSlugAction,
   deleteArticleAction,
@@ -613,7 +615,12 @@ export function ArticleForm({
             {featuredImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img className="blog-featured-preview" src={featuredImage} alt={featuredAlt || "Featured image preview"} />
-            ) : null}
+            ) : (
+              <>
+                <ArticleArt {...coverArt({ slug: slug.replace(/-improved(-\d+)?$/, ""), title })} className="blog-featured-preview" />
+                <p className="muted small">Automatic cover. It is used until you upload a picture.</p>
+              </>
+            )}
             <div className="field">
               <label htmlFor="article-featuredUpload" className="btn btn-secondary file-button">
                 {uploading ? "Uploading…" : featuredImage ? "Replace image" : "Upload image"}
@@ -643,7 +650,7 @@ export function ArticleForm({
             </div>
             <div className="field">
               <label htmlFor="article-ogImage">Social share image (Open Graph)</label>
-              <input id="article-ogImage" name="ogImage" type="text" value={ogImage} onChange={(event) => setOgImage(event.target.value)} placeholder="Empty = the featured image" />
+              <input id="article-ogImage" name="ogImage" type="text" value={ogImage} onChange={(event) => setOgImage(event.target.value)} placeholder="Empty = the featured image or automatic cover" />
             </div>
           </section>
 
@@ -709,7 +716,9 @@ export function ArticleForm({
               {featuredImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="blog-article-image" src={featuredImage} alt={featuredAlt} />
-              ) : null}
+              ) : (
+                <ArticleArt {...coverArt({ slug: slug.replace(/-improved(-\d+)?$/, ""), title })} className="blog-article-image" />
+              )}
               <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: previewHtml(body) }} />
               {faq.some((f) => f.question && f.answer) ? (
                 <section className="blog-faq">
