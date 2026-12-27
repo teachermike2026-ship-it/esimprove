@@ -18,6 +18,7 @@ import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForDestination } from "@/lib/editorial";
 import { travelGuideForDestination } from "@/lib/travel-guides";
 import { formatData, formatMoney } from "@/lib/money";
+import { bingDestinationMeta } from "@/lib/bing-index";
 import { siteUrl } from "@/lib/config";
 import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
 import { localizedMetadata } from "@/lib/i18n/metadata";
@@ -61,7 +62,7 @@ export async function generateMetadata({
       : [t("catalog.destinationTitle", { country })],
     " | Esimprove",
   );
-  return localizedMetadata({
+  const metadata = await localizedMetadata({
     path: `/destinations/${row.destination.slug}`,
     title,
     absoluteTitle: absolute,
@@ -79,6 +80,7 @@ export async function generateMetadata({
       ],
     },
   });
+  return { ...metadata, ...bingDestinationMeta(row.destination.slug, facts?.planCount ?? 0) };
 }
 
 export default async function DestinationPage({
