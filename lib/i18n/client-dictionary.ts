@@ -19,6 +19,7 @@ const SERVER_ONLY_GROUPS: ReadonlySet<string> = new Set([
   "admin",
   "appText",
   "blog",
+  "calc",
   "cart",
   "catalog",
   "checkoutEntry",

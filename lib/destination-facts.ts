@@ -57,7 +57,7 @@ function pick(plan: PlanSummary): PlanPick {
   };
 }
 
-function isDaily(plan: PlanSummary): boolean {
+export function isDaily(plan: PlanSummary): boolean {
   return plan.features.some((feature) => /per day|daily/i.test(feature));
 }
 
