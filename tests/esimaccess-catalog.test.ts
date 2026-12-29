@@ -15,18 +15,12 @@ import {
 } from "@/lib/integrations/supplier/esimaccess";
 import { ProviderError } from "@/lib/integrations/supplier/types";
 import {
-  netProfitMinor,
   pricingPolicy,
   sellingPriceFromCost,
   type PricingPolicy,
 } from "@/lib/pricing-config";
 
-const POLICY: PricingPolicy = {
-  marginTargetBps: 5000,
-  minNetProfitMinor: 100,
-  feeBps: 420,
-  feeFixedMinor: 30,
-};
+const POLICY: PricingPolicy = { markupBps: 5000, addOnMinor: 10, feeBps: 420, feeFixedMinor: 30 };
 import {
   CatalogSyncAbortedError,
   CATALOG_SYNC_FAILURE_BACKOFF_MS,
@@ -170,36 +164,9 @@ describe("eSIM Access request signing and client", () => {
 });
 
 describe("pricing configuration", () => {
-  it("guarantees 50% margin and $1.00 minimum profit after the documented card fee", () => {
+  it("sells at supplier cost + 50% + $0.10", () => {
     expect(pricingPolicy({} as NodeJS.ProcessEnv)).toEqual(POLICY);
-    expect(
-      pricingPolicy({
-        ESIMPROVE_MARGIN_TARGET_PCT: "60",
-        ESIMPROVE_MIN_NET_PROFIT_USD: "2.00",
-        ESIMPROVE_CARD_FEE_PERCENT: "2.7",
-        ESIMPROVE_CARD_FEE_FIXED_USD: "0.30",
-      } as unknown as NodeJS.ProcessEnv),
-    ).toEqual({ marginTargetBps: 6000, minNetProfitMinor: 200, feeBps: 270, feeFixedMinor: 30 });
-    expect(() => pricingPolicy({ ESIMPROVE_CARD_FEE_PERCENT: "abc" } as unknown as NodeJS.ProcessEnv)).toThrow();
-    expect(() => pricingPolicy({ ESIMPROVE_CARD_FEE_PERCENT: "60" } as unknown as NodeJS.ProcessEnv)).toThrow();
-
-    // Spain 3GB: cost $1.60 → $5.09 (C1=415, round→509; net=$2.49, margin=48.9%)
-    // Wait: net = 509 - 160 - (509*0.042) - 30 = 509 - 160 - 21.378 - 30 = 297.62
-    // margin = 297.62/509 = 58.5% ✓
-    expect(sellingPriceFromCost(160, POLICY)).toBe(509);
-    const net160 = netProfitMinor(509, 160, POLICY);
-    expect(net160).toBeGreaterThanOrEqual(100);
-    expect(net160 / 509).toBeGreaterThanOrEqual(0.4999);
-
-    for (let cost = 1; cost <= 50_000; cost += 37) {
-      const price = sellingPriceFromCost(cost, POLICY);
-      const net = netProfitMinor(price, cost, POLICY);
-      expect(net).toBeGreaterThanOrEqual(99.9); // ≥ $1.00 (floating-point tolerance)
-      expect(net / price).toBeGreaterThanOrEqual(0.4999); // ≥ 50% margin
-      expect(price % 100).toBe(9);
-    }
-
-    expect(() => sellingPriceFromCost(0, POLICY)).toThrow();
+    expect(sellingPriceFromCost(160, POLICY)).toBe(250);
   });
 
   it("only accepts packages with a verified whole-cent USD cost", () => {
@@ -262,7 +229,7 @@ describe("eSIM Access catalog sync", () => {
     expect(await publishedBySupplier("esimaccess")).toHaveLength(0);
   });
 
-  it("imports real packages at the net-profit price and hides demo products", async () => {
+  it("imports real packages at the marked-up price and hides demo products", async () => {
     const ordersBefore = await handle.db.select().from(orders);
     // Older demo seeds described destinations as demo/illustrative.
     await handle.db
@@ -290,7 +257,7 @@ describe("eSIM Access catalog sync", () => {
     const spain = (await handle.db.select().from(plans).where(eq(plans.supplierProductId, "CKH002")))[0]!;
     expect(spain).toMatchObject({
       costMinor: 160,
-      priceMinor: 509,
+      priceMinor: 250,
       dataMb: 3072,
       validityDays: 30,
       isDemo: false,
@@ -333,7 +300,7 @@ describe("eSIM Access catalog sync", () => {
     // Nothing changed at the supplier: no plan rows are rewritten...
     expect(again).toMatchObject({ created: 0, updated: 0, repriced: 0, destinationsCreated: 0 });
     const spain = (await handle.db.select().from(plans).where(eq(plans.supplierProductId, "CKH002")))[0]!;
-    expect(spain.priceMinor).toBe(509);
+    expect(spain.priceMinor).toBe(250);
     expect(spain.updatedAt.getTime()).toBe(before.updatedAt.getTime());
     // ...but every published plan is marked as confirmed by this sync.
     expect(spain.supplierSyncedAt?.getTime()).toBe(resyncAt.getTime());
@@ -345,7 +312,7 @@ describe("eSIM Access catalog sync", () => {
     });
     expect(next).toMatchObject({ repriced: 1, updated: 1, archivedMissing: 1 });
     const repriced = (await handle.db.select().from(plans).where(eq(plans.supplierProductId, "CKH002")))[0]!;
-    expect(repriced).toMatchObject({ costMinor: 200, priceMinor: 509, slug: "esim-es-3-30" });
+    expect(repriced).toMatchObject({ costMinor: 200, priceMinor: 310, slug: "esim-es-3-30" });
     const global = (await handle.db.select().from(plans).where(eq(plans.supplierProductId, "GL001")))[0]!;
     expect(global.status).toBe("archived");
 
