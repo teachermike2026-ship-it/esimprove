@@ -34,6 +34,8 @@ export const articleSchema = z.object({
   faq: z.array(z.object({ question: z.string(), answer: z.string() })),
   changes: z.array(z.string()),
   pictures: z.array(pictureSchema).optional(),
+  /** Only when Claude chose the topic itself: why this one. */
+  research: z.object({ keyword: z.string(), why: z.string(), sources: z.array(z.string()) }).optional(),
 });
 export type AgentArticle = z.infer<typeof articleSchema>;
 
@@ -290,20 +292,20 @@ export async function runAgentRequest(
 ): Promise<AgentOutcome> {
   // Both requests share the time one background function has.
   const signal = AbortSignal.timeout(CLAUDE_TIMEOUT_MS);
+  let first: AgentOutcome;
   if (request.searches?.length) {
     const results = await Promise.all(request.searches.map((words) => searchWeb(words, { ...options, signal })));
     const answer = await askClaude({ ...request, user: searchText(results) + request.user }, { ...options, signal });
     const known = answer.usage ?? (!answer.ok && answer.billed ? maxUsage(request, 0) : null);
     const usage = [known, ...results.map((result) => result.usage)].reduce((sum, item) => (sum && item ? addUsage(sum, item) : (sum ?? item)), null);
     if (!answer.ok) return { ...answer, usage, billed: answer.billed || usage !== null };
-    return {
+    first = {
       ...answer,
       usage: usage!,
       found: [...new Set(results.flatMap((result) => result.pages.map((page) => page.url)))].slice(0, 200),
       searches: results.map(({ words, pages }) => ({ words, pages: pages.slice(0, 20) })),
     };
-  }
-  const first = await askClaude(request, { ...options, signal });
+  } else first = await askClaude(request, { ...options, signal });
   if (!first.ok || !request.review) return first;
 
   const check = await askClaude(
@@ -320,10 +322,10 @@ export async function runAgentRequest(
   if (check.ok) {
     try {
       const { corrections, ...article } = reviewSchema.parse(JSON.parse(check.text));
-      return { ok: true, text: JSON.stringify(article), usage, corrections };
+      return { ...first, text: JSON.stringify(article), usage, corrections };
     } catch {
       // Not in the right form: keep the first answer.
     }
   }
-  return { ok: true, text: first.text, usage, corrections: null };
+  return { ...first, usage, corrections: null };
 }

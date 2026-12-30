@@ -253,11 +253,19 @@ async function saveAnswer(db: Database, job: AiJob, { text, corrections, found, 
   const article = articleSchema.parse(JSON.parse(text));
   const source = job.type === "improve" ? content.live.find((item) => item.ref === job.input.source) : undefined;
   if (job.type === "improve" && !source) throw new Error("The old article is no longer published, so the new version was not saved.");
+  const notes: string[] = [];
+  if (article.research?.keyword.trim() && !job.input.topic && !source) {
+    const why = INVENTED_NUMBERS.test(article.research.why) ? "" : htmlToText(article.research.why).slice(0, 300);
+    const read = new Map((found ?? []).filter((url) => /^https?:\/\//i.test(url)).map((url) => [address(url), url]));
+    const seen = [...new Set(article.research.sources.flatMap((url) => read.get(address(url)) ?? []))].slice(0, 3);
+    notes.push(`Topic chosen for the search “${htmlToText(article.research.keyword).slice(0, 120)}”. ${why}`.trim());
+    notes.push(seen.length ? `Seen on: ${seen.join(" , ")}` : "The web search gave no page for this topic: it is the agent's own idea.");
+  }
   const draft = await saveAgentDraft(db, article, { actorId: job.actorId, countrySlug: job.input.countrySlug, source, content });
   return {
     draftId: draft.id,
     draftTitle: draft.title,
-    notes: corrections === null ? ["The self-check could not be done. Read this draft extra carefully.", ...draft.notes] : draft.notes,
+    notes: [...(corrections === null ? ["The self-check could not be done. Read this draft extra carefully."] : []), ...notes, ...draft.notes],
     corrections: corrections?.slice(0, 15).map((item) => item.slice(0, 300)),
     changes: source ? article.changes.slice(0, 10).map((item) => item.slice(0, 300)) : [],
   };
