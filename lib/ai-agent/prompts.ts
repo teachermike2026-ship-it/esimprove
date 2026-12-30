@@ -6,6 +6,7 @@ import { buildSitemap } from "@/lib/sitemap";
 import { splitLocalePath } from "@/lib/i18n/config";
 import type { AgentRequest } from "./claude";
 import type { AgentTask } from "./work";
+import { PICTURE_ICONS } from "./pictures";
 import type { AiJobInput, AiJobType } from "./jobs";
 import { guides } from "@/lib/guides";
 import { countryFacts, loadSiteContent, type SiteContent, type SourceArticle } from "./content";
@@ -36,6 +37,11 @@ const ARTICLE_FORM = `Fields to return:
 - countrySlug: the slug of the one country page this article is about, copied from the list, or "" if it is not about one country.
 - bodyHtml: the article, 900 to 1400 words. The first two sentences answer the main question. Then 4 to 7 <h2> sections, with <h3>, <ul>, <ol> or <table> where they help. Use only p, h2, h3, ul, ol, li, strong, em, a and table tags. No <h1>, images, scripts, styles or FAQ section.
 - Links in bodyHtml: use only paths from the lists below, exactly as written, in normal sentences. Link the country page at least once when the article is about a country, and 2 to 4 other useful pages.
+- pictures: 1 or 2 explaining pictures that the site draws from your words, or [] if none would help the reader. Never put them in bodyHtml. For each:
+  - kind: "steps" (2 to 5 things in order), "compare" (2 or 3 choices side by side) or "checklist" (3 to 6 things to check or pack).
+  - title: at most 60 characters. items: each with icon (one of: ${PICTURE_ICONS.join(", ")}), title (at most 35 characters) and text (one short sentence, at most 90 characters, or "").
+  - afterHeading: the exact text of the <h2> section it belongs to. Two pictures need two different sections.
+  - Write in the language of the article. Only facts that are also in the text; no prices and nothing about how good the signal is. An article about one country already gets a picture of the eSIM set-up steps, so draw something else there.
 - faq: 3 to 5 questions a traveller really asks, with short plain-text answers that do not repeat the article word for word.
 - changes: for a new article return []. For an improved article, list what you changed in 3 to 8 short sentences.`;
 
@@ -74,6 +80,7 @@ const REVIEW = `You are now the fact checker. Read the draft one sentence at a t
 4. Numbers, networks, plan sizes and days must match the facts exactly. No prices.
 5. An article about using or installing an eSIM must include the set-up order from the rules.
 6. The first two sentences must still answer the main question honestly, and the text must still read well: 900 to 1400 words, and every piece of advice stands only once. Delete repeated advice; a shorter article is better than one that repeats itself.
+7. Pictures: check their words the same way. Correct or remove a picture that says something the corrected text does not say, and keep afterHeading equal to its <h2>.
 Return every field of the whole corrected article in the same form as the draft and the same language. Keep "changes" as it is in the draft unless one of them is no longer true. In "corrections" list each thing you corrected, in one short simple English sentence each, or [] if nothing was wrong.`;
 
 function siteLists(content: SiteContent): string {

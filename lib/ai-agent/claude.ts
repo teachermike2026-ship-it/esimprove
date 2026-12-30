@@ -7,6 +7,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
+import { pictureSchema } from "./pictures";
 
 export const AGENT_MODEL = "claude-opus-5-6";
 export const AGENT_MODEL_NAME = "Claude Opus 5.6";
@@ -32,6 +33,7 @@ export const articleSchema = z.object({
   bodyHtml: z.string(),
   faq: z.array(z.object({ question: z.string(), answer: z.string() })),
   changes: z.array(z.string()),
+  pictures: z.array(pictureSchema).optional(),
 });
 export type AgentArticle = z.infer<typeof articleSchema>;
 
