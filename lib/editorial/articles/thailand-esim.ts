@@ -3,7 +3,7 @@ import type { EditorialArticle } from "../types";
 export const thailandEsim: EditorialArticle = {
   slug: "thailand-esim-travel-guide",
   title: "Thailand eSIM: Everything Travelers Need to Know",
-  seoTitle: "Thailand eSIM: What Travelers Need to Know",
+  seoTitle: "Does eSIM Work in Thailand? Networks and Setup Guide",
   description:
     "Thailand eSIM explained: AIS, DTAC and True networks, island and Bangkok coverage, daily vs total-data plans, setup before you land, and travel tips.",
   excerpt:
@@ -13,10 +13,10 @@ export const thailandEsim: EditorialArticle = {
   secondaryKeywords: ["Thailand eSIM", "eSIM for Thailand", "Thailand travel eSIM", "Thailand tourist data plan", "AIS eSIM"],
   intent: "commercial investigation",
   publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  updatedAt: "2026-12-30",
   art: { theme: "thailand", alt: "Illustration of a temple roofline over a sea horizon with a signal arc, representing mobile data in Thailand" },
   quickAnswer:
-    "A Thailand eSIM is a prepaid, data-only plan you install before you fly and switch on when you land, instead of buying a tourist SIM at the airport. Travel plans use Thailand's main networks, AIS, DTAC and True (TrueMove H), which cover Bangkok, the main islands and tourist areas well. Choose by trip length and how much you use maps, ride-hailing and social media, and check the plan page for the network and validity rules.",
+    "Yes, eSIM works in Thailand. A Thailand eSIM is a prepaid, data-only plan you install before you fly and switch on when you land, instead of buying a tourist SIM at the airport. Travel plans use Thailand's main networks, AIS, DTAC and True (TrueMove H), which cover Bangkok, the main islands and tourist areas well. Choose by trip length and how much you use maps, ride-hailing and social media, and check the plan page for the network and validity rules.",
   popular: true,
   destinations: ["thailand"],
   related: ["vietnam-esim-plans-coverage", "how-much-data-do-i-need-travel", "how-to-install-esim-iphone-android"],
@@ -24,8 +24,8 @@ export const thailandEsim: EditorialArticle = {
     "Thailand is one of the world's most visited countries, and staying connected there is straightforward. The question for most travellers is not whether they can get online, but how to do it with the least hassle: queue for a tourist SIM at the airport, rely on roaming from home, or arrive with an eSIM that is already installed.",
     "This guide explains how a Thailand eSIM works, which networks travel plans use, how to choose between the different plan types, and some practical tips for islands, long bus journeys and city life in Bangkok.",
 
-    { h2: "What is a Thailand eSIM?" },
-    "An eSIM is a digital SIM stored inside your phone. A Thailand eSIM is a prepaid data plan that you buy online and install by scanning a QR code before you travel. When you land, your phone connects to a Thai partner network and you have mobile internet straight away.",
+    { h2: "Does eSIM work in Thailand?" },
+    "Yes. If your phone supports eSIM and is unlocked, you can use an eSIM in Thailand. An eSIM is a digital SIM stored inside your phone. A Thailand eSIM is a prepaid data plan that you buy online and install by scanning a QR code before you travel. When you land, your phone connects to a Thai partner network and you have mobile internet straight away.",
     "ESIMPROVE plans are data only unless a plan page says otherwise. There is no Thai phone number, but messaging, ride-hailing, maps and calls through apps all work over the data connection.",
     { note: "Your phone must support eSIM and be carrier-unlocked. Check your exact model in our [compatibility guide](/compatibility) before you buy." },
 
@@ -53,7 +53,7 @@ export const thailandEsim: EditorialArticle = {
     "Tourist SIM cards are widely sold at Thai airports and convenience stores. They work well, but you need to buy one after landing, show your passport for registration, and store your home SIM card safely. A travel eSIM is ready before you board, and your home SIM can stay in the phone for SMS codes.",
     "Roaming with your home carrier needs no setup, but costs depend entirely on your carrier's travel rates. Our neutral comparison of [eSIM vs physical SIM vs roaming](/blog/esim-vs-physical-sim-vs-roaming) sets out the trade-offs.",
 
-    { h2: "How to set up your Thailand eSIM" },
+    { h2: "How to use an eSIM in Thailand" },
     { ol: [
       "Check your phone is eSIM-capable and unlocked in the [compatibility guide](/compatibility).",
       "Choose a plan on the [Thailand eSIM page](/destinations/thailand) and complete your order.",

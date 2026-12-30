@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { guides } from "@/lib/guides";
+import { guideTranslation } from "@/lib/guide-translations";
 import { ArrowRight, ClockIcon } from "@/components/icons";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
@@ -37,7 +38,7 @@ export default async function GuidesPage() {
           locale,
           ...PAGE_DATES.guides,
           parts: guides.map((guide) => ({
-            name: GUIDE_TITLE_KEYS[guide.slug] ? t(GUIDE_TITLE_KEYS[guide.slug]!) : guide.title,
+            name: GUIDE_TITLE_KEYS[guide.slug] ? t(GUIDE_TITLE_KEYS[guide.slug]!) : guideTranslation(guide.slug, locale)?.title ?? guide.title,
             url: absoluteLocalizedUrl(`/guides/${guide.slug}`, locale, siteUrl),
           })),
         })}
@@ -54,6 +55,7 @@ export default async function GuidesPage() {
         {guides.map((guide) => {
           const minutes = /(\d+)/.exec(guide.readingTime)?.[1];
           const titleKey = GUIDE_TITLE_KEYS[guide.slug];
+          const translated = guideTranslation(guide.slug, locale);
           return (
             <article key={guide.slug} className="card form">
               <p className="eyebrow">
@@ -62,10 +64,10 @@ export default async function GuidesPage() {
               </p>
               <h2>
                 <Link href={href(`/guides/${guide.slug}`)}>
-                  {titleKey ? t(titleKey) : guide.title}
+                  {titleKey ? t(titleKey) : translated?.title ?? guide.title}
                 </Link>
               </h2>
-              <p className="muted">{guide.summary}</p>
+              <p className="muted">{translated?.summary ?? guide.summary}</p>
               <Link
                 className="button button-ghost button-small"
                 href={href(`/guides/${guide.slug}`)}
