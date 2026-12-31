@@ -166,7 +166,9 @@ export async function saveAgentDraft(
   if (!title || !htmlToText(bodyHtml)) throw new Error("Claude's answer had no title or no text.");
   if (links.removed) notes.push(`Removed ${links.removed} link(s) to pages that do not exist or to other websites.`);
 
-  const wanted = options.countrySlug || source?.countrySlug || normalizeSlug(article.countrySlug);
+  // Claude sometimes returns the whole path ("/destinations/hungary").
+  const named = normalizeSlug(article.countrySlug.split("/").filter(Boolean).at(-1) ?? "");
+  const wanted = options.countrySlug || source?.countrySlug || named;
   const country = content.destinations.find((item) => item.slug === wanted);
   if (country && !linksIn(bodyHtml).some((href) => internalPath(href) === `/destinations/${country.slug}`)) {
     if (!source || source.lang === "en") {

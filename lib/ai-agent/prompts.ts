@@ -11,7 +11,8 @@ import type { AiJobInput, AiJobType } from "./jobs";
 import { guides } from "@/lib/guides";
 import { countryFacts, loadSiteContent, type SiteContent, type SourceArticle } from "./content";
 
-export const ARTICLE_MAX_TOKENS = 20_000;
+/** Thinking counts too: 20,000 was not always enough (a daily draft was cut off on 31 December 2026). Only used tokens are paid. */
+export const ARTICLE_MAX_TOKENS = 32_000;
 const KEYWORDS_MAX_TOKENS = 10_000;
 const MISTAKES_MAX_TOKENS = 16_000;
 
@@ -34,7 +35,7 @@ const ARTICLE_FORM = `Fields to return:
 - slug: lowercase words with hyphens, short.
 - excerpt: 1 or 2 sentences for the blog list.
 - seoTitle: about 55 characters, at most 60. metaDescription: 120 to 155 characters.
-- countrySlug: the slug of the one country page this article is about, copied from the list, or "" if it is not about one country.
+- countrySlug: the slug of the one country page this article is about (the part after /destinations/ in the list), or "" if it is not about one country.
 - bodyHtml: the article, 900 to 1400 words. The first two sentences answer the main question. Then 4 to 7 <h2> sections, with <h3>, <ul>, <ol> or <table> where they help. Use only p, h2, h3, ul, ol, li, strong, em, a and table tags. No <h1>, images, scripts, styles or FAQ section.
 - Links in bodyHtml: use only paths from the lists below, exactly as written, in normal sentences. Link the country page at least once when the article is about a country, and 2 to 4 other useful pages.
 - pictures: 1 or 2 explaining pictures that the site draws from your words, or [] if none would help the reader. Never put them in bodyHtml. For each:

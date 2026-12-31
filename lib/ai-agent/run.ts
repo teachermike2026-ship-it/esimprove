@@ -124,7 +124,7 @@ const usageSchema = z.object({
 });
 
 export const outcomeSchema = z.discriminatedUnion("ok", [
-  z.object({ ok: z.literal(true), text: z.string().max(400_000), usage: usageSchema, corrections: z.array(z.string()).nullish(), found: z.array(z.string()).max(500).optional(), searches: z.array(z.object({ words: z.string().max(500), pages: z.array(z.object({ title: z.string(), url: z.string() })).max(50) })).max(20).optional() }),
+  z.object({ ok: z.literal(true), text: z.string().max(400_000), usage: usageSchema, corrections: z.array(z.string()).nullish(), checkError: z.string().max(500).optional(), found: z.array(z.string()).max(500).optional(), searches: z.array(z.object({ words: z.string().max(500), pages: z.array(z.object({ title: z.string(), url: z.string() })).max(50) })).max(20).optional() }),
   z.object({ ok: z.literal(false), error: z.string().max(500), usage: usageSchema.nullable(), billed: z.boolean() }),
 ]);
 
@@ -224,7 +224,7 @@ function promoteResult(text: string, searches: WebSearch[], content: SiteContent
   };
 }
 
-async function saveAnswer(db: Database, job: AiJob, { text, corrections, found, searches }: Extract<AgentOutcome, { ok: true }>): Promise<AiJobResult> {
+async function saveAnswer(db: Database, job: AiJob, { text, corrections, checkError, found, searches }: Extract<AgentOutcome, { ok: true }>): Promise<AiJobResult> {
   if (job.type === "site") return siteResult(text);
   const content = await loadSiteContent(db);
   if (job.type === "mistakes") return mistakesResult(text, content);
@@ -265,7 +265,7 @@ async function saveAnswer(db: Database, job: AiJob, { text, corrections, found, 
   return {
     draftId: draft.id,
     draftTitle: draft.title,
-    notes: [...(corrections === null ? ["The self-check could not be done. Read this draft extra carefully."] : []), ...notes, ...draft.notes],
+    notes: [...(corrections === null ? ["The self-check could not be done. Read this draft extra carefully.", ...(checkError ? [`Why: ${checkError}`] : [])] : []), ...notes, ...draft.notes],
     corrections: corrections?.slice(0, 15).map((item) => item.slice(0, 300)),
     changes: source ? article.changes.slice(0, 10).map((item) => item.slice(0, 300)) : [],
   };

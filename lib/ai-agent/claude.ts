@@ -96,8 +96,8 @@ export interface WebSearch {
 
 export type AgentOutcome =
   /** `usage` null means the call may have been billed but the amount is unknown. */
-  /** `corrections`: what the self-check changed; null = the self-check could not be done; absent = none was asked. */
-  | { ok: true; text: string; usage: AgentUsage; corrections?: string[] | null; found?: string[]; searches?: WebSearch[] }
+  /** `corrections`: what the self-check changed; null = the self-check could not be done (`checkError` says why); absent = none was asked. */
+  | { ok: true; text: string; usage: AgentUsage; corrections?: string[] | null; checkError?: string; found?: string[]; searches?: WebSearch[] }
   | { ok: false; error: string; usage: AgentUsage | null; billed: boolean };
 
 /** Millionths of a US dollar: tokens × dollars per million tokens. */
@@ -319,13 +319,22 @@ export async function runAgentRequest(
   );
   const checkUsage = check.usage ?? (!check.ok && check.billed ? maxUsage(request, request.maxTokens) : null);
   const usage = checkUsage ? addUsage(first.usage, checkUsage) : first.usage;
-  if (check.ok) {
-    try {
-      const { corrections, ...article } = reviewSchema.parse(JSON.parse(check.text));
-      return { ...first, text: JSON.stringify(article), usage, corrections };
-    } catch {
-      // Not in the right form: keep the first answer.
-    }
+  if (!check.ok) return { ...first, usage, corrections: null, checkError: check.error };
+  try {
+    const { corrections, ...article } = checkedSchema.parse(JSON.parse(jsonPart(check.text)));
+    return { ...first, text: JSON.stringify(article), usage, corrections: corrections ?? ["The self-check did not list what it changed."] };
+  } catch {
+    // Not in the right form: keep the first answer.
+    return { ...first, usage, corrections: null, checkError: "The checked article was not in the right form." };
   }
-  return { ...first, usage, corrections: null };
+}
+
+/** A corrected article is worth keeping even when the list of corrections is missing. */
+const checkedSchema = reviewSchema.partial({ corrections: true });
+
+/** The JSON object in an answer: some services put it in a code block or add words around it. */
+function jsonPart(text: string): string {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  return start >= 0 && end > start ? text.slice(start, end + 1) : text;
 }
