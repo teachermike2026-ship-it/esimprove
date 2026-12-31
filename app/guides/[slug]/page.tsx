@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
-import { getGuide, guides } from "@/lib/guides";
+import { getGuide, guides, type GuideSection } from "@/lib/guides";
+import { guideTranslation } from "@/lib/guide-translations";
 import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForGuide } from "@/lib/editorial";
 import { siteUrl } from "@/lib/config";
@@ -23,19 +24,38 @@ function titleFor(slug: string, fallback: string, t: (key: string) => string): s
   return key ? t(key) : fallback;
 }
 
+function GuideSectionBody({ section }: { section: GuideSection }) {
+  return (
+    <>
+      <h2>{section.heading}</h2>
+      {section.paragraphs.map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
+      {section.bullets ? (
+        <ul>
+          {section.bullets.map((bullet) => (
+            <li key={bullet}>{bullet}</li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   const guide = getGuide(slug);
   if (!guide) notFound();
+  const translated = guideTranslation(guide.slug, locale);
   return localizedMetadata({
     path: `/guides/${guide.slug}`,
-    title: titleFor(guide.slug, guide.title, t),
-    description: guide.metaDescription ?? guide.summary,
+    title: titleFor(guide.slug, translated?.title ?? guide.title, t),
+    description: translated?.summary ?? guide.metaDescription ?? guide.summary,
   });
 }
 
@@ -47,7 +67,8 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const fuller = editorialForGuide(guide.slug);
   const minutes = /(\d+)/.exec(guide.readingTime)?.[1];
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const title = titleFor(guide.slug, guide.title, t);
+  const translated = guideTranslation(guide.slug, locale);
+  const title = titleFor(guide.slug, translated?.title ?? guide.title, t);
   const url = absoluteLocalizedUrl(`/guides/${guide.slug}`, locale, siteUrl);
   const jsonLd = {
     "@context": "https://schema.org",
@@ -56,10 +77,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         "@type": "Article",
         "@id": `${url}#article`,
         headline: title,
-        description: guide.summary,
+        description: translated?.summary ?? guide.summary,
         url,
         mainEntityOfPage: url,
-        inLanguage: "en",
+        inLanguage: translated ? locale : "en",
+        image: [`${siteUrl}/og.png`],
+        datePublished: `${guide.publishedAt}T00:00:00Z`,
+        dateModified: `${guide.updatedAt ?? guide.publishedAt}T00:00:00Z`,
+        author: { "@type": "Organization", name: "ESIMPROVE", url: siteUrl },
         publisher: { "@type": "Organization", name: "ESIMPROVE" },
         articleSection: "Travel eSIM guides",
       },
@@ -81,7 +106,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <li>
             <Link href={href("/guides")}>{t("guides.breadcrumb")}</Link>
           </li>
-          <li aria-current="page">{titleFor(guide.slug, guide.title, t)}</li>
+          <li aria-current="page">{title}</li>
         </ol>
       </nav>
       <div className="split">
@@ -89,13 +114,19 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <p className="eyebrow">
             {minutes ? t("guides.readingTime", { minutes }) : guide.readingTime}
           </p>
-          <h1>{titleFor(guide.slug, guide.title, t)}</h1>
-          {/* Guide text is English in every locale: mark it so right-to-left pages (ar)
-              keep its full stops and word order in place. */}
-          <p className="lead" lang="en" dir="ltr">
-            {guide.summary}
-          </p>
-          <p className="muted small">{t("guides.contentNotice")}</p>
+          <h1>{title}</h1>
+          {/* Guides without a translation stay in English: mark the text so right-to-left
+              pages (ar) keep its full stops and word order in place. */}
+          {translated ? (
+            <p className="lead">{translated.summary}</p>
+          ) : (
+            <>
+              <p className="lead" lang="en" dir="ltr">
+                {guide.summary}
+              </p>
+              <p className="muted small">{t("guides.contentNotice")}</p>
+            </>
+          )}
           {fuller ? (
             <EditorialGuideCard
               article={fuller}
@@ -105,21 +136,17 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               linkLabel={t("blog.readGuide")}
             />
           ) : null}
-          {guide.sections.map((section) => (
-            <section key={section.heading} lang="en" dir="ltr">
-              <h2>{section.heading}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+          {translated
+            ? translated.sections.map((section) => (
+                <section key={section.heading}>
+                  <GuideSectionBody section={section} />
+                </section>
+              ))
+            : guide.sections.map((section) => (
+                <section key={section.heading} lang="en" dir="ltr">
+                  <GuideSectionBody section={section} />
+                </section>
               ))}
-              {section.bullets ? (
-                <ul>
-                  {section.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </section>
-          ))}
         </article>
         <aside className="checkout-sidebar">
           <div className="card form">
@@ -138,7 +165,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
                 .filter((item) => item.slug !== guide.slug)
                 .map((item) => (
                   <li key={item.slug}>
-                    <Link href={href(`/guides/${item.slug}`)}>{titleFor(item.slug, item.title, t)}</Link>
+                    <Link href={href(`/guides/${item.slug}`)}>{titleFor(item.slug, guideTranslation(item.slug, locale)?.title ?? item.title, t)}</Link>
                   </li>
                 ))}
             </ul>

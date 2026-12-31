@@ -30,7 +30,28 @@ export type ArticleBlock =
 
 export type SearchIntent = "informational" | "commercial investigation" | "transactional" | "how-to";
 
+/** Covers for articles without their own picture (components/blog/article-scenes.tsx). */
+export type CoverTheme =
+  | "korea"
+  | "hongkong"
+  | "payment"
+  | "northamerica"
+  | "roadtrip"
+  | "pocketwifi"
+  | "unlimited"
+  | "calendar"
+  | "airport"
+  | "islandhop"
+  | "phonesettings"
+  | "greece"
+  | "beach"
+  | "city"
+  | "cruise"
+  | "laptop"
+  | "travel";
+
 export type ArtTheme =
+  | CoverTheme
   | "japan"
   | "europe"
   | "vietnam"

@@ -23,6 +23,9 @@ import { EDITORIAL_ARTICLES, EDITORIAL_AUTHOR, editorialCategoryName, getEditori
 import { editorialArticleMetadata, EditorialArticlePage } from "@/components/blog/editorial-article-page";
 import { hasPriceText, markAppPrices } from "@/lib/blog-app-prices";
 import { ArticleDiagram } from "@/components/blog/article-diagram";
+import { ArticleArt } from "@/components/blog/article-art";
+import { coverArt } from "@/lib/editorial/cover-art";
+import { editorialImageUrl } from "@/lib/blog-public";
 import { CountryPriceTable } from "@/components/blog/country-price-table";
 import { TRAVEL_GUIDES, getTravelGuide } from "@/lib/travel-guides";
 import { publishedOverrides } from "@/lib/blog-overrides";
@@ -93,7 +96,7 @@ export async function generateMetadata({
   const description = article.seoDescription || article.excerpt;
   const canonical = article.canonicalUrl || blogArticlePath(article.slug, meta.lang);
   // Open Graph image: the featured image when none is set.
-  const image = article.ogImage || article.featuredImage;
+  const image = article.ogImage || article.featuredImage || editorialImageUrl(siteUrl, article.slug);
 
   // An article lives at the URL of its own language (/blog/x for English,
   // /es/blog/x for Spanish). The same article under another language prefix
@@ -185,7 +188,7 @@ export default async function BlogArticlePage({
     title: article.seoTitle || article.title,
     description: article.seoDescription || article.excerpt,
     url: canonical,
-    image: article.ogImage || article.featuredImage || undefined,
+    image: article.ogImage || article.featuredImage || editorialImageUrl(siteUrl, article.slug),
     publishedAt: article.publishedAt,
     updatedAt,
     authorName,
@@ -268,7 +271,11 @@ export default async function BlogArticlePage({
             className="blog-article-image"
             loading="eager"
           />
-        ) : null}
+        ) : (
+          <figure className="blog-editorial-hero">
+            <ArticleArt {...((getEditorialArticle(article.slug) ?? getTravelGuide(article.slug))?.art ?? coverArt(article))} className="blog-editorial-art" />
+          </figure>
+        )}
 
         <div
           className="blog-article-body"
@@ -364,7 +371,9 @@ export default async function BlogArticlePage({
                     className="blog-card-image"
                     loading="lazy"
                   />
-                ) : null}
+                ) : (
+                  <ArticleArt {...((getEditorialArticle(item.slug) ?? getTravelGuide(item.slug))?.art ?? coverArt(item))} className="blog-card-image" decorative />
+                )}
                 <div className="blog-card-body">
                   <h3>
                     <Link className="link" href={href(`/blog/${item.slug}`)}>

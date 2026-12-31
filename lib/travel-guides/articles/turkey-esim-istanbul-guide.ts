@@ -4,7 +4,7 @@ export const turkeyEsimIstanbulGuide: TravelGuide = {
   "slug": "turkey-esim-istanbul-guide",
   "title": "Turkey eSIM: Data for Istanbul and Beyond, Plus the 120-Day Phone Rule (2026)",
   "seoTitle": "Turkey eSIM 2026: Istanbul Data, 120-Day Rule | Esimprove",
-  "description": "Turkey eSIM guide: Türk Telekom and Vodafone coverage, plans from $2.09, data tips for Istanbul and Cappadocia, and the 120-day IMEI rule.",
+  "description": "Turkey eSIM guide: Türk Telekom and Vodafone coverage, plans from $0.55, data tips for Istanbul and Cappadocia, and the 120-day IMEI rule.",
   "excerpt": "Turkey (Türkiye) eSIM guide: Türk Telekom and Vodafone coverage, data tips for Istanbul and Cappadocia, and the 120-day IMEI rule.",
   "category": "destination-guides",
   "keywords": [
@@ -15,13 +15,13 @@ export const turkeyEsimIstanbulGuide: TravelGuide = {
     "cappadocia mobile data"
   ],
   "publishedAt": "2026-12-17",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-27",
   "art": {
     "theme": "turkey",
     "alt": "Illustration of hot-air balloons over the rock valleys of Cappadocia"
   },
   "destination": "turkey",
-  "quickAnswer": "A Türkiye travel eSIM gives you mobile data in Istanbul, Cappadocia, Antalya and the rest of the country without buying a Turkish SIM card. Esimprove's Turkey plans use Türk Telekom (Avea) and Vodafone and start from $2.09, with 10 GB for 30 days at $7.09. Short trips are simple, but Turkey has a rule that a foreign phone can be used on Turkish networks for about 120 days before it must be registered, so frequent visitors should keep track.",
+  "quickAnswer": "A Türkiye travel eSIM gives you mobile data in Istanbul, Cappadocia, Antalya and the rest of the country without buying a Turkish SIM card. Esimprove's Turkey plans use Türk Telekom (Avea) and Vodafone and start from $0.55, with 10 GB for 30 days at $4.48. Short trips are simple, but Turkey has a rule that a foreign phone can be used on Turkish networks for about 120 days before it must be registered, so frequent visitors should keep track.",
   "cta": {
     "href": "/destinations/turkey",
     "label": "Buy the Türkiye eSIM",
@@ -34,15 +34,15 @@ export const turkeyEsimIstanbulGuide: TravelGuide = {
     ],
     [
       "Plans for Türkiye",
-      "31 plans, from $2.09 to $37.09"
+      "31 plans, from $0.55 to $24.82"
     ],
     [
       "Popular choice",
-      "5 GB for 30 days: $5.09 · 10 GB for 30 days: $7.09"
+      "5 GB for 30 days: $2.62 · 10 GB for 30 days: $4.48"
     ],
     [
       "Big data",
-      "50 GB for 30 days: $29.09"
+      "50 GB for 30 days: $19.30"
     ],
     [
       "Calls and SMS",
@@ -68,7 +68,7 @@ export const turkeyEsimIstanbulGuide: TravelGuide = {
       "id": "how-much-does-a-turkey-esim-cost"
     },
     {
-      "direct": "Esimprove has 31 Türkiye plans from $2.09 to $37.09, on Türk Telekom (Avea) and Vodafone. 5 GB for 30 days costs $5.09, 10 GB for 30 days costs $7.09, and 50 GB for 30 days costs $29.09. Turkey is one of the best-value countries on the site."
+      "direct": "Esimprove has 31 Türkiye plans from $0.55 to $24.82, on Türk Telekom (Avea) and Vodafone. 5 GB for 30 days costs $2.62, 10 GB for 30 days costs $4.48, and 50 GB for 30 days costs $19.30. Turkey is one of the best-value countries on the site."
     },
     "Turkey is one of the best-value countries on our site. Some plans from our [Türkiye eSIM page](/destinations/turkey):",
     {
@@ -83,37 +83,37 @@ export const turkeyEsimIstanbulGuide: TravelGuide = {
           [
             "1 GB",
             "7 days",
-            "$2.09",
+            "$0.79",
             "Stopover or short visit"
           ],
           [
             "3 GB",
             "30 days",
-            "$4.09",
+            "$2.23",
             "Istanbul weekend"
           ],
           [
             "5 GB",
             "30 days",
-            "$5.09",
+            "$2.62",
             "One-week trip"
           ],
           [
             "10 GB",
             "30 days",
-            "$7.09",
+            "$4.48",
             "Two weeks, heavy maps and social"
           ],
           [
             "20 GB",
             "30 days",
-            "$12.09",
+            "$7.90",
             "Long trip or hotspot"
           ],
           [
             "50 GB",
             "30 days",
-            "$29.09",
+            "$19.30",
             "Remote work"
           ]
         ]
@@ -202,7 +202,7 @@ export const turkeyEsimIstanbulGuide: TravelGuide = {
     },
     {
       "q": "How much does a Turkey eSIM cost?",
-      "a": "Esimprove Türkiye plans start from $2.09. 10 GB for 30 days costs $7.09 (price checked in December 2026)."
+      "a": "Esimprove Türkiye plans start from $0.55. 10 GB for 30 days costs $4.48 (price checked in December 2026)."
     },
     {
       "q": "Does the eSIM work in Cappadocia?",
@@ -230,5 +230,5 @@ export const turkeyEsimIstanbulGuide: TravelGuide = {
     "morocco-esim-travel-guide",
     "esim-vs-roaming-vs-local-sim"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 17 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };

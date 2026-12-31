@@ -13,7 +13,7 @@ export const whatsappEsim: EditorialArticle = {
   secondaryKeywords: ["keep WhatsApp number abroad", "WhatsApp travel eSIM", "dual SIM WhatsApp", "will WhatsApp work with a data-only eSIM"],
   intent: "informational",
   publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  updatedAt: "2026-12-30",
   art: { theme: "whatsapp", alt: "Illustration of two chat bubbles linked to a phone with two SIM lines, representing keeping your messaging number while using a travel eSIM" },
   quickAnswer:
     "Yes. WhatsApp is linked to the phone number you verified, not to the SIM that provides your internet connection. When a travel eSIM provides mobile data, WhatsApp keeps working with your usual number for messages and calls. Keep your home SIM in the phone (with data roaming switched off) so you can still receive verification SMS if WhatsApp ever asks you to re-verify.",
@@ -100,6 +100,8 @@ export const whatsappEsim: EditorialArticle = {
     { cta: { title: "Keep your number, get local data", body: "Pick a data plan for your destination and keep WhatsApp, calls and SMS on your usual number.", href: "/destinations", label: "Browse eSIM plans" } },
   ],
   faq: [
+    { q: "Can I use WhatsApp with an overseas SIM card or eSIM?", a: "Yes. An overseas SIM card or a travel eSIM only provides the internet connection. WhatsApp stays on the number you registered, so if the app asks, keep your current number." },
+    { q: "Which eSIM is best for WhatsApp?", a: "Any travel eSIM with mobile data works, because WhatsApp needs only an internet connection. Choose by country, data and trip length. In mainland China some apps are restricted, so WhatsApp may not work there with every plan." },
     { q: "Will WhatsApp work with a data-only eSIM?", a: "Yes. WhatsApp uses the internet connection the eSIM provides and stays linked to your registered number. Your chats and contacts do not change." },
     { q: "Do I need to change my number in WhatsApp?", a: "No. Do not use the Change number feature. A data-only travel eSIM has no number, and WhatsApp keeps working with your existing one." },
     { q: "Can I receive SMS codes while using a travel eSIM?", a: "Yes, if your home SIM stays active in a dual-SIM phone. SMS to your home number arrives on that line; your home carrier's roaming rates may apply." },

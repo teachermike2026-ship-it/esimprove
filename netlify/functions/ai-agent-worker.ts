@@ -3,14 +3,15 @@
  *
  * 1. Takes the job from this site's protected endpoint (only once: a second
  *    call for the same job gets nothing, so Netlify's own retries cost nothing).
- * 2. Asks Claude.
+ * 2. Asks Claude, and for an article asks once more to check and correct it.
+ *    The website check opens the site's own pages instead and does not use Claude.
  * 3. Hands the answer and the token count back. The site records the cost and
  *    saves the article as a draft. Nothing here can publish.
  *
  * Required Netlify environment variables: ANTHROPIC_API_KEY, INTERNAL_JOB_SECRET.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
-import { askClaude, type AgentOutcome, type AgentRequest } from "../../lib/ai-agent/claude";
+import { runAgentTask, type AgentTask } from "../../lib/ai-agent/work";
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
@@ -33,21 +34,18 @@ export default async function aiAgentWorker(request: Request): Promise<void> {
       signal: AbortSignal.timeout(25_000),
     });
 
-  let agentRequest: AgentRequest | null;
+  let task: AgentTask | null;
   try {
     const response = await call({ action: "claim", jobId });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    agentRequest = ((await response.json()) as { request: AgentRequest | null }).request;
+    task = ((await response.json()) as { request: AgentTask | null }).request;
   } catch (error) {
     console.error("ai-agent-worker: the job could not be taken", error instanceof Error ? error.message : "");
     return;
   }
-  if (!agentRequest) return;
+  if (!task) return;
 
-  const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
-  const outcome: AgentOutcome = apiKey
-    ? await askClaude(agentRequest, { apiKey })
-    : { ok: false, error: "ANTHROPIC_API_KEY is missing in Netlify.", usage: null, billed: false };
+  const outcome = await runAgentTask(task, process.env.ANTHROPIC_API_KEY?.trim());
 
   // The answer is paid for: try a few times to hand it in. Handing it in twice is harmless.
   for (let attempt = 1; attempt <= 4; attempt += 1) {

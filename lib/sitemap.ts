@@ -36,6 +36,7 @@ export const SITEMAP_STATIC_PATHS = [
   "/about",
   "/contact",
   "/compatibility",
+  "/data-calculator",
   "/guides",
   "/legal/terms",
   "/legal/privacy",

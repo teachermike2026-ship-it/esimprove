@@ -34,6 +34,23 @@ export function topCountrySeo(slug: string, locale: string, values: DestinationS
   };
 }
 
+export const MAX_DESCRIPTION_LENGTH = 165;
+
+/**
+ * Regional bundles have long names ("Singapore & Malaysia & Vietnam & ..."),
+ * which push the description past what search results show. Whole sentences are
+ * dropped from the end until it fits; the first sentence always stays.
+ */
+export function fitDescription(description: string): string {
+  let text = description;
+  while (text.length > MAX_DESCRIPTION_LENGTH) {
+    const end = text.slice(0, -1).lastIndexOf(". ");
+    if (end === -1) break;
+    text = text.slice(0, end + 1);
+  }
+  return text;
+}
+
 export const MAX_TITLE_LENGTH = 70;
 
 /**

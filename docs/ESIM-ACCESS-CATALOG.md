@@ -23,7 +23,7 @@ code, so syncing cannot create a supplier charge.
 | `packageCode` | `plans.supplier_product_id` (stable identifier, unique for `esimaccess`) |
 | `slug` | plan URL `esim-<slug>` on first import; never changed afterwards |
 | `price` (1/10,000 USD) | `cost_minor` = price / 100 (cents) |
-| `MAX($1.70, 25% of cost)` profit target | selling price `price_minor`: one price for card and crypto, protecting the target after the card fee and rounded UP to end in `.09` (see `lib/pricing-config.ts`) |
+| pricing rule | selling price `price_minor` = cost + 50% + $0.10, one price for card and crypto (see `lib/pricing-config.ts`) |
 | `volume` (bytes) | `data_mb` |
 | `duration` (DAY) | `validity_days` (day-pass plans: 1 day, data per day) |
 | `location` / `locationCode` | country destination (existing destinations reused by country code) or one multi-country destination per code (EU-42, AS-12, GL-120 …) |
@@ -41,10 +41,8 @@ valid volume and validity; others are excluded and reported.
 - Deployed: migrate (`0014_esimaccess_catalog.sql`), set `ESIM_ACCESS_CODE`,
   `ESIM_SECRET_KEY` (and the card fee variables if your Whop rates differ) and
   `CATALOGUE_SYNC_ENABLED=true`;
-  `/api/jobs/run` then refreshes the catalog at most once every 24 h. Pricing
-  is derived per plan: target net profit = MAX($1.70, 25% of supplier cost),
-  protected after the verified card fee and rounded UP to end in `.09`. The
-  legacy flat `ESIMPROVE_TARGET_NET_PROFIT_USD` is no longer read.
+  `/api/jobs/run` then refreshes the catalog at most once every 24 h. Each
+  price is supplier cost + 50% + $0.10; the card fee is not added to it.
 
 ## Safety
 

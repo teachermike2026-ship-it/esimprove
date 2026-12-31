@@ -3,6 +3,10 @@ import Link from "next/link";
 import { LEGAL_CONTACT_EMAIL } from "@/lib/legal-profile";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { absoluteLocalizedUrl } from "@/lib/i18n/config";
+import { siteUrl } from "@/lib/config";
+import { faqSchema } from "@/lib/page-schema";
+import { JsonLd } from "@/components/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -13,8 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+// `pointer`: only says where to look, so it is not listed for search engines.
 // `appHidden`: not shown inside the Android app, where nothing can be bought.
-const items: Array<{ question: string; answer: string; appHidden?: boolean }> = [
+const items: Array<{ question: string; answer: string; appHidden?: boolean; pointer?: boolean }> = [
   {
     question: "Are the legal documents current?",
     answer:
@@ -48,15 +53,22 @@ const items: Array<{ question: string; answer: string; appHidden?: boolean }> = 
   },
   {
     question: "Where are the main product FAQs?",
+    pointer: true,
     answer:
       "The homepage FAQ covers eSIM basics, installation, compatibility, validity, and hotspot use.",
   },
 ];
 
 export default async function LegalFaqPage() {
-  const { t, href } = await getI18n();
+  const { t, href, locale } = await getI18n();
   return (
     <div className="legal-page">
+      <JsonLd
+        data={faqSchema(
+          absoluteLocalizedUrl("/legal/faq", locale, siteUrl),
+          items.filter((item) => !item.pointer),
+        )}
+      />
       <header className="legal-header">
         <p className="eyebrow">{t("legal.eyebrow")}</p>
         <h1>{t("legal.faq")}</h1>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/lib/db/client";
 import { getTagBySlug, listPublishedArticles } from "@/lib/blog";
+import { ArticleArt } from "@/components/blog/article-art";
+import { coverArt } from "@/lib/editorial/cover-art";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
 import { localeIntl } from "@/lib/i18n/config";
@@ -97,7 +99,9 @@ export default async function BlogTagPage({
                     className="blog-card-image"
                     loading="lazy"
                   />
-                ) : null}
+                ) : (
+                  <ArticleArt {...coverArt(article)} className="blog-card-image" decorative />
+                )}
                 <div className="blog-card-body">
                   <h3>
                     <Link className="link" href={href(`/blog/${article.slug}`)}>

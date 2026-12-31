@@ -5,7 +5,7 @@
  */
 import type { Database } from "@/lib/db/client";
 import { siteUrl } from "@/lib/config";
-import { getRegions } from "@/lib/catalog";
+import { getAllPublishedPlansUncached, getRegions } from "@/lib/catalog";
 import { listBlogArticlesAdmin, listCategoriesWithCounts } from "@/lib/blog";
 import { splitLocalePath } from "@/lib/i18n/config";
 import { listAllBlogCategories } from "@/lib/travel-guides/listing";
@@ -29,15 +29,17 @@ const openPage: OpenPage = async (path) => {
 };
 
 export async function checkContent(db: Database, open: OpenPage = openPage): Promise<AiJobResult> {
-  const [content, { articles: all }, regions, blogCategoryLinks, categories] = await Promise.all([
+  const [content, { articles: all }, regions, blogCategoryLinks, categories, plans] = await Promise.all([
     loadSiteContent(db),
     listBlogArticlesAdmin(db),
     getRegions(db),
     listAllBlogCategories(db),
     listCategoriesWithCounts(db),
+    getAllPublishedPlansUncached(db),
   ]);
   const known = new Set([
     ...content.paths,
+    ...plans.map((item) => `/plans/${item.slug}`),
     ...regions.map((item) => `/regions/${item.slug}`),
     ...blogCategoryLinks.map((item) => `/blog/category/${item.slug}`),
   ]);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { noIndex, siteName, siteUrl } from "@/lib/config";
+import { DEFAULT_OG_IMAGE } from "@/lib/i18n/metadata";
 import { getI18n } from "@/lib/i18n/server";
 
 /**
@@ -25,6 +26,8 @@ export async function blogMetadata(input: {
   const { locale } = await getI18n();
   const canonical = blogUrl(input.path);
   const index = !input.noindex && locale === "en";
+  // Without this, /blog and the topic pages had no picture when shared.
+  const images = input.openGraph?.images ?? [{ ...DEFAULT_OG_IMAGE, alt: siteName }];
   return {
     title: input.absoluteTitle ? { absolute: input.title } : input.title,
     description: input.description,
@@ -41,12 +44,14 @@ export async function blogMetadata(input: {
       siteName,
       locale: "en_US",
       type: "website",
+      images,
       ...input.openGraph,
     },
     twitter: {
       card: "summary_large_image",
       title: input.title,
       description: input.description,
+      images,
       ...input.twitter,
     },
   };

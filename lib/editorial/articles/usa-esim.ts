@@ -13,7 +13,7 @@ export const usaEsim: EditorialArticle = {
   secondaryKeywords: ["USA eSIM", "eSIM for USA", "US travel eSIM", "United States eSIM for tourists", "USA and Canada eSIM"],
   intent: "commercial investigation",
   publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  updatedAt: "2026-12-30",
   art: { theme: "usa", alt: "Illustration of a highway running toward mountains under stars with a signal arc, representing mobile data on a US road trip" },
   quickAnswer:
     "A USA eSIM is a prepaid, data-only plan that connects to a US network (such as AT&T, Verizon or T-Mobile, depending on the plan) as soon as you land. It is usually simpler and more predictable than roaming. Because the US is so large, the network matters: cities are well covered, but road trips, mountains and national parks can have gaps. Compare plans by network, data and validity on the plan pages.",
@@ -64,7 +64,7 @@ export const usaEsim: EditorialArticle = {
     { h2: "Visiting Canada too?" },
     "Many trips cross the border into Canada, for example Seattle to Vancouver or New York to Niagara Falls and Toronto. A single-country US plan will not cover Canada. A combined USA & Canada plan keeps you connected on both sides. Current plans covering both countries are listed live below:",
     { catalogGroup: { title: "Plans covering the USA and Canada", match: "usa.*canada|canada.*usa|united states.*canada" } },
-    "You can also browse every plan in the [North America region](/regions/north-america).",
+    "Flying on to Puerto Rico? Check that your plan lists it, or compare the separate [Puerto Rico eSIM plans](/destinations/puerto-rico). You can also browse every plan in the [North America region](/regions/north-america).",
 
     { h2: "Setting up your USA eSIM" },
     { ol: [

@@ -4,7 +4,7 @@ export const chinaEsimGoogleWhatsapp: TravelGuide = {
   "slug": "china-esim-google-whatsapp",
   "title": "China eSIM: Can You Use Google and WhatsApp Without a VPN? (2026)",
   "seoTitle": "China eSIM 2026: Google, WhatsApp Without VPN? | Esimprove",
-  "description": "China eSIM guide: why roaming eSIMs often reach Google, WhatsApp and Instagram, when they may not, plans from $2.09, and setup tips before you fly.",
+  "description": "China eSIM guide: why roaming eSIMs often reach Google, WhatsApp and Instagram, when they may not, plans from $0.55, and setup tips before you fly.",
   "excerpt": "China eSIM guide: why roaming eSIMs often reach Google, WhatsApp and Instagram, when they may not, and setup tips before you fly.",
   "category": "destination-guides",
   "keywords": [
@@ -15,13 +15,13 @@ export const chinaEsimGoogleWhatsapp: TravelGuide = {
     "china travel internet"
   ],
   "publishedAt": "2026-12-17",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-27",
   "art": {
     "theme": "china",
     "alt": "Illustration of the Great Wall crossing green hills with a mobile signal symbol"
   },
   "destination": "china-mainland",
-  "quickAnswer": "Often yes, but it depends on the plan. Google, WhatsApp, Instagram and many other apps are blocked on Chinese Wi-Fi and Chinese SIM cards. A travel eSIM works by roaming, and many roaming plans send your data out through a gateway outside mainland China, so these apps can work without a VPN. Some plans route data differently, so check the plan details before you buy. Esimprove's China plans use China Mobile, China Telecom and China Unicom and start from $2.09.",
+  "quickAnswer": "Often yes, but it depends on the plan. Google, WhatsApp, Instagram and many other apps are blocked on Chinese Wi-Fi and Chinese SIM cards. A travel eSIM works by roaming, and many roaming plans send your data out through a gateway outside mainland China, so these apps can work without a VPN. Some plans route data differently, so check the plan details before you buy. Esimprove's China plans use China Mobile, China Telecom and China Unicom and start from $0.55.",
   "cta": {
     "href": "/destinations/china-mainland",
     "label": "Buy the China eSIM",
@@ -34,11 +34,11 @@ export const chinaEsimGoogleWhatsapp: TravelGuide = {
     ],
     [
       "Plans for China mainland",
-      "35 plans, from $2.09 to $71.09"
+      "35 plans, from $0.55 to $48.10"
     ],
     [
       "Popular choice",
-      "3 GB for 30 days: $5.09 · 10 GB for 30 days: $14.09"
+      "3 GB for 30 days: $3.03 · 10 GB for 30 days: $8.88"
     ],
     [
       "Google, WhatsApp, Instagram",
@@ -85,7 +85,7 @@ export const chinaEsimGoogleWhatsapp: TravelGuide = {
       "id": "how-much-does-a-china-esim-cost"
     },
     {
-      "direct": "Esimprove has 35 China mainland plans from $2.09 to $71.09, using China Mobile, China Telecom and China Unicom. 3 GB for 30 days costs $5.09, 10 GB for 30 days costs $14.09, and 20 GB for 30 days costs $23.09. Plans are data only."
+      "direct": "Esimprove has 35 China mainland plans from $0.55 to $48.10, using China Mobile, China Telecom and China Unicom. 3 GB for 30 days costs $3.03, 10 GB for 30 days costs $8.88, and 20 GB for 30 days costs $15.48. Plans are data only."
     },
     "Some plans from our [China mainland eSIM page](/destinations/china-mainland), in US dollars:",
     {
@@ -100,37 +100,37 @@ export const chinaEsimGoogleWhatsapp: TravelGuide = {
           [
             "500 MB",
             "1 day",
-            "$2.09",
+            "$0.85",
             "Transit day"
           ],
           [
             "1 GB",
             "7 days",
-            "$3.09",
+            "$1.15",
             "Short stay, light use"
           ],
           [
             "3 GB",
             "30 days",
-            "$5.09",
+            "$3.03",
             "One-week trip"
           ],
           [
             "10 GB",
             "30 days",
-            "$14.09",
+            "$8.88",
             "Two weeks"
           ],
           [
             "20 GB",
             "30 days",
-            "$23.09",
+            "$15.48",
             "Heavy use"
           ],
           [
             "50 GB",
             "30 days",
-            "$56.09",
+            "$37.60",
             "Long stay or work"
           ]
         ]
@@ -233,5 +233,5 @@ export const chinaEsimGoogleWhatsapp: TravelGuide = {
     "esim-vs-roaming-vs-local-sim",
     "bali-indonesia-esim-guide"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 17 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };

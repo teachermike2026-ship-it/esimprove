@@ -8,11 +8,12 @@ import path from "node:path";
  * On Netlify the files go to Netlify Blobs (store "blog-media"): free, kept
  * across deploys, and needs no keys (Netlify provides the access itself).
  * Anywhere else (local development) they go to the `.blog-media/` folder.
+ * SVG is only for pictures the site draws itself (lib/ai-agent/pictures.ts); uploads refuse it.
  * Images are served by app/media/blog/[key]/route.ts at /media/blog/<key>.
  */
 export const BLOG_MEDIA_MAX_BYTES = 5 * 1024 * 1024;
 const STORE = "blog-media";
-const KEY = /^[a-f0-9-]{36}\.(jpg|png|webp|gif|avif)$/;
+const KEY = /^[a-f0-9-]{36}\.(jpg|png|webp|gif|avif|svg)$/;
 
 const TYPES: Record<string, { ext: string; magic: (b: Uint8Array) => boolean }> = {
   "image/jpeg": { ext: "jpg", magic: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
@@ -24,7 +25,7 @@ const TYPES: Record<string, { ext: string; magic: (b: Uint8Array) => boolean }> 
   },
   "image/avif": { ext: "avif", magic: (b) => String.fromCharCode(...b.slice(4, 12)).startsWith("ftypavi") },
 };
-const EXT_TYPE: Record<string, string> = { jpg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", avif: "image/avif" };
+const EXT_TYPE: Record<string, string> = { jpg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp", avif: "image/avif", svg: "image/svg+xml" };
 
 export function isBlogMediaKey(key: string): boolean {
   return KEY.test(key);

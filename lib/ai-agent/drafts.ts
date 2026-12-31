@@ -13,7 +13,9 @@ import { splitLocalePath } from "@/lib/i18n/config";
 import { overrideArticleId, saveOverride } from "@/lib/blog-overrides";
 import { htmlToText, isValidSlug, normalizeSlug, sanitizeBlogHtml } from "@/lib/sanitize";
 import { demoteBodyH1, EMPTY_BLOG_META, loadBlogMeta, saveBlogMeta } from "@/lib/blog-meta";
+import { saveBlogImage } from "@/lib/blog-media";
 import type { AgentArticle } from "./claude";
+import { drawPicture, MAX_PICTURES, pictureAlt, placeFigure, readPicture, type AgentPicture } from "./pictures";
 import { isBuiltInSlug, loadSiteContent, type SiteContent, type SourceArticle } from "./content";
 
 const REVISION_PREFIX = "ai-agent-revision:";
@@ -87,6 +89,9 @@ export function keepAllowedLinks(html: string, paths: Set<string>, outside: Set<
 
 export const PRICE_PATTERN = /(?:[$€£]\s?\d|\b\d+(?:[.,]\d+)?\s?(?:USD|EUR|GBP|dollars|euros)\b)/i;
 
+/** The shop has no signal data, so a sentence that rates the signal somewhere is a guess. */
+const SIGNAL_CLAIM = /\b(?:good|strong|reliable|solid|excellent|great|weak|weaker|patchy|poor|no|full) (?:mobile |4G |5G |phone )*(?:signal|coverage|reception)\b|\b(?:signal|coverage|reception) (?:is|are|gets?) (?:usually |generally |very )*(?:good|strong|reliable|solid|excellent|great|weak|weaker|patchy|poor|thin|thinner)\b/i;
+
 async function freeSlug(db: Database, wanted: string): Promise<string> {
   const base = (isValidSlug(wanted) ? wanted : "travel-esim-guide").slice(0, 90).replace(/-+$/, "");
   for (let n = 1; ; n += 1) {
@@ -111,6 +116,36 @@ export interface SavedDraft {
   title: string;
   /** Things to look at before publishing. */
   notes: string[];
+}
+
+/** Draws the pictures and puts them into the text. A picture that fails is left out; the article is never lost for it. */
+async function addPictures(html: string, pictures: AgentPicture[], rtl: boolean, notes: string[]): Promise<string> {
+  let body = html;
+  let added = 0;
+  let left = 0;
+  for (const item of pictures.slice(0, MAX_PICTURES)) {
+    const picture = readPicture(item);
+    const alt = picture ? pictureAlt(picture) : "";
+    // Words in a picture cannot be corrected in the editor, so doubtful ones are not drawn.
+    if (!picture || PRICE_PATTERN.test(alt) || SIGNAL_CLAIM.test(alt)) {
+      left += 1;
+      continue;
+    }
+    try {
+      const { svg, width, height } = drawPicture(picture, rtl);
+      const src = await saveBlogImage(new TextEncoder().encode(svg), "svg");
+      // Without these signs the text stays the same however often the editor saves it.
+      const altText = alt.replace(/[&"<>]/g, " ").replace(/\s+/g, " ");
+      body = placeFigure(body, picture.afterHeading, `<figure class="blog-diagram"><img src="${src}" alt="${altText}" width="${width}" height="${height}" loading="lazy"></figure>`);
+      added += 1;
+    } catch (error) {
+      console.error("AI agent picture could not be saved", error instanceof Error ? error.name : "unknown error");
+      left += 1;
+    }
+  }
+  if (added) notes.push(`Added ${added} drawn picture(s). Read the words in them too: to remove one, delete it in the editor.`);
+  if (left) notes.push(`${left} picture(s) were left out because they could not be drawn well or had a doubtful claim.`);
+  return body;
 }
 
 const clean = (value: string, max: number) => htmlToText(value).slice(0, max).trim();
@@ -147,9 +182,13 @@ export async function saveAgentDraft(
   if (PRICE_PATTERN.test([title, article.excerpt, article.metaDescription, bodyText, ...faq.flatMap((f) => [f.question, f.answer])].join(" "))) {
     notes.push("The text mentions a price. Check it or remove it: prices change.");
   }
+  const signal = SIGNAL_CLAIM.exec(bodyText)?.[0];
+  if (signal) notes.push(`The text rates the signal ("${signal}"). The shop has no signal data: check it or remove it.`);
   if (words < 600) notes.push(`The article is short (${words} words).`);
   if (!country) notes.push("No country page is chosen. Pick one in the editor if the article is about a country.");
   notes.push("Read the facts before you publish: the agent can make mistakes.");
+
+  bodyHtml = await addPictures(bodyHtml, article.pictures ?? [], source?.lang === "ar", notes);
 
   const authorId = await authorFor(db, options.actorId);
   const slug = await freeSlug(db, source ? `${source.slug.slice(0, 80)}-improved` : normalizeSlug(article.slug || title));

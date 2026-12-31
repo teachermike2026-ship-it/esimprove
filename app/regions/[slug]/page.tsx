@@ -9,6 +9,10 @@ import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
 import { editorialForRegion } from "@/lib/editorial";
 import { getI18n } from "@/lib/i18n/server";
 import { localizedMetadata } from "@/lib/i18n/metadata";
+import { absoluteLocalizedUrl, localizedCountryName } from "@/lib/i18n/config";
+import { siteUrl } from "@/lib/config";
+import { collectionSchema } from "@/lib/page-schema";
+import { JsonLd } from "@/components/json-ld";
 import { PlayCount, PlayListSwitch } from "@/components/app-play-list";
 import { androidPurchaseMode } from "@/lib/android-app";
 import type { PlanSummary } from "@/lib/catalog";
@@ -65,6 +69,18 @@ export default async function RegionPage({ params }: { params: Promise<{ slug: s
 
   return (
     <>
+      <JsonLd
+        data={collectionSchema({
+          title: t("regions.metaRegionTitle", { region: regionName }),
+          description: t("regions.searchRegionDescription", { region: regionName }),
+          url: absoluteLocalizedUrl(`/regions/${region.slug}`, locale, siteUrl),
+          locale,
+          items: destinations.map((destination) => ({
+            name: localizedCountryName(destination.countryCode, locale, destination.name),
+            url: absoluteLocalizedUrl(`/destinations/${destination.slug}`, locale, siteUrl),
+          })),
+        })}
+      />
       <nav aria-label="Breadcrumb">
         <ol className="breadcrumbs">
           <li>

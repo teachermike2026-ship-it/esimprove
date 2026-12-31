@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth/guards";
 import { recordAudit } from "@/lib/audit";
 import { getDb } from "@/lib/db/client";
 import { dispatchAgentJob } from "@/lib/ai-agent/dispatch";
-import { AI_JOB_TYPES, MAX_MONTHLY_LIMIT_USD, updateSettings, type AiJobInput, type AiJobType } from "@/lib/ai-agent/jobs";
+import { AI_JOB_TYPES, getAgentOverview, MAX_MONTHLY_LIMIT_USD, updateSettings, type AiJobInput, type AiJobType } from "@/lib/ai-agent/jobs";
 import { startAgentJob } from "@/lib/ai-agent/run";
 import { getDestinationBySlug } from "@/lib/catalog";
 
@@ -15,7 +15,10 @@ const STARTED: Record<AiJobType, string> = {
   write: "Started. The draft appears below in a few minutes.",
   improve: "Started. The new version appears below as a draft in a few minutes.",
   check: "Check finished. See the result below.",
+  site: "Started. The result appears below in a few minutes.",
+  mistakes: "Started. The mistakes appear below in a few minutes.",
   keywords: "Started. The ideas appear below in a few minutes.",
+  promote: "Started. The texts appear below in a few minutes.",
 };
 
 function text(formData: FormData, key: string, max: number): string {
@@ -29,7 +32,7 @@ export async function startJobAction(_prev: AgentActionState, formData: FormData
   const db = await getDb();
 
   const input: AiJobInput = {};
-  if (type === "write" || type === "keywords") {
+  if (type === "write" || type === "keywords" || type === "promote") {
     const topic = text(formData, "topic", 300);
     if (topic) input.topic = topic;
   }
@@ -43,6 +46,10 @@ export async function startJobAction(_prev: AgentActionState, formData: FormData
   if (type === "improve") {
     input.source = text(formData, "source", 200);
     if (!input.source) return { error: "Choose the article to improve." };
+    // The newest search for mistakes tells the agent what to fix in this article.
+    const last = (await getAgentOverview(db)).jobs.find((job) => job.type === "mistakes" && job.status === "done");
+    const fixes = (last?.result?.findings ?? []).filter((item) => item.source === input.source).map((item) => `- "${item.quote}": ${item.problem} Fix: ${item.fix}`);
+    if (fixes.length) input.fixes = fixes.join("\n").slice(0, 6_000);
   }
 
   const result = await startAgentJob(db, { type, actorId: admin.id, input }, dispatchAgentJob);

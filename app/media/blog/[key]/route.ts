@@ -12,6 +12,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ key
       // Each upload gets a new random name, so the file never changes.
       "cache-control": "public, max-age=31536000, immutable",
       "x-content-type-options": "nosniff",
+      // A drawn picture opened on its own can never run anything.
+      ...(key.endsWith(".svg") ? { "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox" } : {}),
     },
   });
 }

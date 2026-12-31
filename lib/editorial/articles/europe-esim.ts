@@ -13,7 +13,7 @@ export const europeEsim: EditorialArticle = {
   secondaryKeywords: ["Europe eSIM", "eSIM for Europe", "Europe travel eSIM", "multi-country eSIM Europe", "EU eSIM data plan"],
   intent: "commercial investigation",
   publishedAt: "2026-11-26",
-  updatedAt: "2026-11-26",
+  updatedAt: "2026-12-30",
   art: { theme: "europe", alt: "Illustration of a ring of stars around connected route lines, representing one data plan across European countries" },
   quickAnswer:
     "A Europe eSIM is a regional data plan that works in a list of European countries with a single installation. It suits trips that cross borders, because the same plan keeps working when you move from one country to the next. Before buying, check the exact country list on the plan page (the UK, Switzerland, Turkey and Balkan countries are not always included) and compare it with a single-country plan if you will spend most of your time in one place.",
@@ -36,7 +36,7 @@ export const europeEsim: EditorialArticle = {
       "**Switzerland**, which is not an EU member state.",
       "**Turkey**, which is partly in Europe but often sold separately. See our [Turkey eSIM guide](/blog/turkey-esim-data-plans).",
       "**Western Balkan countries** such as Albania, Serbia, Montenegro, North Macedonia and Bosnia and Herzegovina.",
-      "**Microstates** and territories such as Monaco, Andorra, Gibraltar and the Faroe Islands.",
+      "**Microstates** and territories such as [Monaco](/destinations/monaco), Andorra, Gibraltar and the Faroe Islands.",
     ] },
     "Every regional plan page on ESIMPROVE lists the countries it covers. Our current Europe regional plans, generated live from the catalog, are below:",
     { catalogGroup: { title: "Europe regional eSIM plans", match: "^europe" } },

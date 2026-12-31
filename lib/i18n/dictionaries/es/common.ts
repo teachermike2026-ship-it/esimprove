@@ -117,6 +117,7 @@ export const common = {
   "footer.countries": "Países",
   "footer.regionalPlans": "Planes regionales",
   "footer.allPlans": "Todos los planes",
+  "footer.dataCalculator": "Calculadora de datos",
   "footer.compatibility": "Compatibilidad",
   "footer.helpCentre": "Centro de ayuda",
   "footer.installationGuide": "Guía de instalación",
