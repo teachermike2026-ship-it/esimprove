@@ -20,6 +20,10 @@ export interface AppShopPlan {
   days: number;
   start: AppShopStart;
   popular: boolean;
+  /** Why it is suggested ("Short trip"), in the visitor's language. */
+  label?: string;
+  /** What makes it different from a plan with the same data and days ("Premium"). */
+  tags?: string[];
   /** Google Play product, in play_billing mode only. */
   productId?: string;
   /** Its Google Play price in US cents (lib/play-billing/usd-prices.ts). */

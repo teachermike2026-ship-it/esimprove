@@ -93,9 +93,12 @@ export function parsePlanSort(value: string | undefined): PlanSort {
 export interface PlanFilters {
   q?: string;
   destination?: string;
+  /** Plans of any of these destinations (what a search text resolved to). */
+  destinationIds?: string[];
   region?: string;
   maxPrice?: number;
   minDataMb?: number;
+  maxDataMb?: number;
   minValidityDays?: number;
   sort?: PlanSort;
   limit?: number;
@@ -508,11 +511,13 @@ async function readPlans(db: Database, filters: PlanFilters = {}): Promise<PlanS
     );
   }
   if (filters.destination) conditions.push(eq(destinations.slug, filters.destination));
+  if (filters.destinationIds) conditions.push(inArray(plans.destinationId, filters.destinationIds));
   if (filters.region) conditions.push(eq(regions.slug, filters.region));
   if (filters.maxPrice && Number.isFinite(filters.maxPrice)) {
     conditions.push(lte(plans.priceMinor, Math.round(filters.maxPrice * 100)));
   }
   if (filters.minDataMb) conditions.push(gte(plans.dataMb, filters.minDataMb));
+  if (filters.maxDataMb) conditions.push(lte(plans.dataMb, filters.maxDataMb));
   if (filters.minValidityDays) conditions.push(gte(plans.validityDays, filters.minValidityDays));
   if (filters.appOnly) conditions.push(inArray(plans.slug, [...appPlanSlugs()]));
   return planRows(db, conditions, filters);
@@ -541,7 +546,8 @@ function cacheablePlanFilters(filters: PlanFilters): PlanFilters | null {
   if (filters.maxPrice !== undefined) return null;
   if (filters.minDataMb !== undefined) return null;
   if (filters.minValidityDays !== undefined) return null;
-  if (filters.destination || filters.region) return null;
+  if (filters.maxDataMb !== undefined) return null;
+  if (filters.destination || filters.destinationIds || filters.region) return null;
   if (!CACHEABLE_SORTS.has(filters.sort)) return null;
   const limit = filters.limit ?? 60;
   if (!CACHEABLE_PLAN_LIMITS.has(limit)) return null;
@@ -621,6 +627,7 @@ export const getPlansForDestination = requestCache(
 export interface AppShopPlanRow {
   id: string;
   slug: string;
+  name?: string;
   destinationId: string;
   dataMb: number;
   validityDays: number;
@@ -636,6 +643,7 @@ async function readAppShopPlans(db: Database, appOnly: boolean): Promise<AppShop
     .select({
       id: plans.id,
       slug: plans.slug,
+      name: plans.name,
       destinationId: plans.destinationId,
       dataMb: plans.dataMb,
       validityDays: plans.validityDays,
@@ -655,7 +663,7 @@ async function readAppShopPlans(db: Database, appOnly: boolean): Promise<AppShop
 }
 
 /** Plans for the Android app's Shop screen; `appOnly` keeps only the Google Play list. */
-export const getAppShopPlans = cachedCatalogRead("app-shop-plans", readAppShopPlans);
+export const getAppShopPlans = cachedCatalogRead("app-shop-plans-v2", readAppShopPlans);
 
 async function readPlanPriceRange(db: Database): Promise<{ min: number; max: number }> {
   const rows = await db

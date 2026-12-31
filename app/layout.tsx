@@ -10,6 +10,7 @@ import "./android-app-legal.css";
 import "./android-app-simple.css";
 import "./android-app-play-list.css";
 import "./destination-search.css";
+import "./plan-choices.css";
 import "./trustpilot.css";
 import "./travel-guides.css";
 import "./header-controls.css";

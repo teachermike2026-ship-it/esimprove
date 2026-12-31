@@ -1095,6 +1095,17 @@ html[data-android-app="1"] .es-home {
   font-size: 18px;
 }
 
+/* "Short trip", "Longer trip", "Lots of data". */
+.es-shop-pp .es-shop-pp-plan em {
+  display: block;
+  margin-bottom: 4px;
+  padding-inline-end: 24px;
+  color: var(--app-gd);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+
 .es-shop-pp .es-shop-pp-plan small {
   color: var(--app-mut);
   font-size: 12.5px;

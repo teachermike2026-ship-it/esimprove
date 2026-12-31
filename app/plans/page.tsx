@@ -13,6 +13,7 @@ import { absoluteLocalizedUrl } from "@/lib/i18n/config";
 import { siteUrl } from "@/lib/config";
 import { collectionSchema } from "@/lib/page-schema";
 import { JsonLd } from "@/components/json-ld";
+import { resolvePlanSearch } from "@/lib/plan-search";
 import {
   demoPlan,
   demoPlanMatchesFilters,
@@ -56,12 +57,21 @@ export default async function PlansPage({
   const maxPrice = numeric(params.maxPrice);
   const minDataMb = numeric(params.minDataMb);
   const minValidityDays = numeric(params.minValidityDays);
+  // "uk", "dubai" or "turky" mean a country: list its plans instead of matching the letters.
+  const search = resolvePlanSearch(
+    params.q ?? "",
+    destinations,
+    new Map(regions.map((region) => [region.slug, t(`region.${region.slug}`)])),
+  );
+  const found = search.best ? [search.best] : search.destinations;
   const filters = {
-    q: params.q,
+    ...(found.length
+      ? { destinationIds: found.map((destination) => destination.id), maxDataMb: search.dataMb?.max }
+      : { q: params.q }),
     destination: params.destination,
     region: params.region,
     maxPrice,
-    minDataMb,
+    minDataMb: Math.max(minDataMb ?? 0, found.length ? (search.dataMb?.min ?? 0) : 0) || undefined,
     minValidityDays,
     sort: parsePlanSort(params.sort),
     limit: 60,

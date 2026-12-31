@@ -4,7 +4,7 @@
  */
 import type { AppPlanTranslate } from "@/lib/app-plan-line";
 import type { AppShopDestination, AppShopPlan } from "@/lib/app-shop-types";
-import { matchScore, normalizeSearchText } from "@/lib/destination-search";
+import { destinationPlaces, nameOrPlaceScore, normalizeSearchText, typoDistance } from "@/lib/destination-search";
 import { localeIntl, type Locale } from "@/lib/i18n/config";
 import { formatMoney } from "@/lib/money";
 import { cheapestPlayPrice, formatPlayPrice, type PlayPrice } from "@/lib/play-billing/client-prices";
@@ -53,15 +53,24 @@ export function fromPriceText(destination: AppShopDestination, prices: PlayPrice
   );
 }
 
-/** Matches for the search box among countries, regions and global plans, best match first. */
+/**
+ * Matches for the search box among countries, regions and global plans, best
+ * match first. Also finds a country by its cities ("bali") and, when nothing
+ * else matches, by a small spelling mistake ("turky"), like the website.
+ */
 export function searchShop(destinations: readonly AppShopDestination[], typed: string): AppShopDestination[] {
   const query = normalizeSearchText(typed);
   if (!query) return [];
-  return destinations
-    .flatMap((destination, index) => {
-      const score = matchScore(destination.names, query);
-      return score === null ? [] : [{ destination, index, score }];
-    })
+  const places = (destination: AppShopDestination) =>
+    destination.scope === "countries" ? destinationPlaces(destination.flags[0] ?? "") : [];
+  const scoreAll = (score: (destination: AppShopDestination) => number | null) =>
+    destinations.flatMap((destination, index) => {
+      const value = score(destination);
+      return value === null ? [] : [{ destination, index, score: value }];
+    });
+  let scored = scoreAll((destination) => nameOrPlaceScore(destination.names, places(destination), query));
+  if (!scored.length) scored = scoreAll((destination) => typoDistance([...destination.names, ...places(destination)], query));
+  return scored
     .sort((a, b) => a.score - b.score || a.index - b.index)
     .map((entry) => entry.destination);
 }

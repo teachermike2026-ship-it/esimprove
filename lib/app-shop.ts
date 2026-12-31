@@ -14,6 +14,10 @@ import { APP_SHOP_SCOPES, type AppShopDestination, type AppShopScope, type AppSh
 import { destinationSearchNames, normalizeSearchText } from "@/lib/destination-search";
 import { isCountryCode, isGlobalCode } from "@/lib/flags";
 import { localeIntl, localizedCountryName, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { createTranslator } from "@/lib/i18n/translate";
+import { PICK_LABELS, pickPlans } from "@/lib/plan-picks";
+import { planTags } from "@/lib/plan-traits";
 import { isPlanSoldInApp } from "@/lib/play-billing/app-listing";
 import { touristRank } from "@/lib/play-billing/app-destinations";
 import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
@@ -21,6 +25,8 @@ import { playProductIdForSlug } from "@/lib/play-billing/products";
 
 /** Most plans a card lists; the country page has them all. */
 export const APP_SHOP_MAX_PLANS = 6;
+/** From this many listed plans, up to three carry a "Short trip" style label. */
+const LABEL_MIN_PLANS = 3;
 
 export function shopScope(countryCode: string): AppShopScope {
   if (isCountryCode(countryCode)) return "countries";
@@ -74,7 +80,7 @@ export function popularPlanSlug(plans: readonly { slug: string; dataMb: number; 
 }
 
 /** The plans a card lists: the app's own selection first, always with the cheapest, at most APP_SHOP_MAX_PLANS. */
-function pickPlans(rows: readonly AppShopPlanRow[]): AppShopPlanRow[] {
+function listedPlans(rows: readonly AppShopPlanRow[]): AppShopPlanRow[] {
   if (rows.length <= APP_SHOP_MAX_PLANS) return [...rows];
   const byPrice = [...rows].sort((a, b) => a.priceMinor - b.priceMinor);
   const ordered = [byPrice[0]!, ...byPrice.slice(1).filter((row) => isPlanSoldInApp(row.slug)), ...byPrice.slice(1)];
@@ -89,6 +95,7 @@ export function buildAppShop(
 ): AppShopDestination[] {
   const play = mode === "play_billing";
   const websitePrices = mode === "in_app" || mode === "whop_only";
+  const t = createTranslator(getDictionary(locale) as Record<string, string>);
   const byDestination = new Map<string, AppShopPlanRow[]>();
   for (const row of rows) {
     if (play && !isPlanSoldInApp(row.slug)) continue;
@@ -104,10 +111,11 @@ export function buildAppShop(
     const scope = shopScope(destination.countryCode);
     const code = destination.countryCode.trim().toUpperCase();
     const name = localizedCountryName(destination.countryCode, locale, destination.name);
-    const picked = pickPlans(all).sort((a, b) => a.dataMb - b.dataMb || a.validityDays - b.validityDays);
+    const picked = listedPlans(all).sort((a, b) => a.dataMb - b.dataMb || a.validityDays - b.validityDays);
     const popular = popularPlanSlug(
       picked.map((row) => ({ slug: row.slug, dataMb: row.dataMb, days: row.validityDays, kind: row.kind })),
     );
+    const labels = new Map(pickPlans(picked, LABEL_MIN_PLANS).map((pick) => [pick.plan.id, t(PICK_LABELS[pick.kind])]));
     const networks = shopNetworks(all.map((row) => row.networkSummary));
     result.push({
       slug: destination.slug,
@@ -130,6 +138,8 @@ export function buildAppShop(
       hotspot: all.every((row) => row.features.some((feature) => /^(?:hotspot|tethering)\b.*\b(?:allowed|supported|included)\b/i.test(feature))),
       plans: picked.map((row) => {
         const productId = play ? playProductIdForSlug(row.slug) : null;
+        const label = labels.get(row.id);
+        const tags = planTags(t, { name: row.name ?? "", destinationName: destination.name, features: row.features });
         return {
           id: row.id,
           slug: row.slug,
@@ -138,6 +148,8 @@ export function buildAppShop(
           days: row.validityDays,
           start: shopStart(row.features),
           popular: row.slug === popular,
+          ...(label ? { label } : {}),
+          ...(tags.length > 0 ? { tags } : {}),
           ...(productId && isInPlayCatalogue(productId) ? { productId } : {}),
           ...(websitePrices ? { priceMinor: row.priceMinor, currency: row.currency } : {}),
         };

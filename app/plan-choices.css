@@ -1,0 +1,87 @@
+/* Plan labels, the "short trip / longer trip / lots of data" picks and the full list button. */
+.plan-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-card-tags li {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--es-hero-blue, #eef5ff);
+  color: var(--ink, #11182c);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.plan-card-label {
+  margin: 0 0 0.5rem;
+}
+
+.plan-reveal-action {
+  margin: 1.25rem 0;
+  text-align: center;
+}
+
+html:not([data-android-app="1"]) .plan-reveal:not([data-open]) > .plan-reveal-list {
+  display: none;
+}
+
+/* Without JavaScript the button cannot work: show every plan. */
+@media (scripting: none) {
+  html:not([data-android-app="1"]) .plan-reveal:not([data-open]) > .plan-reveal-list {
+    display: block;
+  }
+
+  .plan-reveal-action {
+    display: none;
+  }
+}
+
+.search-destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.search-destinations a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line, #e6e8e5);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  color: var(--ink, #11182c);
+  font-weight: 600;
+}
+
+/* The home page search suggestions must not be cut off at the end of the hero. */
+.es-hero:has(.es-search-suggestions:not([hidden])) {
+  z-index: 5;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+/* Phones: the plans, not the flag, belong near the top of a country page. */
+@media (max-width: 760px) {
+  .destination-hero {
+    gap: 0.9rem;
+  }
+
+  .destination-hero-art {
+    min-height: 5.5rem;
+  }
+
+  .destination-hero-art .es-flagset-lg .es-flag img {
+    max-height: 3.4rem;
+    width: auto;
+  }
+}

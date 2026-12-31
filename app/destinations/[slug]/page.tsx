@@ -11,7 +11,7 @@ import {
   getPlansForDestination,
 } from "@/lib/catalog";
 import { destinationFacts, type PlanPick } from "@/lib/destination-facts";
-import { PlanCard } from "@/components/plan-card";
+import { PlanChoices } from "@/components/plan-choices";
 import { DestinationCard } from "@/components/destination-card";
 import { DestinationFlag } from "@/components/country-flag";
 import { EditorialGuideCard } from "@/components/blog/editorial-guide-card";
@@ -374,14 +374,6 @@ export default async function DestinationPage({
               </span>
             ) : null}
           </div>
-          {guide ? (
-            <EditorialGuideCard
-              article={guide}
-              href={href}
-              eyebrow={t("blog.guideEyebrow")}
-              linkLabel={t("blog.readGuide")}
-            />
-          ) : null}
         </div>
       </section>
 
@@ -389,7 +381,7 @@ export default async function DestinationPage({
         <div className="section-heading">
           <div>
             <h2 id="destination-plans">
-              {t("catalog.plansFor", { country: row.destination.name })}
+              {t("catalog.plansFor", { country })}
             </h2>
           </div>
           <Link
@@ -399,15 +391,19 @@ export default async function DestinationPage({
             {t("catalog.filterAllPlans")}
           </Link>
         </div>
-        <div className="grid grid-3">
-          {plans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} />
-          ))}
-        </div>
+        <PlanChoices plans={plans} />
         {/* Explanations stay below the plans, so the plans are seen first. */}
         <div className="dest-plans-note">
           <p className="lead" data-app-trim="">{destinationDescription}</p>
           <p className="muted" data-app-trim="">{t("catalog.compareBody")}</p>
+          {guide ? (
+            <EditorialGuideCard
+              article={guide}
+              href={href}
+              eyebrow={t("blog.guideEyebrow")}
+              linkLabel={t("blog.readGuide")}
+            />
+          ) : null}
         </div>
       </section>
 

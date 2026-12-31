@@ -47,6 +47,7 @@ const SERVER_ONLY_GROUPS: ReadonlySet<string> = new Set([
 const KEPT: ReadonlySet<string> = new Set([
   "appText.compatibility.verifyTitle",
   "appText.consent.necessaryBody",
+  "catalog.seeAllPlans",
   "contact.emailNote",
   "contact.emailReply",
   "contact.honeypot",

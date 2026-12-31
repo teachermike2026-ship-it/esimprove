@@ -41,6 +41,7 @@ import { PlanBuyLabel } from "@/components/plan-buy-label";
 import { androidPurchaseMode } from "@/lib/android-app";
 import { isInPlayCatalogue } from "@/lib/play-billing/play-catalogue";
 import { playProductIdForSlug } from "@/lib/play-billing/products";
+import { isDailyPlan, planDataLabel } from "@/lib/plan-traits";
 
 export async function generateMetadata({
   params,
@@ -98,7 +99,8 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
   const plan = demo ? demoPlan : await getPlanBySlug(await getDb(), slug);
   if (!plan || plan.status !== "published") notFound();
   const countryName = localizedCountryName(plan.countryCode, locale, plan.destinationName);
-  const dataLabel = isUnlimitedData(plan.dataMb) ? t("common.unlimited") : formatData(plan.dataMb);
+  const dataLabel = planDataLabel(t, plan, isUnlimitedData(plan.dataMb) ? t("common.unlimited") : formatData(plan.dataMb));
+  const daysLabel = plan.validityDays === 1 ? t("dest.oneDay") : `${plan.validityDays} ${t("common.days")}`;
   // Android app only: the plan in plain words, e.g. "1000 MB of internet in Morocco for 7 days".
   const appPlanSentence = appPlanLine(t, {
     data: appDataLabel(plan.dataMb),
@@ -185,7 +187,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
     // Validity FAQ
     const activationStartFeature = plan.features.find((f) => f.startsWith("Validity starts"));
     const activationWindowFeature = plan.features.find((f) => f.startsWith("Activate within"));
-    let validityAnswer = `This plan is valid for ${plan.validityDays} days`;
+    let validityAnswer = `This plan is valid for ${plan.validityDays} ${plan.validityDays === 1 ? "day" : "days"}`;
     if (activationStartFeature) validityAnswer += `. ${activationStartFeature}.`;
     else validityAnswer += ".";
     const validityBase = validityAnswer;
@@ -334,7 +336,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             </Link>
           </li>
           <li aria-current="page">
-            {demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}
+            {demo ? plan.name : `\u2068${dataLabel}\u2069 · ${daysLabel}`}
           </li>
         </ol>
       </nav>
@@ -356,7 +358,7 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
           <div className="plan-detail-head">
             <div>
               <h1>
-                <span data-web-only="">{demo ? plan.name : `${dataLabel} · ${plan.validityDays} ${t("common.days")}`}</span>
+                <span data-web-only="">{demo ? plan.name : `\u2068${dataLabel}\u2069 · ${daysLabel}`}</span>
                 <span data-app-only="inline" hidden>
                   {appPlanSentence}
                 </span>
@@ -369,13 +371,11 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
           {/* Hidden in the Android app: the plain sentence above already says data, country and days. */}
           <div className="plan-detail-stats" data-web-only="">
             <div>
-              <strong dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</strong>
+              <strong dir={isDailyPlan(plan) ? undefined : "ltr"}>{dataLabel}</strong>
               <span>{t("catalog.data")}</span>
             </div>
             <div>
-              <strong dir="ltr">
-                {plan.validityDays} {t("common.days")}
-              </strong>
+              <strong>{daysLabel}</strong>
               <span>{t("catalog.validity")}</span>
             </div>
             <div>
@@ -412,13 +412,11 @@ export default async function PlanPage({ params }: { params: Promise<{ slug: str
             </div>
             <div className="summary-row">
               <span>{t("catalog.data")}</span>
-              <span dir="ltr">{formatData(plan.dataMb, t("common.unlimited"))}</span>
+              <span dir={isDailyPlan(plan) ? undefined : "ltr"}>{dataLabel}</span>
             </div>
             <div className="summary-row">
               <span>{t("catalog.validity")}</span>
-              <span dir="ltr">
-                {plan.validityDays} {t("common.days")}
-              </span>
+              <span>{daysLabel}</span>
             </div>
             <div className="summary-row">
               <span>{t("catalog.activation")}</span>

@@ -349,13 +349,22 @@ export function AppPlanPage({
                 <i aria-hidden="true">
                   <Icon d={CHECK} width={3} />
                 </i>
+                {option.label ? <em>{option.label}</em> : null}
                 <b>{planDataText(t, option)}</b>
                 <small>{appDaysPhrase(t, option.days)}</small>
+                {option.tags?.length ? <small>{option.tags.join(" · ")}</small> : null}
                 {optionPrice ? <span dir="ltr">{optionPrice.format(optionPrice.value)}</span> : null}
               </button>
             );
           })}
         </div>
+        {destination.planCount > destination.plans.length ? (
+          <p className="es-shop-pp-compat es-shop-pp-in">
+            <Link href={href(`/destinations/${destination.slug}`)} prefetch={false}>
+              {t("catalog.seeAllPlans", { count: destination.planCount })}
+            </Link>
+          </p>
+        ) : null}
         <h2 className="es-shop-pp-in">{t("appStore.goodToKnow")}</h2>
         <div className="es-shop-pp-feats es-shop-pp-in">
           {goodToKnow.map((item) => (

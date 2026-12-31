@@ -9,13 +9,25 @@ import { isLocalDemoPlan } from "@/lib/demo-plan";
 import { DestinationFlag } from "@/components/country-flag";
 import { PlanBuyLabel } from "@/components/plan-buy-label";
 import { isPlanSoldInApp } from "@/lib/play-billing/app-listing";
+import { isDailyPlan, planDataLabel, planTags } from "@/lib/plan-traits";
 
-export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; compact?: boolean }) {
+export async function PlanCard({
+  plan,
+  compact = false,
+  label,
+}: {
+  plan: PlanSummary;
+  compact?: boolean;
+  /** Why this plan is suggested ("Short trip"). */
+  label?: string;
+}) {
   const { t, href, locale } = await getI18n();
   const countryName = localizedCountryName(plan.countryCode, locale, plan.destinationName);
   const regionName = t(`region.${plan.regionSlug}`);
   const demo = isLocalDemoPlan(plan);
-  const dataLabel = isUnlimitedData(plan.dataMb) ? t("common.unlimited") : formatData(plan.dataMb);
+  // "1 GB per day" and "1 GB" are different plans: the card says which one it is.
+  const dataLabel = planDataLabel(t, plan, isUnlimitedData(plan.dataMb) ? t("common.unlimited") : formatData(plan.dataMb));
+  const tags = demo ? [] : planTags(t, plan);
   const perGb = pricePerGbMinor(plan.priceMinor, plan.dataMb);
   return (
     <article
@@ -30,6 +42,11 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
               <span className="badge badge-demo">{t("demo.badge")}</span>
             </p>
           ) : null}
+          {label ? (
+            <p className="plan-card-label">
+              <span className="badge badge-neutral">{label}</span>
+            </p>
+          ) : null}
           <p className="eyebrow plan-card-place">
             <DestinationFlag countryCode={plan.countryCode} name={countryName} coverage={plan.coverage} size="sm" />
             <span>
@@ -38,14 +55,14 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
           </p>
           <h3>
             <Link href={href(`/plans/${plan.slug}`)}>
-              {demo ? plan.name : `${dataLabel} · ${plan.validityDays === 1 ? t("dest.oneDay") : `${plan.validityDays} ${t("common.days")}`}`}
+              {demo ? plan.name : `\u2068${dataLabel}\u2069 · ${plan.validityDays === 1 ? t("dest.oneDay") : `${plan.validityDays} ${t("common.days")}`}`}
             </Link>
           </h3>
         </div>
       </div>
       <div className="plan-card-meta">
         <span>
-          <strong dir="ltr">{dataLabel}</strong> {t("catalog.cardData")}
+          <strong dir={isDailyPlan(plan) ? undefined : "ltr"}>{dataLabel}</strong> {t("catalog.cardData")}
         </span>
         <span>
           <strong dir="ltr">{plan.validityDays}</strong> {plan.validityDays === 1 ? t("catalog.cardDay") : t("catalog.cardDays")}
@@ -54,6 +71,13 @@ export async function PlanCard({ plan, compact = false }: { plan: PlanSummary; c
           <QrIcon className="inline-icon" /> {t("catalog.cardQr")}
         </span>
       </div>
+      {tags.length ? (
+        <ul className="plan-card-tags">
+          {tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      ) : null}
       {!compact ? (
         <p className="plan-card-copy">
           {demo ? t("demo.shortDescription") : t("catalog.planDescription", { country: countryName })}
