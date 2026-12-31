@@ -33,7 +33,7 @@ describe("what a search means", () => {
   it.each([
     ["uk", "GB"], ["UK", "GB"], ["usa", "US"], ["dubai", "AE"], ["london", "GB"], ["bali", "ID"],
     ["turky", "TR"], ["japn", "JP"], ["تركيا", "TR"], ["فرنسا", "FR"], ["دبي", "AE"], ["korea", "KR"],
-    ["esim turkey", "TR"], ["Türkiye", "TR"], ["united kingdom", "GB"], ["paris", "FR"],
+    ["esim turkey", "TR"], ["Türkiye", "TR"], ["united kingdom", "GB"], ["paris", "FR"], ["estambul", "TR"], ["Tokio", "JP"], ["Séoul", "KR"],
   ])("%s", (typed, code) => {
     expect(search(typed).best?.id).toBe(code);
   });
