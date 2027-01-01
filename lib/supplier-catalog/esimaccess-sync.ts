@@ -6,7 +6,7 @@ import { newId } from "@/lib/ids";
 import { recordProviderSyncJob } from "@/lib/operations";
 import {
   effectiveMarkupBps,
-  pricingPolicy,
+  websitePricingPolicy,
   sellingPriceFromCost,
   type PricingPolicy,
 } from "@/lib/pricing-config";
@@ -348,7 +348,7 @@ export async function runEsimAccessCatalogSync(
   options: RunEsimAccessSyncOptions = {},
 ): Promise<EsimAccessSyncResult> {
   const now = options.now ?? new Date();
-  const pricing = options.pricing ?? pricingPolicy();
+  const pricing = options.pricing ?? websitePricingPolicy();
 
   let packages: EsimAccessPackage[];
   try {

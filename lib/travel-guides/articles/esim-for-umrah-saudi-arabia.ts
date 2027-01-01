@@ -4,7 +4,7 @@ export const esimForUmrahSaudiArabia: TravelGuide = {
   "slug": "esim-for-umrah-saudi-arabia",
   "title": "eSIM for Umrah and Hajj: How to Stay Connected in Makkah and Madinah (2026)",
   "seoTitle": "eSIM for Umrah 2026: Data in Makkah and Madinah | Esimprove",
-  "description": "eSIM for Umrah and Hajj: how to stay online with a Saudi Arabia eSIM, how much data you need, STC coverage, Nusuk app tips and plans from $1.53.",
+  "description": "eSIM for Umrah and Hajj: how to stay online with a Saudi Arabia eSIM, how much data you need, STC coverage, Nusuk app tips and plans from $2.97.",
   "excerpt": "How to stay online during Umrah or Hajj with a Saudi Arabia eSIM: how much data you need, STC coverage and Nusuk app tips.",
   "category": "destination-guides",
   "keywords": [
@@ -21,7 +21,7 @@ export const esimForUmrahSaudiArabia: TravelGuide = {
     "alt": "Illustration of minarets under a crescent moon with a mobile signal symbol"
   },
   "destination": "saudi-arabia",
-  "quickAnswer": "The easiest way to get mobile data for Umrah or Hajj is a Saudi Arabia travel eSIM that you install at home before you fly. Esimprove's Saudi plans run on the STC network, start from $1.53, and the validity only starts when the eSIM first connects to a Saudi network. For a typical 10 to 14 day Umrah trip, a 5 GB or 10 GB plan for 30 days is enough for most pilgrims.",
+  "quickAnswer": "The easiest way to get mobile data for Umrah or Hajj is a Saudi Arabia travel eSIM that you install at home before you fly. Esimprove's Saudi plans run on the STC network, start from $2.97, and the validity only starts when the eSIM first connects to a Saudi network. For a typical 10 to 14 day Umrah trip, a 5 GB or 10 GB plan for 30 days is enough for most pilgrims.",
   "cta": {
     "href": "/destinations/saudi-arabia",
     "label": "Buy the Saudi Arabia eSIM",
@@ -34,11 +34,11 @@ export const esimForUmrahSaudiArabia: TravelGuide = {
     ],
     [
       "Plans for Saudi Arabia",
-      "15 plans, from $1.53 to $89.95"
+      "15 plans, from $2.97 to $89.95"
     ],
     [
       "Popular Umrah choice",
-      "5 GB for 30 days: $10.30 · 10 GB for 30 days: $17.35"
+      "5 GB for 30 days: $10.77 · 10 GB for 30 days: $17.35"
     ],
     [
       "When validity starts",
@@ -69,7 +69,7 @@ export const esimForUmrahSaudiArabia: TravelGuide = {
       "id": "how-much-does-a-saudi-arabia-esim-cost"
     },
     {
-      "direct": "Esimprove has 15 Saudi Arabia plans from $1.53 to $89.95. Popular Umrah choices are 5 GB for 30 days at $10.30 and 10 GB for 30 days at $17.35. All plans use the STC network, and validity starts when the eSIM first connects to a Saudi network."
+      "direct": "Esimprove has 15 Saudi Arabia plans from $2.97 to $89.95. Popular Umrah choices are 5 GB for 30 days at $10.77 and 10 GB for 30 days at $17.35. All plans use the STC network, and validity starts when the eSIM first connects to a Saudi network."
     },
     "These are some of the Saudi Arabia plans on our [Saudi Arabia eSIM page](/destinations/saudi-arabia). All prices are in US dollars and the checkout total is what you pay.",
     {
@@ -84,19 +84,19 @@ export const esimForUmrahSaudiArabia: TravelGuide = {
           [
             "1 GB",
             "7 days",
-            "$2.53",
+            "$3.68",
             "A few days, messages and maps"
           ],
           [
             "3 GB",
             "30 days",
-            "$7.02",
+            "$8.45",
             "Light use on a 1 to 2 week trip"
           ],
           [
             "5 GB",
             "30 days",
-            "$10.30",
+            "$10.77",
             "Typical Umrah trip"
           ],
           [
@@ -229,5 +229,5 @@ export const esimForUmrahSaudiArabia: TravelGuide = {
     "use-esim-and-physical-sim-dual-sim",
     "esim-vs-roaming-vs-local-sim"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 1 January 2027 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };

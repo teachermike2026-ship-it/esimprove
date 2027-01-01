@@ -4,7 +4,7 @@ export const egyptEsimTravelGuide: TravelGuide = {
   "slug": "egypt-esim-travel-guide",
   "title": "Egypt eSIM: Mobile Data for Cairo, Luxor and the Red Sea (2026 Guide)",
   "seoTitle": "Egypt eSIM 2026: Data for Cairo and the Red Sea | Esimprove",
-  "description": "Egypt eSIM guide for tourists: Orange network, plans from $0.55, data tips for Cairo, Luxor, Hurghada and Sharm, and the 2026 phone rules for visitors.",
+  "description": "Egypt eSIM guide for tourists: Orange network, plans from $2.28, data tips for Cairo, Luxor, Hurghada and Sharm, and the 2026 phone rules for visitors.",
   "excerpt": "Egypt eSIM guide for tourists: Orange network, data tips for Cairo, Luxor, Hurghada and Sharm, and the 2026 phone rules for visitors.",
   "category": "destination-guides",
   "keywords": [
@@ -21,7 +21,7 @@ export const egyptEsimTravelGuide: TravelGuide = {
     "alt": "Illustration of the pyramids in the desert with a mobile signal symbol"
   },
   "destination": "egypt",
-  "quickAnswer": "An Egypt travel eSIM lets you use mobile data from the moment you land in Cairo, Hurghada or Sharm El Sheikh, without buying a local SIM card at the airport. Esimprove's Egypt plans use the Orange network and start from $0.55. For a one-week trip, 3 GB to 5 GB for 30 days is enough for most visitors. Egypt changed its rules for phones brought from abroad in January 2026, but tourists keep an exemption for 90 days.",
+  "quickAnswer": "An Egypt travel eSIM lets you use mobile data from the moment you land in Cairo, Hurghada or Sharm El Sheikh, without buying a local SIM card at the airport. Esimprove's Egypt plans use the Orange network and start from $2.28. For a one-week trip, 3 GB to 5 GB for 30 days is enough for most visitors. Egypt changed its rules for phones brought from abroad in January 2026, but tourists keep an exemption for 90 days.",
   "cta": {
     "href": "/destinations/egypt",
     "label": "Buy the Egypt eSIM",
@@ -34,11 +34,11 @@ export const egyptEsimTravelGuide: TravelGuide = {
     ],
     [
       "Plans for Egypt",
-      "17 plans, from $0.55 to $25.60"
+      "17 plans, from $2.28 to $25.60"
     ],
     [
       "Popular choice",
-      "3 GB for 30 days: $5.95 · 5 GB for 30 days: $8.35"
+      "3 GB for 30 days: $7.69 · 5 GB for 30 days: $9.39"
     ],
     [
       "Bigger plans",
@@ -68,7 +68,7 @@ export const egyptEsimTravelGuide: TravelGuide = {
       "id": "how-much-does-an-egypt-esim-cost"
     },
     {
-      "direct": "Esimprove has 17 Egypt plans from $0.55 to $25.60, all on the Orange network. 3 GB for 30 days costs $5.95 and 5 GB for 30 days costs $8.35. For longer trips, 10 GB for 30 days costs $14.95 and 20 GB for 30 days costs $25.60."
+      "direct": "Esimprove has 17 Egypt plans from $2.28 to $25.60, all on the Orange network. 3 GB for 30 days costs $7.69 and 5 GB for 30 days costs $9.39. For longer trips, 10 GB for 30 days costs $14.95 and 20 GB for 30 days costs $25.60."
     },
     "Some plans from our [Egypt eSIM page](/destinations/egypt), in US dollars:",
     {
@@ -83,25 +83,25 @@ export const egyptEsimTravelGuide: TravelGuide = {
           [
             "1 GB",
             "7 days",
-            "$2.05",
+            "$3.35",
             "Short visit"
           ],
           [
             "2 GB",
             "15 days",
-            "$4.00",
+            "$4.72",
             "Cairo city break"
           ],
           [
             "3 GB",
             "30 days",
-            "$5.95",
+            "$7.69",
             "One-week trip"
           ],
           [
             "5 GB",
             "30 days",
-            "$8.35",
+            "$9.39",
             "One week with lots of photos"
           ],
           [
@@ -217,7 +217,7 @@ export const egyptEsimTravelGuide: TravelGuide = {
     },
     {
       "q": "How much does an Egypt eSIM cost?",
-      "a": "Esimprove Egypt plans start from $0.55. 5 GB for 30 days costs $8.35 (price checked in December 2026)."
+      "a": "Esimprove Egypt plans start from $2.28. 5 GB for 30 days costs $9.39 (price checked in January 2027)."
     },
     {
       "q": "Do I get an Egyptian phone number?",
@@ -245,5 +245,5 @@ export const egyptEsimTravelGuide: TravelGuide = {
     "dubai-uae-esim-guide",
     "turkey-esim-istanbul-guide"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 1 January 2027 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };

@@ -4,7 +4,7 @@ export const usaEsimForTourists: TravelGuide = {
   "slug": "usa-esim-for-tourists",
   "title": "USA eSIM for Tourists: AT&T and Verizon Data Plans Explained (2026)",
   "seoTitle": "USA eSIM for Tourists 2026: AT&T and Verizon | Esimprove",
-  "description": "USA eSIM guide for visitors: AT&T and Verizon coverage, plans from $0.55, how much data you need for a US road trip or city break, and easy setup.",
+  "description": "USA eSIM guide for visitors: AT&T and Verizon coverage, plans from $2.28, how much data you need for a US road trip or city break, and easy setup.",
   "excerpt": "USA eSIM guide for visitors: AT&T and Verizon coverage, how much data you need for a US road trip or city break, and easy setup.",
   "category": "destination-guides",
   "keywords": [
@@ -21,7 +21,7 @@ export const usaEsimForTourists: TravelGuide = {
     "alt": "Illustration of a road leading to mountains under a starry sky"
   },
   "destination": "united-states",
-  "quickAnswer": "A USA travel eSIM is the simplest way for visitors to get mobile data in the United States without a US contract or a store visit. Esimprove's US plans run on AT&T and Verizon, the two biggest US networks, and start from $0.55. For a one-week city trip, 3 GB to 5 GB is usually enough. For a two-week road trip with maps all day, choose 10 GB or more.",
+  "quickAnswer": "A USA travel eSIM is the simplest way for visitors to get mobile data in the United States without a US contract or a store visit. Esimprove's US plans run on AT&T and Verizon, the two biggest US networks, and start from $2.28. For a one-week city trip, 3 GB to 5 GB is usually enough. For a two-week road trip with maps all day, choose 10 GB or more.",
   "cta": {
     "href": "/destinations/united-states",
     "label": "Buy the USA eSIM",
@@ -34,11 +34,11 @@ export const usaEsimForTourists: TravelGuide = {
     ],
     [
       "Plans for the United States",
-      "38 plans, from $0.55 to $104.95"
+      "38 plans, from $2.28 to $104.95"
     ],
     [
       "Popular choice",
-      "3 GB for 30 days: $3.37 · 10 GB for 30 days: $9.16"
+      "3 GB for 30 days: $4.28 · 10 GB for 30 days: $9.96"
     ],
     [
       "Long trips",
@@ -68,7 +68,7 @@ export const usaEsimForTourists: TravelGuide = {
       "id": "how-much-does-a-usa-esim-cost"
     },
     {
-      "direct": "Esimprove has 38 United States plans from $0.55 to $104.95, on AT&T and Verizon. 3 GB for 30 days costs $3.37 and 10 GB for 30 days costs $9.16. For long stays, 20 GB for 90 days costs $21.51 and 50 GB for 180 days costs $52.60."
+      "direct": "Esimprove has 38 United States plans from $2.28 to $104.95, on AT&T and Verizon. 3 GB for 30 days costs $4.28 and 10 GB for 30 days costs $9.96. For long stays, 20 GB for 90 days costs $21.51 and 50 GB for 180 days costs $52.60."
     },
     "Some plans from our [United States eSIM page](/destinations/united-states), in US dollars:",
     {
@@ -83,19 +83,19 @@ export const usaEsimForTourists: TravelGuide = {
           [
             "1 GB",
             "7 days",
-            "$1.26",
+            "$2.78",
             "Stopover or short visit"
           ],
           [
             "3 GB",
             "30 days",
-            "$3.37",
+            "$4.28",
             "City break"
           ],
           [
             "10 GB",
             "30 days",
-            "$9.16",
+            "$9.96",
             "Two-week road trip"
           ],
           [
@@ -209,7 +209,7 @@ export const usaEsimForTourists: TravelGuide = {
     },
     {
       "q": "How much does a USA eSIM cost?",
-      "a": "Esimprove US plans start from $0.55. 10 GB for 30 days costs $9.16 (price checked in December 2026)."
+      "a": "Esimprove US plans start from $2.28. 10 GB for 30 days costs $9.96 (price checked in January 2027)."
     },
     {
       "q": "Is there a long-term US eSIM plan?",
@@ -233,5 +233,5 @@ export const usaEsimForTourists: TravelGuide = {
     "esim-vs-roaming-vs-local-sim",
     "china-esim-google-whatsapp"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 1 January 2027 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };

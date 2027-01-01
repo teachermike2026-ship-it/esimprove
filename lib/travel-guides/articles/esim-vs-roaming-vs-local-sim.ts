@@ -25,7 +25,7 @@ export const esimVsRoamingVsLocalSim: TravelGuide = {
   "cta": {
     "href": "/destinations",
     "label": "Find your destination eSIM",
-    "closing": "Find a plan for your next trip from $0.55."
+    "closing": "Find a plan for your next trip from $2.28."
   },
   "keyFacts": [
     [
@@ -46,7 +46,7 @@ export const esimVsRoamingVsLocalSim: TravelGuide = {
     ],
     [
       "Esimprove plans",
-      "3,200+ plans for 220+ destinations, from $0.55"
+      "3,200+ plans for 220+ destinations, from $2.28"
     ],
     [
       "Surprise bills",
@@ -182,16 +182,16 @@ export const esimVsRoamingVsLocalSim: TravelGuide = {
       "id": "how-much-does-a-travel-esim-cost"
     },
     {
-      "direct": "On Esimprove in December 2026, 30-day plans include 10 GB for $4.48 in Türkiye, 10 GB for $9.10 in Japan, 10 GB for $9.16 in the United States, 3 GB for $2.80 in Indonesia, and 5 GB for $7.63 in Morocco. Compare these with your home operator's roaming prices."
+      "direct": "On Esimprove in January 2027, 30-day plans include 10 GB for $5.06 in Türkiye, 10 GB for $9.92 in Japan, 10 GB for $9.96 in the United States, 3 GB for $3.88 in Indonesia, and 5 GB for $8.88 in Morocco. Compare these with your home operator's roaming prices."
     },
     "To give you an idea of travel eSIM prices, here are some 30-day plans on our site:",
     {
       "ul": [
-        "[Türkiye](/destinations/turkey): 10 GB for $4.48",
-        "[Japan](/destinations/japan): 10 GB for $9.10",
-        "[United States](/destinations/united-states): 10 GB for $9.16",
-        "[Indonesia](/destinations/indonesia): 3 GB for $2.80",
-        "[Morocco](/destinations/morocco): 5 GB for $7.63"
+        "[Türkiye](/destinations/turkey): 10 GB for $5.06",
+        "[Japan](/destinations/japan): 10 GB for $9.92",
+        "[United States](/destinations/united-states): 10 GB for $9.96",
+        "[Indonesia](/destinations/indonesia): 3 GB for $3.88",
+        "[Morocco](/destinations/morocco): 5 GB for $8.88"
       ]
     },
     "Compare these with your home operator's roaming prices for the same country before you decide."
@@ -228,5 +228,5 @@ export const esimVsRoamingVsLocalSim: TravelGuide = {
     "usa-esim-for-tourists",
     "turkey-esim-istanbul-guide"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 1 January 2027 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };

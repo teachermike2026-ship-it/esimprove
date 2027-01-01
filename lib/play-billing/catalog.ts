@@ -1,3 +1,4 @@
+import { minimumProfitMinor, sellingPriceFromCost } from "@/lib/pricing-config";
 import { playProductIdForSlug } from "@/lib/play-billing/products";
 
 /**
@@ -51,6 +52,14 @@ export interface CostPricing {
   feeRate?: number;
   /** Minimum profit per sale after the fee, in minor units. Default 100 (US$1.00). */
   minNetMinor?: number;
+  /** Use the website's minimum profit instead ($1.50 under a $5 base price, $3.00 from $5 up). */
+  tieredNet?: boolean;
+}
+
+/** Profit wanted on one sale after Google's fee, in minor units. */
+export function playMinNetMinor(costMinor: number, pricing: CostPricing = {}): number {
+  if (pricing.tieredNet && costMinor > 0) return minimumProfitMinor(sellingPriceFromCost(costMinor));
+  return pricing.minNetMinor ?? DEFAULT_PLAY_MIN_NET_MINOR;
 }
 
 export const DEFAULT_PLAY_FEE_RATE = 0.15;
@@ -69,7 +78,7 @@ function feeRateOf(pricing: CostPricing): number {
  */
 export function costBasedPriceCents(costMinor: number, pricing: CostPricing = {}): number {
   if (!Number.isInteger(costMinor) || costMinor < 0) throw new Error(`Invalid supplier cost: ${costMinor}`);
-  const minNet = pricing.minNetMinor ?? DEFAULT_PLAY_MIN_NET_MINOR;
+  const minNet = playMinNetMinor(costMinor, pricing);
   const raw = (costMinor + minNet) / (1 - feeRateOf(pricing));
   const atLeast = Math.ceil(raw - 1e-9); // whole cents; the epsilon absorbs floating-point noise
   const dollars = Math.floor(atLeast / 100);

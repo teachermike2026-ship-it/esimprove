@@ -40,6 +40,8 @@
  *           --fee     Google's service fee, 0.15 (default; needs the reduced-fee
  *                     programme enrolment) or 0.30. "15" / "30" also work.
  *           --min-net minimum profit per sale after the fee, in USD (default 1.00).
+ *                     "--min-net tiers" uses the website's minimum profit: $1.50 when
+ *                     the base price is under $5, $3.00 from $5 up (the live rule).
  *           Taxes (VAT/GST) and withholding taxes are not included.
  * --fx      multiplier from the site currency (USD) to the Play default currency (default 1)
  *
@@ -105,7 +107,9 @@ async function main(): Promise<void> {
   const feeRate = feeArg > 1 ? feeArg / 100 : feeArg;
   const costPricing =
     pricing === "cost"
-      ? { feeRate, minNetMinor: Math.round(numberArg(args, "min-net", DEFAULT_PLAY_MIN_NET_MINOR / 100) * 100) }
+      ? args["min-net"] === "tiers"
+        ? { feeRate, tieredNet: true }
+        : { feeRate, minNetMinor: Math.round(numberArg(args, "min-net", DEFAULT_PLAY_MIN_NET_MINOR / 100) * 100) }
       : undefined;
   if (costPricing) costBasedPriceCents(0, costPricing); // validates the fee before anything runs
   const options = { markupPercent: numberArg(args, "markup", 0), exchangeRate: numberArg(args, "fx", 1), costPricing };
@@ -199,7 +203,7 @@ async function main(): Promise<void> {
             : {}),
           ...(costPricing
             ? {
-                pricing: `cost: (cost + ${(costPricing.minNetMinor / 100).toFixed(2)}) / (1 - ${costPricing.feeRate}), rounded up to .49/.99; taxes not included`,
+                pricing: `cost: (cost + ${costPricing.minNetMinor === undefined ? "1.50 or 3.00" : (costPricing.minNetMinor / 100).toFixed(2)}) / (1 - ${costPricing.feeRate}), rounded up to .49/.99; taxes not included`,
                 skippedNoCost: plan.missingCost?.length ?? 0,
               }
             : {}),

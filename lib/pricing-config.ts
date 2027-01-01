@@ -1,11 +1,13 @@
 /**
  * Central pricing for supplier-backed eSIM packages.
  *
- *   price = supplier cost + 50 % (half a cent rounds up) + $0.10
+ *   base price = supplier cost + 50 % (half a cent rounds up) + $0.10
  *
- * One stored price for every payment method. The card fee is NOT part of the
- * price; it is only used to report profit. At the default fee a card sale loses
- * money when the supplier cost is below about $0.47.
+ * Website price (websitePricingPolicy) = the base price, raised when needed so
+ * a card sale leaves a minimum profit after the card fee (owner's decision of
+ * 1 January 2027): $1.50 when the base price is under $5, $3.00 from $5 up.
+ *
+ * One stored price for every payment method.
  *
  * Supplier retailPrice is stored as a reference in supplierMetadata and is never
  * used as the selling price.
@@ -20,6 +22,29 @@ export const DEFAULT_ADD_ON_MINOR = 10; // $0.10
 export const DEFAULT_CARD_FEE_PERCENT = 4.2;
 export const DEFAULT_CARD_FEE_FIXED_MINOR = 30;
 
+/** Minimum profit per sale, and the card fee it is calculated with. */
+export interface ProfitFloor {
+  /** Base prices from this amount up use `largeNetMinor`. */
+  largeFromMinor: number;
+  smallNetMinor: number;
+  largeNetMinor: number;
+  /** Real card fee, in basis points and minor units. */
+  feeBps: number;
+  feeFixedMinor: number;
+}
+
+/**
+ * The fee is measured on the first two real card sales in Whop, both paid in a
+ * foreign currency: $0.41 on $1.15 and $0.56 on $3.76, so about 5.7 % + $0.35.
+ */
+export const WEBSITE_PROFIT_FLOOR: ProfitFloor = {
+  largeFromMinor: 500,
+  smallNetMinor: 150,
+  largeNetMinor: 300,
+  feeBps: 570,
+  feeFixedMinor: 35,
+};
+
 export interface PricingPolicy {
   /** Markup over supplier cost, in basis points (50 % → 5000). */
   markupBps: number;
@@ -29,6 +54,8 @@ export interface PricingPolicy {
   feeBps: number;
   /** Card fee fixed part in minor units, for profit reporting. */
   feeFixedMinor: number;
+  /** Minimum profit per sale; without it the price is the base price. */
+  profitFloor?: ProfitFloor;
 }
 
 function parseUsdMinor(raw: string, name: string): number {
@@ -68,6 +95,11 @@ export function pricingPolicy(env: NodeJS.ProcessEnv = process.env): PricingPoli
   };
 }
 
+/** The policy the website's prices are stored with: the base rule plus the minimum profit. */
+export function websitePricingPolicy(env: NodeJS.ProcessEnv = process.env): PricingPolicy {
+  return { ...pricingPolicy(env), profitFloor: WEBSITE_PROFIT_FLOOR };
+}
+
 /** Problems with the pricing environment, for production configuration checks. */
 export function pricingConfigurationProblems(env: NodeJS.ProcessEnv = process.env): string[] {
   try {
@@ -78,12 +110,21 @@ export function pricingConfigurationProblems(env: NodeJS.ProcessEnv = process.en
   }
 }
 
+/** Minimum profit wanted on a plan, chosen by its base price. */
+export function minimumProfitMinor(basePriceMinor: number, floor: ProfitFloor = WEBSITE_PROFIT_FLOOR): number {
+  return basePriceMinor < floor.largeFromMinor ? floor.smallNetMinor : floor.largeNetMinor;
+}
+
 /** Selling price in minor units. */
 export function sellingPriceFromCost(costMinor: number, policy: PricingPolicy = pricingPolicy()): number {
   if (!Number.isSafeInteger(costMinor) || costMinor <= 0) {
     throw new Error("costMinor must be a positive integer in minor units");
   }
-  return costMinor + Math.floor((costMinor * policy.markupBps + 5000) / 10_000) + policy.addOnMinor;
+  const base = costMinor + Math.floor((costMinor * policy.markupBps + 5000) / 10_000) + policy.addOnMinor;
+  const floor = policy.profitFloor;
+  if (!floor) return base;
+  const needed = costMinor + minimumProfitMinor(base, floor) + floor.feeFixedMinor;
+  return Math.max(base, Math.ceil((needed * 10_000) / (10_000 - floor.feeBps)));
 }
 
 /** Net profit (minor units) for a card sale at `priceMinor`. May include fractional cents. */
@@ -105,8 +146,13 @@ export function effectiveMarkupBps(priceMinor: number, costMinor: number): numbe
 
 /** The rule and the fees not built into prices; shown in reports and docs. */
 export function pricingAssumptions(policy: PricingPolicy = pricingPolicy()) {
+  const floor = policy.profitFloor;
   return {
-    pricingRule: `supplier cost + ${policy.markupBps / 100}% + $${(policy.addOnMinor / 100).toFixed(2)}`,
+    pricingRule:
+      `supplier cost + ${policy.markupBps / 100}% + $${(policy.addOnMinor / 100).toFixed(2)}` +
+      (floor
+        ? `, and at least $${(floor.smallNetMinor / 100).toFixed(2)} profit after the card fee ($${(floor.largeNetMinor / 100).toFixed(2)} from $${(floor.largeFromMinor / 100).toFixed(2)})`
+        : ""),
     unifiedPriceBasis: "the same stored price for card and crypto",
     cardFeeNotIncluded: `${policy.feeBps / 100}% + $${(policy.feeFixedMinor / 100).toFixed(2)} per card payment`,
     retailPriceRole: "stored as a reference in supplierMetadata; never used as the selling price",

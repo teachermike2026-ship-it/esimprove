@@ -4,7 +4,7 @@ export const baliIndonesiaEsimGuide: TravelGuide = {
   "slug": "bali-indonesia-esim-guide",
   "title": "Bali eSIM: Indonesia Data Plans for Tourists (2026 Guide)",
   "seoTitle": "Bali eSIM 2026: Indonesia Plans for Tourists | Esimprove",
-  "description": "Bali eSIM guide for Indonesia: Telkomsel, Indosat and XL coverage, plans from $0.55, data tips for Bali, Lombok and Gili, and the IMEI rules to know.",
+  "description": "Bali eSIM guide for Indonesia: Telkomsel, Indosat and XL coverage, plans from $2.28, data tips for Bali, Lombok and Gili, and the IMEI rules to know.",
   "excerpt": "Bali and Indonesia eSIM guide: Telkomsel, Indosat and XL coverage, data tips for Bali, Lombok and Gili, and what to know about IMEI rules.",
   "category": "destination-guides",
   "keywords": [
@@ -21,7 +21,7 @@ export const baliIndonesiaEsimGuide: TravelGuide = {
     "alt": "Illustration of a volcano, the sea and a palm tree with a mobile signal symbol"
   },
   "destination": "indonesia",
-  "quickAnswer": "A Bali travel eSIM gives you mobile data from the moment you land at Denpasar airport, with no SIM shop and no queue. Esimprove's Indonesia plans connect to Telkomsel, Indosat and XL and start from $0.55. For a one-week Bali holiday, 3 GB for 30 days ($2.80) covers maps, ride apps and messages. Long stays may need extra attention because Indonesia registers phones by their IMEI number.",
+  "quickAnswer": "A Bali travel eSIM gives you mobile data from the moment you land at Denpasar airport, with no SIM shop and no queue. Esimprove's Indonesia plans connect to Telkomsel, Indosat and XL and start from $2.28. For a one-week Bali holiday, 3 GB for 30 days ($3.88) covers maps, ride apps and messages. Long stays may need extra attention because Indonesia registers phones by their IMEI number.",
   "cta": {
     "href": "/destinations/indonesia",
     "label": "Buy the Indonesia eSIM",
@@ -34,11 +34,11 @@ export const baliIndonesiaEsimGuide: TravelGuide = {
     ],
     [
       "Plans for Indonesia",
-      "33 plans, from $0.55 to $34.60"
+      "33 plans, from $2.28 to $34.60"
     ],
     [
       "Popular choice",
-      "3 GB for 30 days: $2.80 · 20 GB for 30 days: $12.40"
+      "3 GB for 30 days: $3.88 · 20 GB for 30 days: $12.40"
     ],
     [
       "Where it works",
@@ -67,7 +67,7 @@ export const baliIndonesiaEsimGuide: TravelGuide = {
       "id": "how-much-does-a-bali-esim-cost"
     },
     {
-      "direct": "Esimprove has 33 Indonesia plans from $0.55 to $34.60, and they work in Bali and the rest of Indonesia. 3 GB for 30 days costs $2.80, 20 GB for 30 days costs $12.40, and 50 GB for 30 days costs $34.60 for digital nomads."
+      "direct": "Esimprove has 33 Indonesia plans from $2.28 to $34.60, and they work in Bali and the rest of Indonesia. 3 GB for 30 days costs $3.88, 20 GB for 30 days costs $12.40, and 50 GB for 30 days costs $34.60 for digital nomads."
     },
     "An Indonesia plan works in Bali and across the country. Some plans from our [Indonesia eSIM page](/destinations/indonesia):",
     {
@@ -82,19 +82,19 @@ export const baliIndonesiaEsimGuide: TravelGuide = {
           [
             "500 MB",
             "7 days",
-            "$0.70",
+            "$2.39",
             "Arrival and transfers"
           ],
           [
             "1 GB",
             "7 days",
-            "$1.15",
+            "$2.71",
             "Short stay"
           ],
           [
             "3 GB",
             "30 days",
-            "$2.80",
+            "$3.88",
             "One-week Bali holiday"
           ],
           [
@@ -201,7 +201,7 @@ export const baliIndonesiaEsimGuide: TravelGuide = {
     },
     {
       "q": "How much does a Bali eSIM cost?",
-      "a": "Esimprove Indonesia plans start from $0.55. 3 GB for 30 days costs $2.80 (price checked in December 2026)."
+      "a": "Esimprove Indonesia plans start from $2.28. 3 GB for 30 days costs $3.88 (price checked in January 2027)."
     },
     {
       "q": "Can I call emergency numbers with the eSIM?",
@@ -225,5 +225,5 @@ export const baliIndonesiaEsimGuide: TravelGuide = {
     "use-esim-and-physical-sim-dual-sim",
     "esim-vs-roaming-vs-local-sim"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 1 January 2027 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };

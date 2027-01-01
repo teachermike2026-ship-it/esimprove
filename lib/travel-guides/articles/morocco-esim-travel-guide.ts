@@ -4,7 +4,7 @@ export const moroccoEsimTravelGuide: TravelGuide = {
   "slug": "morocco-esim-travel-guide",
   "title": "Morocco eSIM: Best Data Plans for Tourists (2026 Guide)",
   "seoTitle": "Morocco eSIM 2026: Best Data Plans for Tourists | Esimprove",
-  "description": "Morocco eSIM guide: Maroc Telecom and Orange coverage, plans from $0.55, how much data you need in Marrakech, Fes and the Sahara, and easy setup.",
+  "description": "Morocco eSIM guide: Maroc Telecom and Orange coverage, plans from $2.28, how much data you need in Marrakech, Fes and the Sahara, and easy setup.",
   "excerpt": "Morocco eSIM guide: Maroc Telecom and Orange coverage, how much data you need in Marrakech, Fes and the Sahara, and easy setup.",
   "category": "destination-guides",
   "keywords": [
@@ -21,7 +21,7 @@ export const moroccoEsimTravelGuide: TravelGuide = {
     "alt": "Illustration of a Moroccan arch, desert dunes and a mobile signal symbol"
   },
   "destination": "morocco",
-  "quickAnswer": "A Morocco travel eSIM lets you use mobile data from the moment you land in Marrakech, Casablanca or Tangier, without buying a local SIM card. Esimprove's Morocco plans use Maroc Telecom (IAM) and Orange Morocco and start from $0.55. For a one-week trip, 3 GB to 5 GB for 30 days is enough for most travellers. Coverage is good in cities and on main roads, but weaker in the desert and high mountains.",
+  "quickAnswer": "A Morocco travel eSIM lets you use mobile data from the moment you land in Marrakech, Casablanca or Tangier, without buying a local SIM card. Esimprove's Morocco plans use Maroc Telecom (IAM) and Orange Morocco and start from $2.28. For a one-week trip, 3 GB to 5 GB for 30 days is enough for most travellers. Coverage is good in cities and on main roads, but weaker in the desert and high mountains.",
   "cta": {
     "href": "/destinations/morocco",
     "label": "Buy the Morocco eSIM",
@@ -34,11 +34,11 @@ export const moroccoEsimTravelGuide: TravelGuide = {
     ],
     [
       "Plans for Morocco",
-      "18 plans, from $0.55 to $47.02"
+      "18 plans, from $2.28 to $47.02"
     ],
     [
       "Popular choice",
-      "3 GB for 30 days: $5.11 · 5 GB for 30 days: $7.63"
+      "3 GB for 30 days: $7.10 · 5 GB for 30 days: $8.88"
     ],
     [
       "5G",
@@ -68,7 +68,7 @@ export const moroccoEsimTravelGuide: TravelGuide = {
       "id": "how-much-does-a-morocco-esim-cost"
     },
     {
-      "direct": "Esimprove has 18 Morocco plans from $0.55 to $47.02, on Maroc Telecom (IAM) and Orange Morocco. Popular choices are 3 GB for 30 days at $5.11 and 5 GB for 30 days at $7.63. A Europe and Morocco regional plan covers both with one eSIM."
+      "direct": "Esimprove has 18 Morocco plans from $2.28 to $47.02, on Maroc Telecom (IAM) and Orange Morocco. Popular choices are 3 GB for 30 days at $7.10 and 5 GB for 30 days at $8.88. A Europe and Morocco regional plan covers both with one eSIM."
     },
     "Some plans from our [Morocco eSIM page](/destinations/morocco), in US dollars:",
     {
@@ -83,25 +83,25 @@ export const moroccoEsimTravelGuide: TravelGuide = {
           [
             "1 GB",
             "1 day",
-            "$1.90",
+            "$3.24",
             "Arrival day or transit"
           ],
           [
             "2 GB",
             "15 days",
-            "$3.67",
+            "$4.49",
             "Short city break"
           ],
           [
             "3 GB",
             "30 days",
-            "$5.11",
+            "$7.10",
             "One-week trip, light use"
           ],
           [
             "5 GB",
             "30 days",
-            "$7.63",
+            "$8.88",
             "One week with lots of maps and photos"
           ],
           [
@@ -208,7 +208,7 @@ export const moroccoEsimTravelGuide: TravelGuide = {
     },
     {
       "q": "How much does a Morocco eSIM cost?",
-      "a": "Esimprove Morocco plans start from $0.55. A popular choice is 5 GB for 30 days at $7.63 (price checked in December 2026)."
+      "a": "Esimprove Morocco plans start from $2.28. A popular choice is 5 GB for 30 days at $8.88 (price checked in January 2027)."
     },
     {
       "q": "When should I install my Morocco eSIM?",
@@ -232,5 +232,5 @@ export const moroccoEsimTravelGuide: TravelGuide = {
     "turkey-esim-istanbul-guide",
     "use-esim-and-physical-sim-dual-sim"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 1 January 2027 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };

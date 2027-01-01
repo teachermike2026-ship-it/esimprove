@@ -4,7 +4,7 @@ export const dubaiUaeEsimGuide: TravelGuide = {
   "slug": "dubai-uae-esim-guide",
   "title": "Dubai eSIM: UAE Data Plans, WhatsApp Calls and Setup Guide (2026)",
   "seoTitle": "Dubai eSIM 2026: UAE Data, WhatsApp Calls, Setup | Esimprove",
-  "description": "Dubai eSIM guide for tourists: UAE plans on the du network from $0.55, how much data you need, and what to know about WhatsApp calls in the UAE.",
+  "description": "Dubai eSIM guide for tourists: UAE plans on the du network from $2.28, how much data you need, and what to know about WhatsApp calls in the UAE.",
   "excerpt": "Dubai and UAE eSIM guide for tourists: du network, how much data you need, and what to know about WhatsApp calls in the UAE.",
   "category": "destination-guides",
   "keywords": [
@@ -21,7 +21,7 @@ export const dubaiUaeEsimGuide: TravelGuide = {
     "alt": "Illustration of the Dubai skyline with a mobile signal symbol"
   },
   "destination": "united-arab-emirates",
-  "quickAnswer": "A Dubai eSIM (a travel eSIM for the UAE) is the fastest way to get mobile data in Dubai and Abu Dhabi: you install it before you fly and it connects when you land. Esimprove's UAE plans use the du network and start from $0.55. For a one-week holiday, 3 GB to 5 GB is enough for most visitors. WhatsApp messages work everywhere, but WhatsApp voice and video calls have long been restricted in the UAE, so check the latest rules before you travel.",
+  "quickAnswer": "A Dubai eSIM (a travel eSIM for the UAE) is the fastest way to get mobile data in Dubai and Abu Dhabi: you install it before you fly and it connects when you land. Esimprove's UAE plans use the du network and start from $2.28. For a one-week holiday, 3 GB to 5 GB is enough for most visitors. WhatsApp messages work everywhere, but WhatsApp voice and video calls have long been restricted in the UAE, so check the latest rules before you travel.",
   "cta": {
     "href": "/destinations/united-arab-emirates",
     "label": "Buy the UAE eSIM",
@@ -34,11 +34,11 @@ export const dubaiUaeEsimGuide: TravelGuide = {
     ],
     [
       "Plans for the UAE",
-      "20 plans, from $0.55 to $75.25"
+      "20 plans, from $2.28 to $75.25"
     ],
     [
       "Popular holiday choice",
-      "3 GB for 30 days: $7.15 · 5 GB for 30 days: $11.49"
+      "3 GB for 30 days: $8.54 · 5 GB for 30 days: $11.61"
     ],
     [
       "5G",
@@ -68,7 +68,7 @@ export const dubaiUaeEsimGuide: TravelGuide = {
       "id": "how-much-does-a-uae-esim-cost"
     },
     {
-      "direct": "Esimprove has 20 UAE plans from $0.55 to $75.25, all on the du network. Popular holiday choices are 3 GB for 30 days at $7.15 and 5 GB for 30 days at $11.49. For two weeks or hotspot use, 10 GB for 30 days costs $17.20."
+      "direct": "Esimprove has 20 UAE plans from $2.28 to $75.25, all on the du network. Popular holiday choices are 3 GB for 30 days at $8.54 and 5 GB for 30 days at $11.61. For two weeks or hotspot use, 10 GB for 30 days costs $17.20."
     },
     "Here are some of the plans on our [United Arab Emirates eSIM page](/destinations/united-arab-emirates). Prices are in US dollars.",
     {
@@ -83,31 +83,31 @@ export const dubaiUaeEsimGuide: TravelGuide = {
           [
             "1 GB",
             "1 day",
-            "$2.37",
+            "$3.57",
             "Stopover or transit day"
           ],
           [
             "1 GB",
             "7 days",
-            "$2.73",
+            "$3.82",
             "Short trip, light use"
           ],
           [
             "2 GB",
             "15 days",
-            "$5.35",
+            "$7.27",
             "Week trip, maps and messages"
           ],
           [
             "3 GB",
             "30 days",
-            "$7.15",
+            "$8.54",
             "One-week holiday"
           ],
           [
             "5 GB",
             "30 days",
-            "$11.49",
+            "$11.61",
             "Holiday with lots of social media"
           ],
           [
@@ -230,5 +230,5 @@ export const dubaiUaeEsimGuide: TravelGuide = {
     "egypt-esim-travel-guide",
     "esim-vs-roaming-vs-local-sim"
   ],
-  "note": "Prices and plan details were checked on Esimprove on 27 December 2026 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
+  "note": "Prices and plan details were checked on Esimprove on 1 January 2027 and can change. The plan page always shows the current price, data, validity, networks and when validity starts."
 };
