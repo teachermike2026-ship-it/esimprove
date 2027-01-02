@@ -198,6 +198,13 @@ function variantMatchesPlan(
 }
 
 /**
+ * 3D Secure on every card payment: the customer's bank asks for its code or
+ * app approval before the card is charged, so a stolen card number alone is
+ * not enough (owner's request, 2 January 2027).
+ */
+export const WHOP_CARD_THREE_DS_LEVEL = "mandate_challenge" as const;
+
+/**
  * Payment methods requested for every ESIMPROVE checkout: card explicitly
  * enabled, on top of Whop's platform defaults (wallets and local methods that
  * Whop shows automatically by buyer location stay available).
@@ -334,6 +341,7 @@ export async function createWhopCheckout(
                 // Reuse an identical existing variant instead of creating one
                 // per checkout.
                 force_create_new_plan: false,
+                three_ds_level: WHOP_CARD_THREE_DS_LEVEL,
               },
             }),
         redirect_url: input.returnUrl,
@@ -392,6 +400,12 @@ export async function createWhopCheckout(
     throw new PaymentUnavailableError(
       "The configured Whop variant does not match this plan's price or currency. Checkout was not opened and no payment was taken.",
     );
+  }
+
+  // Whop may reuse a variant or apply its own policy. Selling goes on, but the
+  // log must show when the bank check was not confirmed.
+  if (variant.three_ds_level !== WHOP_CARD_THREE_DS_LEVEL) {
+    console.warn("Whop checkout created without a confirmed 3D Secure challenge");
   }
 
   // Card is the reason customers choose this method. If Whop resolved the
