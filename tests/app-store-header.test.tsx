@@ -20,15 +20,15 @@ const place = (slug: string, speed: string, plans: AppShopPlan[]) =>
 describe("dollar prices", () => {
   it("knows the Google Play price of every plan sold in the app", () => {
     expect(catalogue.productIds.filter((id) => !((playUsdCents(id) ?? 0) >= 100))).toEqual([]);
-    expect(playUsdCents("esim_jp_10_30")).toBe(1049);
+    expect(playUsdCents("esim_jp_10_30")).toBe(1299);
   });
 
   it("shows dollars even when Google answers in another currency", () => {
     const [japan] = withPlayUsd([place("japan", "5G", [plan({ productId: "esim_jp_10_30" }), plan({ productId: "unknown" })])]);
     const google = new Map([["esim_jp_10_30", { currency: "MAD", value: "105" }]]);
     const price = planPrice(japan.plans[0], google, "en")!;
-    expect(price.format(price.value)).toBe("$10.49");
-    expect(fromPrice(japan, google, "en")!.value).toBe(10.49);
+    expect(price.format(price.value)).toBe("$12.99");
+    expect(fromPrice(japan, google, "en")!.value).toBe(12.99);
     expect(japan.plans[1].playUsd).toBeUndefined();
   });
 
